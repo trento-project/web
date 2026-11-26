@@ -34,9 +34,11 @@ defmodule Trento.Checks do
 
   The due decision uses the minute of `scheduled_at`, the time the job was scheduled for,
   which is when `next_execution_at/2` expects the jobs to run, or the minute the job starts,
-  when it starts after that minute. So a job that starts late does not request the checks
-  before the next execution shown to the users, and still requests the checks that became due
-  while it waited.
+  when it starts after that minute. Oban cron jobs are scheduled at the minute that Oban cron
+  matched, read with the app clock, see `Trento.Infrastructure.Jobs.put_cron_minute/2`. So
+  neither the database clock nor a job that starts late requests the checks before the next
+  execution shown to the users, and a late job still requests the checks that became due while
+  it waited.
   """
   @spec request_due_executions(TargetType.t(), DateTime.t(), module()) :: :ok
   def request_due_executions(target_type, scheduled_at, date_service \\ DateService) do

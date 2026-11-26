@@ -26,6 +26,8 @@ defmodule Trento.Infrastructure.Jobs do
   stops the boot with an error naming the job.
   """
 
+  alias Trento.Support.DateService
+
   require Logger
 
   @spec oban_config() :: keyword()
@@ -46,6 +48,29 @@ defmodule Trento.Infrastructure.Jobs do
       &__MODULE__.handle_event/4,
       nil
     )
+  end
+
+  @doc """
+  Schedules a job inserted by Oban cron at the minute that Oban cron matched, read with the
+  app clock. The options of the other jobs do not change.
+
+  The checks workers call it from their `new/2`, the `Oban.Worker` callback that Oban cron
+  uses to build its jobs. It recognizes those jobs by the `cron` flag of their meta.
+
+  Oban cron matches the minute with the app clock, but inserts its jobs without a scheduled
+  time, so the database stamps them with its own clock, possibly some seconds later. A job
+  that needs its minute would have to guess it from that stamp, allowing for a late insert
+  and for a skew between the two clocks. Scheduled at its minute, the job carries it, and the
+  decisions taken with it use the same clock as the times that the app stores.
+  """
+  @spec put_cron_minute(keyword(), module()) :: keyword()
+  def put_cron_minute(opts, date_service \\ DateService) do
+    if get_in(opts, [:meta, :cron]) do
+      %DateTime{microsecond: {_, precision}} = now = date_service.utc_now()
+      Keyword.put(opts, :scheduled_at, %DateTime{now | second: 0, microsecond: {0, precision}})
+    else
+      opts
+    end
   end
 
   @doc false
