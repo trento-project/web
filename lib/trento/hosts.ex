@@ -43,8 +43,7 @@ defmodule Trento.Hosts do
   def get_all_hosts(opts \\ [])
 
   def get_all_hosts(where: where_clauses) do
-    HostReadModel
-    |> where([h], not is_nil(h.hostname) and is_nil(h.deregistered_at))
+    registered_hosts()
     |> where(^where_clauses)
     |> order_by(asc: :hostname)
     |> enrich_host_read_model_query()
@@ -87,6 +86,17 @@ defmodule Trento.Hosts do
     HostReadModel
     |> where([h], h.id in ^ids and is_nil(h.deregistered_at))
     |> Repo.all()
+  end
+
+  @doc """
+  Whether a host is registered: listed by `get_all_hosts/1`. A host added to a cluster before
+  its own registration was projected is not registered yet.
+  """
+  @spec registered?(Ecto.UUID.t()) :: boolean()
+  def registered?(id) do
+    registered_hosts()
+    |> where([h], h.id == ^id)
+    |> Repo.exists?()
   end
 
   @spec get_all_sles_subscriptions :: non_neg_integer()
@@ -231,6 +241,9 @@ defmodule Trento.Hosts do
       do: true
 
   def saptune_solution_applied?(_), do: false
+
+  defp registered_hosts,
+    do: where(HostReadModel, [h], not is_nil(h.hostname) and is_nil(h.deregistered_at))
 
   @spec enrich_host_read_model_query(Ecto.Query.t()) :: Ecto.Query.t()
   defp enrich_host_read_model_query(query) do

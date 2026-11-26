@@ -160,6 +160,33 @@ defmodule Trento.Checks do
   def effective_settings(nil, %ChecksFrequencySettings{enabled: enabled, frequency: frequency}),
     do: %{enabled: enabled, frequency: frequency}
 
+  @type checks_schedule :: %{
+          enabled: boolean(),
+          frequency: Frequency.t() | nil,
+          global: boolean(),
+          next_execution_at: DateTime.t() | nil,
+          due: boolean()
+        }
+
+  @doc """
+  The checks schedule of a registered host or cluster: the settings in use, whether they
+  are the global ones, its next execution, and whether its checks are due. The next
+  execution is nil when the target is not checked periodically.
+
+  The checks are due when the run of the current minute requests them, but they are not
+  requested yet: that run starts late, or its request failed. They then run at the next
+  execution, or earlier when a late run starts.
+  """
+  @spec get_checks_schedule(TargetType.t(), String.t(), module()) ::
+          {:ok, checks_schedule()} | {:error, :not_found}
+  def get_checks_schedule(target_type, target_id, date_service \\ DateService) do
+    if registered?(target_type, target_id) do
+      {:ok, checks_schedule(target_type, target_id, date_service)}
+    else
+      {:error, :not_found}
+    end
+  end
+
   @doc """
   When the checks of a target are due, given its effective settings and the time of its
   last periodic request: one frequency after the minute of that request, nil when they do
@@ -276,6 +303,44 @@ defmodule Trento.Checks do
       (t.target_type == ^:host and t.target_id not in ^host_ids) or
         (t.target_type == ^:cluster and t.target_id not in ^cluster_ids)
     )
+  end
+
+  defp registered?(:host, target_id), do: Hosts.registered?(target_id)
+
+  defp registered?(:cluster, target_id), do: Clusters.registered?(target_id)
+
+  defp checks_schedule(target_type, target_id, date_service) do
+    {:ok, global} = Settings.get_checks_frequency_settings()
+    override = get_target_settings(target_type, target_id)
+    effective = effective_settings(override, global)
+    now = date_service.utc_now()
+
+    due_at =
+      if eligible?(target_type, target_id) do
+        due_at(effective, last_requested_at(target_id))
+      end
+
+    %{
+      enabled: effective.enabled,
+      frequency: effective.frequency,
+      global: is_nil(override),
+      next_execution_at: next_execution_at(due_at, now),
+      due: due?(due_at, full_minute(now))
+    }
+  end
+
+  defp last_requested_at(target_id) do
+    case Repo.get(ChecksExecutionRequest, target_id) do
+      %ChecksExecutionRequest{last_requested_at: last_requested_at} -> last_requested_at
+      nil -> nil
+    end
+  end
+
+  defp eligible?(target_type, target_id) do
+    target_type
+    |> eligible_targets()
+    |> where([t], t.id == ^target_id)
+    |> Repo.exists?()
   end
 
   defp next_full_minute(%DateTime{second: 0, microsecond: {0, _}} = time), do: time

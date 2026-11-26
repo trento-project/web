@@ -63,18 +63,17 @@ defmodule Trento.Clusters do
   end
 
   @spec get_cluster_by_id(String.t()) :: ClusterReadModel.t() | nil
-  def get_cluster_by_id(id) do
-    ClusterReadModel
-    |> where([c], c.id == ^id and is_nil(c.deregistered_at))
-    |> Repo.one()
-  end
+  def get_cluster_by_id(id), do: id |> registered_cluster() |> Repo.one()
 
   @spec get_clusters_by_ids([String.t()]) :: [ClusterReadModel.t()]
   def get_clusters_by_ids(ids) do
-    ClusterReadModel
-    |> where([c], c.id in ^ids and is_nil(c.deregistered_at))
+    registered_clusters()
+    |> where([c], c.id in ^ids)
     |> Repo.all()
   end
+
+  @spec registered?(String.t()) :: boolean()
+  def registered?(id), do: id |> registered_cluster() |> Repo.exists?()
 
   @spec select_checks(String.t(), [String.t()]) :: :ok | {:error, any}
   def select_checks(cluster_id, checks) do
@@ -88,12 +87,7 @@ defmodule Trento.Clusters do
   @spec request_checks_execution(String.t()) ::
           :ok | {:error, any}
   def request_checks_execution(cluster_id) do
-    query =
-      from(c in ClusterReadModel,
-        where: is_nil(c.deregistered_at) and c.id == ^cluster_id
-      )
-
-    case Repo.one(query) do
+    case get_cluster_by_id(cluster_id) do
       %ClusterReadModel{} = cluster ->
         Logger.debug("Requesting checks execution, cluster: #{cluster_id}")
 
@@ -108,11 +102,9 @@ defmodule Trento.Clusters do
 
   @spec get_all_clusters :: [ClusterReadModel.t()]
   def get_all_clusters do
-    from(c in ClusterReadModel,
-      order_by: [asc: c.name, asc: c.id],
-      preload: [:tags],
-      where: is_nil(c.deregistered_at)
-    )
+    registered_clusters()
+    |> order_by([c], asc: c.name, asc: c.id)
+    |> preload(:tags)
     |> enrich_cluster_model_query()
     |> Repo.all()
   end
@@ -260,6 +252,10 @@ defmodule Trento.Clusters do
 
   def request_host_operation(_, _, _), do: {:error, :operation_not_found}
 
+  defp registered_cluster(id), do: where(registered_clusters(), [c], c.id == ^id)
+
+  defp registered_clusters, do: where(ClusterReadModel, [c], is_nil(c.deregistered_at))
+
   defp managed?(%{id: resource_id, managed: managed}, resource_id), do: managed
   defp managed?(_, _), do: false
 
@@ -364,8 +360,6 @@ defmodule Trento.Clusters do
       :cluster
     )
   end
-
-  defp maybe_request_checks_execution(error), do: error
 
   defp get_filesystem_type(%ClusterReadModel{} = cluster) do
     filesystems_list =

@@ -318,6 +318,17 @@ defmodule Trento.ClustersTest do
     end
   end
 
+  describe "registered?/1" do
+    test "should tell whether a cluster is registered" do
+      %{id: registered_cluster_id} = insert(:cluster)
+      %{id: deregistered_cluster_id} = insert(:cluster, deregistered_at: DateTime.utc_now())
+
+      assert Clusters.registered?(registered_cluster_id)
+      refute Clusters.registered?(deregistered_cluster_id)
+      refute Clusters.registered?(UUID.uuid4())
+    end
+  end
+
   describe "get clusters" do
     test "should not return soft deleted clusters" do
       cib_last_written = Date.to_string(Faker.Date.forward(0))
