@@ -96,6 +96,51 @@ defmodule Trento.Infrastructure.Jobs.WorkersTest do
 
       assert :ok = perform_job(HostsChecksExecutionJob, %{})
     end
+
+    test "should decide whether a cluster is due at the time its job was scheduled for" do
+      %{id: cluster_id} =
+        insert(:cluster, type: ClusterType.hana_scale_up(), selected_checks: ["check"])
+
+      insert(:host, cluster_id: cluster_id)
+
+      insert(:checks_execution_request,
+        target_type: :cluster,
+        target_id: cluster_id,
+        last_requested_at: DateTime.utc_now()
+      )
+
+      expect(Trento.Infrastructure.Messaging.Adapter.Mock, :publish, 1, fn Publisher,
+                                                                           "executions",
+                                                                           %ExecutionRequested{} ->
+        :ok
+      end)
+
+      assert :ok =
+               perform_job(ClustersChecksExecutionJob, %{},
+                 scheduled_at: DateTime.add(DateTime.utc_now(), 10, :minute)
+               )
+    end
+
+    test "should decide whether a host is due at the time its job was scheduled for" do
+      %{id: host_id} = insert(:host, selected_checks: ["check"])
+
+      insert(:checks_execution_request,
+        target_type: :host,
+        target_id: host_id,
+        last_requested_at: DateTime.utc_now()
+      )
+
+      expect(Trento.Infrastructure.Messaging.Adapter.Mock, :publish, 1, fn Publisher,
+                                                                           "executions",
+                                                                           %ExecutionRequested{} ->
+        :ok
+      end)
+
+      assert :ok =
+               perform_job(HostsChecksExecutionJob, %{},
+                 scheduled_at: DateTime.add(DateTime.utc_now(), 10, :minute)
+               )
+    end
   end
 
   describe "checks execution requests cleaning" do

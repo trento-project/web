@@ -69,18 +69,205 @@ defmodule Trento.ChecksTest do
         assert %ChecksExecutionRequest{last_requested_at: ~U[2026-03-02 09:58:00.000000Z]} =
                  Repo.get!(ChecksExecutionRequest, recent_id)
       end
+
+      test "should request the #{target_type}s with an own frequency at that frequency" do
+        insert(:checks_frequency_settings,
+          enabled: true,
+          frequency: %Frequency{value: 5, unit: :minute}
+        )
+
+        %{id: hourly_id} = insert_target(@target_type)
+
+        insert(:checks_target_settings,
+          target_type: @target_type,
+          target_id: hourly_id,
+          frequency: %Frequency{value: 1, unit: :hour}
+        )
+
+        insert(:checks_execution_request,
+          target_type: @target_type,
+          target_id: hourly_id,
+          last_requested_at: ~U[2026-03-02 09:30:00.000000Z]
+        )
+
+        %{id: due_id} = insert_target(@target_type)
+
+        insert(:checks_execution_request,
+          target_type: @target_type,
+          target_id: due_id,
+          last_requested_at: ~U[2026-03-02 09:30:00.000000Z]
+        )
+
+        assert_requested(@target_type, [due_id])
+      end
+
+      test "should request the enabled #{target_type}s while the global settings are disabled" do
+        insert(:checks_frequency_settings,
+          enabled: false,
+          frequency: %Frequency{value: 5, unit: :minute}
+        )
+
+        %{id: own_id} = insert_target(@target_type)
+
+        insert(:checks_target_settings,
+          target_type: @target_type,
+          target_id: own_id,
+          enabled: true
+        )
+
+        insert_target(@target_type)
+
+        assert_requested(@target_type, [own_id])
+      end
+
+      test "should request the enabled #{target_type}s while the global settings are disabled from the environment" do
+        previous = Application.get_env(:trento, :checks_frequency)
+        Application.put_env(:trento, :checks_frequency, :disabled)
+        on_exit(fn -> Application.put_env(:trento, :checks_frequency, previous) end)
+
+        %{id: own_id} = insert_target(@target_type)
+
+        insert(:checks_target_settings,
+          target_type: @target_type,
+          target_id: own_id,
+          enabled: true
+        )
+
+        insert_target(@target_type)
+
+        assert_requested(@target_type, [own_id])
+      end
+
+      test "should request the #{target_type}s with an own frequency more frequent than the global one" do
+        insert(:checks_frequency_settings,
+          enabled: true,
+          frequency: %Frequency{value: 1, unit: :hour}
+        )
+
+        %{id: frequent_id} = insert_target(@target_type)
+
+        insert(:checks_target_settings,
+          target_type: @target_type,
+          target_id: frequent_id,
+          frequency: %Frequency{value: 5, unit: :minute}
+        )
+
+        insert(:checks_execution_request,
+          target_type: @target_type,
+          target_id: frequent_id,
+          last_requested_at: ~U[2026-03-02 09:50:00.000000Z]
+        )
+
+        %{id: global_id} = insert_target(@target_type)
+
+        insert(:checks_execution_request,
+          target_type: @target_type,
+          target_id: global_id,
+          last_requested_at: ~U[2026-03-02 09:50:00.000000Z]
+        )
+
+        assert_requested(@target_type, [frequent_id])
+      end
+
+      test "should skip the #{target_type}s with disabled settings while the global ones are enabled" do
+        %{id: off_id} = insert_target(@target_type)
+
+        insert(:checks_target_settings,
+          target_type: @target_type,
+          target_id: off_id,
+          enabled: false
+        )
+
+        %{id: on_id} = insert_target(@target_type)
+
+        assert_requested(@target_type, [on_id])
+      end
+
+      test "should not use the settings of another target type with the same id as a #{target_type}" do
+        [other_target_type] = [:host, :cluster] -- [@target_type]
+        %{id: target_id} = insert_target(@target_type)
+
+        insert(:checks_target_settings,
+          target_type: other_target_type,
+          target_id: target_id,
+          enabled: false
+        )
+
+        assert_requested(@target_type, [target_id])
+      end
     end
 
-    test "should store the time of each request, not the start of the run" do
+    test "should store the time of each request, not the time of its job" do
       %{id: host_id} = insert(:host)
 
-      expect(DateService.Mock, :utc_now, fn -> @now end)
-      expect(DateService.Mock, :utc_now, fn -> ~U[2026-03-02 10:00:40.000000Z] end)
+      stub(DateService.Mock, :utc_now, fn -> ~U[2026-03-02 10:00:40.000000Z] end)
 
       assert_requested(:host, [host_id])
 
       assert %ChecksExecutionRequest{last_requested_at: ~U[2026-03-02 10:00:40.000000Z]} =
                Repo.get!(ChecksExecutionRequest, host_id)
+    end
+
+    test "should decide at the minute of its job, also when the job is stamped later in it" do
+      %{id: host_id} = insert(:host)
+
+      insert(:checks_execution_request,
+        target_type: :host,
+        target_id: host_id,
+        last_requested_at: ~U[2026-03-02 10:00:40.000000Z]
+      )
+
+      assert ~U[2026-03-02 10:06:00.000000Z] ==
+               %{enabled: true, frequency: %Frequency{value: 5, unit: :minute}}
+               |> Checks.due_at(~U[2026-03-02 10:00:40.000000Z])
+               |> Checks.next_execution_at(~U[2026-03-02 10:03:00.000000Z])
+
+      # Due at 10:05:10: a job of 10:05 stamped 40 seconds after its minute, like one not
+      # inserted by Oban cron
+      assert_requested(:host, [], ~U[2026-03-02 10:05:40.000000Z])
+      assert_requested(:host, [host_id], ~U[2026-03-02 10:06:00.000000Z])
+    end
+
+    test "should decide at the minute of its job, so that a late job does not run before the next execution" do
+      %{id: host_id} = insert(:host)
+
+      insert(:checks_execution_request,
+        target_type: :host,
+        target_id: host_id,
+        last_requested_at: ~U[2026-03-02 10:00:30.005000Z]
+      )
+
+      assert ~U[2026-03-02 10:06:00.000000Z] ==
+               %{enabled: true, frequency: %Frequency{value: 5, unit: :minute}}
+               |> Checks.due_at(~U[2026-03-02 10:00:30.005000Z])
+               |> Checks.next_execution_at(~U[2026-03-02 10:03:00.000000Z])
+
+      # Due at 10:05:00.005: the job of 10:05 is scheduled a few milliseconds later, and starts late
+      stub(DateService.Mock, :utc_now, fn -> ~U[2026-03-02 10:05:20.000000Z] end)
+      assert_requested(:host, [], ~U[2026-03-02 10:05:00.012000Z])
+
+      stub(DateService.Mock, :utc_now, fn -> ~U[2026-03-02 10:06:01.000000Z] end)
+      assert_requested(:host, [host_id], ~U[2026-03-02 10:06:00.012000Z])
+    end
+
+    test "should decide at the minute it starts, when its job starts after its minute" do
+      %{id: host_id} = insert(:host)
+
+      insert(:checks_execution_request,
+        target_type: :host,
+        target_id: host_id,
+        last_requested_at: ~U[2026-03-02 10:00:40.000000Z]
+      )
+
+      assert ~U[2026-03-02 10:06:00.000000Z] ==
+               %{enabled: true, frequency: %Frequency{value: 5, unit: :minute}}
+               |> Checks.due_at(~U[2026-03-02 10:00:40.000000Z])
+               |> Checks.next_execution_at(~U[2026-03-02 10:03:00.000000Z])
+
+      # Due at 10:05:10: the job of 10:05 starts at 10:06:20, after the job of 10:06 was skipped
+      # as a duplicate of it
+      stub(DateService.Mock, :utc_now, fn -> ~U[2026-03-02 10:06:20.000000Z] end)
+      assert_requested(:host, [host_id], ~U[2026-03-02 10:05:00.000000Z])
     end
 
     test "should request only the targets of the given type" do
@@ -199,7 +386,7 @@ defmodule Trento.ChecksTest do
 
       log =
         capture_log([level: :error], fn ->
-          assert :ok = Checks.request_due_executions(:host, DateService.Mock)
+          assert :ok = Checks.request_due_executions(:host, @now, DateService.Mock)
         end)
 
       for host_id <- [never_requested_id, requested_id] do
@@ -296,7 +483,7 @@ defmodule Trento.ChecksTest do
     for {name, effective, last_requested_at, now, due, next} <- [
           {"disabled settings", %{enabled: false, frequency: %Frequency{value: 5, unit: :minute}},
            ~U[2026-03-02 09:00:00.000000Z], ~U[2026-03-02 10:00:00.000000Z], false, nil},
-          {"no frequency, global disabled from the environment", %{enabled: true, frequency: nil},
+          {"global settings disabled from the environment", %{enabled: false, frequency: nil},
            nil, ~U[2026-03-02 10:00:00.000000Z], false, nil},
           {"never requested", @five_minutes, nil, ~U[2026-03-02 10:00:20.000000Z], true,
            ~U[2026-03-02 10:01:00.000000Z]},
@@ -305,8 +492,14 @@ defmodule Trento.ChecksTest do
            ~U[2026-03-02 10:06:00.000000Z]},
           {"not yet due", @five_minutes, ~U[2026-03-02 10:00:00.312000Z],
            ~U[2026-03-02 10:03:00.000000Z], false, ~U[2026-03-02 10:05:00.000000Z]},
-          {"a run late in the minute", @five_minutes, ~U[2026-03-02 10:00:20.000000Z],
-           ~U[2026-03-02 10:05:40.000000Z], true, ~U[2026-03-02 10:06:00.000000Z]},
+          {"a run late in the minute, due earlier in that minute", @five_minutes,
+           ~U[2026-03-02 10:00:40.000000Z], ~U[2026-03-02 10:05:40.000000Z], true,
+           ~U[2026-03-02 10:06:00.000000Z]},
+          {"never requested, now on a full minute", @five_minutes, nil,
+           ~U[2026-03-02 10:00:00.000000Z], true, ~U[2026-03-02 10:00:00.000000Z]},
+          {"hours", %{enabled: true, frequency: %Frequency{value: 6, unit: :hour}},
+           ~U[2026-03-02 05:00:00.000000Z], ~U[2026-03-02 10:00:00.000000Z], false,
+           ~U[2026-03-02 11:00:00.000000Z]},
           {"weeks", %{enabled: true, frequency: %Frequency{value: 1, unit: :week}},
            ~U[2026-03-02 10:00:00.000000Z], ~U[2026-03-05 10:00:00.000000Z], false,
            ~U[2026-03-09 10:00:00.000000Z]}
@@ -439,9 +632,9 @@ defmodule Trento.ChecksTest do
     cluster
   end
 
-  # Requests the due executions of the given type, expecting one request for each of the
-  # given targets only
-  defp assert_requested(target_type, expected_target_ids) do
+  # Requests the due executions of the given type, for a job scheduled at the given time,
+  # expecting one request for each of the given targets only
+  defp assert_requested(target_type, expected_target_ids, scheduled_at \\ @now) do
     test_pid = self()
 
     expect(Messaging, :publish, length(expected_target_ids), fn Publisher,
@@ -454,7 +647,7 @@ defmodule Trento.ChecksTest do
       :ok
     end)
 
-    assert :ok = Checks.request_due_executions(target_type, DateService.Mock)
+    assert :ok = Checks.request_due_executions(target_type, scheduled_at, DateService.Mock)
 
     assert Enum.sort(expected_target_ids) == Enum.sort(requested_target_ids([]))
   end
