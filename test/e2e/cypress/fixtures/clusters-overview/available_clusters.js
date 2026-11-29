@@ -39,6 +39,12 @@ export const availableClusters = [
     type: 'HANA Scale Up',
   },
   {
+    id: '585ae9a2-9195-5e99-8c79-332dfa229e10',
+    name: 'netweaver_cluster',
+    sid: 'NWQ',
+    type: 'ASCS/ERS',
+  },
+  {
     id: 'a7965aa4-a74a-59ad-8111-3d263cbf56a0',
     name: 'netweaver_cluster',
     sid: 'NWP',
@@ -48,12 +54,6 @@ export const availableClusters = [
     id: 'cde3b9cb-7921-5bbf-87f3-f3df6a139328',
     name: 'netweaver_cluster',
     sid: 'NWD',
-    type: 'ASCS/ERS',
-  },
-  {
-    id: '585ae9a2-9195-5e99-8c79-332dfa229e10',
-    name: 'netweaver_cluster',
-    sid: 'NWQ',
     type: 'ASCS/ERS',
   },
 ];

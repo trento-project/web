@@ -1,0 +1,14 @@
+# SPDX-FileCopyrightText: SUSE LLC
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+# Cluster states of the specs clusters_overview, hana_cluster_details and
+# checks_customization, in barbecue's library action format. Every string is a template that
+# reads `params` and `model`, and each `params.<name>` that a template reads is a required
+# parameter.
+
+# corosync.conf of `cluster` names no cluster (`on: true`), or names it after the model again
+# (`on: false`). Without a cluster name the agent sends no name, and web shows the cluster ID.
+cluster-unnamed:
+  - set:
+      path: 'clusters[name={{ params.cluster }}].corosync.cluster_name'
+      value: "{{ '' if params.on else params.cluster }}"

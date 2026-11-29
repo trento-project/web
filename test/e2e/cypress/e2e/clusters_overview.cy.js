@@ -4,7 +4,7 @@
 import * as clustersOverviewPage from '../pageObject/clusters_overview_po';
 
 context('Clusters Overview', () => {
-  before(() => clustersOverviewPage.preloadTestData());
+  before(() => cy.fleet.reset());
 
   beforeEach(() => {
     cy.clearAllSessionStorage();
@@ -27,7 +27,7 @@ context('Clusters Overview', () => {
     });
 
     describe('Unnamed cluster', () => {
-      before(() => clustersOverviewPage.loadScenario('cluster-unnamed'));
+      before(() => clustersOverviewPage.unnameHanaCluster1());
 
       it('Unnamed clusters should use the ID as details page link', () => {
         clustersOverviewPage.clusterNameLinkIsDisplayedAsId('hana_cluster_1');
@@ -127,10 +127,7 @@ context('Clusters Overview', () => {
   });
 
   describe('Clusters Tagging', () => {
-    beforeEach(() => {
-      clustersOverviewPage.restoreClusterName();
-      clustersOverviewPage.apiRemoveAllClusterTags();
-    });
+    beforeEach(() => clustersOverviewPage.apiRemoveAllClusterTags());
 
     it('should tag each cluster with the corresponding tag', () => {
       clustersOverviewPage.setClusterTags();
@@ -157,21 +154,15 @@ context('Clusters Overview', () => {
   });
 
   describe('Stale data', () => {
-    before(() => {
-      clustersOverviewPage.startAllClustersAgentsHeartbeat();
-      clustersOverviewPage.visit();
-    });
-
-    after(() => clustersOverviewPage.stopAgentsHeartbeat());
+    before(() => clustersOverviewPage.visit());
 
     it('should mark cluster data as stale when an agent composing the cluster stops reporting', () => {
-      clustersOverviewPage.stopHanaCluster1AgentHeartbeat();
+      clustersOverviewPage.stopHanaCluster1Agent();
       clustersOverviewPage.hanaCluster1DataIsMarkedAsStale();
     });
 
     it('should mark cluster data as sync when the agent starts reporting data again', () => {
-      clustersOverviewPage.startHanaCluster1AgentHeartbeat();
-      clustersOverviewPage.apiRestoreClusterHosts();
+      clustersOverviewPage.startHanaCluster1Agent();
       clustersOverviewPage.hanaCluster1DataIsMarkedInSync();
     });
   });

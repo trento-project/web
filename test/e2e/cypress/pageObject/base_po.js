@@ -466,6 +466,52 @@ export const waitForHeartbeatsExpired = (timeout = 30000, interval = 1000) =>
     return pollUntilNoHeartbeats();
   });
 
+// cy.fleet.stopAgent and cy.fleet.startAgent do not wait for web. This waits until web
+// lists the host with the heartbeat ('passing' or 'critical').
+export const waitForHostHeartbeat = (
+  hostId,
+  heartbeat,
+  timeout = 30000,
+  interval = 1000
+) =>
+  apiLogin().then(({ accessToken }) => {
+    const deadline = Date.now() + timeout;
+
+    const pollUntilHeartbeat = () =>
+      apiGetHosts(accessToken).then((hosts) => {
+        const host = hosts.find(({ id }) => id === hostId);
+        if (host && host.heartbeat === heartbeat) return;
+        if (Date.now() > deadline) {
+          throw new Error(
+            `Host ${hostId} not listed with a ${heartbeat} heartbeat after ${timeout}ms`
+          );
+        }
+        // eslint-disable-next-line cypress/no-unnecessary-waiting
+        return cy.wait(interval, { log: false }).then(pollUntilHeartbeat);
+      });
+
+    return pollUntilHeartbeat();
+  });
+
+export const stopAgentsAndWaitForCriticalHeartbeats = (hostIds) =>
+  cy
+    .wrap(hostIds)
+    .each((hostId) => cy.fleet.stopAgent(hostId))
+    .each((hostId) => waitForHostHeartbeat(hostId, 'critical'));
+
+// Web deregisters a host only when its heartbeat is critical, so the agent stops first.
+// cy.fleet.startAgent, or the next cy.fleet.reset, registers the host again.
+export const stopAgentsAndDeregisterHosts = (hostIds) =>
+  stopAgentsAndWaitForCriticalHeartbeats(hostIds).each((hostId) =>
+    apiDeregisterHost(hostId)
+  );
+
+export const startAgentsAndWaitForHosts = (hostIds) =>
+  cy
+    .wrap(hostIds)
+    .each((hostId) => cy.fleet.startAgent(hostId))
+    .each((hostId) => waitForHostHeartbeat(hostId, 'passing'));
+
 export const isHostRegistered = (hostId) =>
   apiLogin()
     .then(({ accessToken }) => apiGetHosts(accessToken))
