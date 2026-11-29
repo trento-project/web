@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 export const selectedDatabase = {
-  Id: 'f534a4ad-cef7-5234-b196-e67082ffb50c',
+  Id: 'd7c720ba-4b56-534f-9f91-182c4fa6d588',
   Health: 'passing',
   Sid: 'HDD',
   Type: 'HANA Database',
@@ -98,7 +98,7 @@ export const attachedHosts = [
     Addresses: ['10.100.1.12'],
     Provider: 'Azure',
     Cluster: 'hana_cluster',
-    ClusterId: '7965f822-0254-5858-abca-f6e8b4c27714',
+    ClusterId: '8fe0cefc-80f7-56ab-b31e-a89dae704797',
     Version: '2.1.0',
   },
   {
@@ -107,7 +107,7 @@ export const attachedHosts = [
     Addresses: ['10.100.1.11', '10.100.1.13'],
     Provider: 'Azure',
     Cluster: 'hana_cluster',
-    ClusterId: '7965f822-0254-5858-abca-f6e8b4c27714',
+    ClusterId: '8fe0cefc-80f7-56ab-b31e-a89dae704797',
     Version: '2.1.0',
   },
 ];

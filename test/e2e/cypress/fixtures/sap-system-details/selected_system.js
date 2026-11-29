@@ -9,7 +9,7 @@ export const healthMap = {
 };
 
 export const selectedSystem = {
-  Id: '67b247e4-ab5b-5094-993a-a4fd70d0e8d1',
+  Id: '89c97509-84b9-5aeb-b635-b8ce2f2129d1',
   Health: 'passing',
   Sid: 'NWD',
   Type: 'ABAP',
@@ -75,7 +75,7 @@ export const attachedHosts = [
     Addresses: ['10.100.1.21', '10.100.1.25'],
     Provider: 'Azure',
     Cluster: 'netweaver_cluster',
-    ClusterId: '5284f376-c1f4-5178-8966-d490df3dab4f',
+    ClusterId: 'cde3b9cb-7921-5bbf-87f3-f3df6a139328',
     Version: '2.1.0',
   },
   {
@@ -102,7 +102,7 @@ export const attachedHosts = [
     Addresses: ['10.100.1.22', '10.100.1.26'],
     Provider: 'Azure',
     Cluster: 'netweaver_cluster',
-    ClusterId: '5284f376-c1f4-5178-8966-d490df3dab4f',
+    ClusterId: 'cde3b9cb-7921-5bbf-87f3-f3df6a139328',
     Version: '2.1.0',
   },
 ];

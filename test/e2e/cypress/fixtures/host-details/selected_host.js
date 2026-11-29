@@ -3,11 +3,11 @@
 
 export const selectedHost = {
   agentId: '9cd46919-5f19-59aa-993e-cf3736c71053',
-  agentVersion: '2.1.0',
+  agentVersion: '3.2.0',
   hostName: 'vmhdbprd01',
   health: 'passing',
   clusterName: 'hana_cluster_3',
-  clusterId: '469e7be5-4e20-5007-b044-c6f540a87493',
+  clusterId: 'f39424aa-3dc0-5810-b6c9-b4327c7ea64e',
   ipAddresses: '10.80.1.11/24, 10.80.1.13/24',
   arch: 'x86_64',
   azureCloudDetails: {
@@ -81,5 +81,5 @@ export const selectedHost = {
 };
 
 export const attachedSapInstance = {
-  id: '6c9208eb-a5bb-57ef-be5c-6422dedab602',
+  id: '70c9db22-3cda-579c-8ede-8871a4472b33',
 };

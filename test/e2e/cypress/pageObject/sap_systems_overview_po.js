@@ -16,7 +16,7 @@ import {
 
 const sapSystemNwd = {
   sid: 'NWD',
-  id: '67b247e4-ab5b-5094-993a-a4fd70d0e8d1',
+  id: '89c97509-84b9-5aeb-b635-b8ce2f2129d1',
   hostId: '9a3ec76a-dd4f-5013-9cf0-5eb4cf89898f',
   instanceNumber: '02',
   hostname: 'vmnwdev01',
