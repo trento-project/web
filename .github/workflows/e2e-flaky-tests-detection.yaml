@@ -23,7 +23,14 @@ concurrency:
 env:
   MIX_ENV: dev
   DEFAULT_NUM_CONTAINERS: 100
-  PHOTOFINISH_VERSION: "v1.4.2" # https://github.com/trento-project/photofinish/releases
+  # barbecue runs the real trento-agent on fake SAP hosts for the Cypress jobs
+  # (https://github.com/trento-project/barbecue, .github/actions/start-barbecue-fleet).
+  # Until barbecue has a release, the barbecue job builds the CLI and the images of
+  # this commit of its branch fake-agents, named for `barbecue up --images localhost`.
+  BARBECUE_REF: "347a3d5c30491988108f7913dfc0b96e6574bf2b"
+  BARBECUE_IMAGES: localhost
+  BARBECUE_IMAGES_TAG: build
+  BARBECUE_PROJECT: e2e
 
 jobs:
   setup-matrix-env:
@@ -125,6 +132,68 @@ jobs:
         if: steps.npm-e2e-cache.outputs.cache-hit != 'true'
         run: cd test/e2e && npm ci
 
+  barbecue:
+    name: Barbecue CLI and images
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    env:
+      # The agent RPM of the fake-host image, AGENT_VERSION of barbecue's stack/compose.rs
+      AGENT_VERSION: "3.2.0"
+    steps:
+      # One build per BARBECUE_REF: a cache hit skips the checkout and the build.
+      - name: Restore the barbecue build
+        id: cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v5
+        with:
+          path: barbecue-build
+          key: barbecue-${{ env.BARBECUE_REF }}-${{ env.BARBECUE_IMAGES }}-${{ env.BARBECUE_IMAGES_TAG }}
+      - name: Checkout barbecue
+        if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: trento-project/barbecue
+          ref: ${{ env.BARBECUE_REF }}
+          path: barbecue
+          persist-credentials: false
+      - name: Build the barbecue CLI
+        if: steps.cache.outputs.cache-hit != 'true'
+        working-directory: barbecue
+        run: |
+          rustup show active-toolchain || rustup toolchain install
+          cargo build --release --locked -p barbecue
+      # The build arguments of barbecue's own e2e and release workflows.
+      - name: Build the barbecue images
+        if: steps.cache.outputs.cache-hit != 'true'
+        working-directory: barbecue
+        run: |
+          set -euo pipefail
+          docker build --platform linux/amd64 -f images/fakehost/Dockerfile \
+            --build-arg AGENT_SOURCE=rpm --build-arg "AGENT_VERSION=$AGENT_VERSION" \
+            -t "$BARBECUE_IMAGES/barbecue-fakehost:$BARBECUE_IMAGES_TAG-agent-$AGENT_VERSION" .
+          docker build --platform linux/amd64 -f images/controller/Dockerfile \
+            -t "$BARBECUE_IMAGES/barbecue-controller:$BARBECUE_IMAGES_TAG" .
+      - name: Save the barbecue CLI and images
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          mkdir -p barbecue-build
+          docker save \
+            "$BARBECUE_IMAGES/barbecue-fakehost:$BARBECUE_IMAGES_TAG-agent-$AGENT_VERSION" \
+            "$BARBECUE_IMAGES/barbecue-controller:$BARBECUE_IMAGES_TAG" \
+            | gzip > barbecue-build/images.tar.gz
+          cp barbecue/target/release/barbecue barbecue-build/barbecue
+          ls -lh barbecue-build
+      - name: Upload the barbecue CLI and images
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: barbecue
+          path: barbecue-build
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error
+
   generate-matrix:
     runs-on: ubuntu-24.04
     outputs:
@@ -144,7 +213,14 @@ jobs:
   test-e2e:
     name: Cypress Run
     needs:
-      [setup-matrix-env, elixir-deps, npm-deps, npm-e2e-deps, generate-matrix]
+      [
+        setup-matrix-env,
+        elixir-deps,
+        npm-deps,
+        npm-e2e-deps,
+        generate-matrix,
+        barbecue,
+      ]
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
@@ -205,20 +281,9 @@ jobs:
         run: mix setup
       - name: Run trento detached
         run: mix phx.server &
-      - name: Install photofinish
-        uses: jaxxstorm/action-install-gh-release@b82b2052fdf822192f2119b7e289a6f63e668bc8 # v4.0.0
-        with:
-          repo: trento-project/photofinish
-          tag: ${{ env.PHOTOFINISH_VERSION }}
-          cache: enable
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      - name: Get photofinish path
-        id: photofinish-path
-        run: |
-          set -euo pipefail
-          photofinish_path="$(command -v photofinish)"
-          echo "path=$photofinish_path" >> "$GITHUB_OUTPUT"
+      - name: Start the barbecue fleet
+        id: barbecue
+        uses: ./.github/actions/start-barbecue-fleet
       - name: Set ENV_TS to get current Timestamp for JUnit reports
         run: echo "ENV_TS=$(date +%F_%T | sed 's/:/-/g')" >> $GITHUB_ENV
       - name: Read pinned Chrome version
@@ -236,10 +301,12 @@ jobs:
           cypress_db_host: postgres
           cypress_db_port: 5432
         with:
-          command: npx cypress run --browser ${{ steps.setup-chrome.outputs.chrome-path }} --reporter junit --reporter-options mochaFile=/tmp/trento-e2e-junit-[hash]-${{ env.ENV_TS }}.xml --spec ${{ github.event.inputs.spec_pattern || '**/*.cy.js' }}
+          command: npx cypress run --browser ${{ steps.setup-chrome.outputs.chrome-path }} --reporter junit --reporter-options mochaFile=/tmp/trento-e2e-junit-[hash]-${{ env.ENV_TS }}.xml --spec ${{ github.event.inputs.spec_pattern || '**/*.cy.js' }} --expose barbecue_binary=${{ steps.barbecue.outputs.binary }},barbecue_project=${{ env.BARBECUE_PROJECT }},barbecue_state_dir=${{ env.BARBECUE_STATE_DIR }},photofinish_binary=
           working-directory: test/e2e
           wait-on-timeout: 30
-          expose: photofinish_binary=${{ steps.photofinish-path.outputs.path }}
+      - name: Stop the barbecue fleet
+        if: always()
+        run: barbecue down --project "$BARBECUE_PROJECT" || true
       - name: Upload cypress test junit reports
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7

@@ -25,10 +25,13 @@ import {
   apiAcceptAnalyticsEula,
   getLoginCredentials,
 } from '../pageObject/base_po';
+import { fleet } from './fleet';
 
 // Alternatively you can use CommonJS syntax:
 // require('./commands')
 //
+
+cy.fleet = fleet;
 
 before(() => {
   Cypress.session.clearAllSavedSessions();

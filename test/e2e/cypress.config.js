@@ -25,6 +25,11 @@ export default defineConfig({
   expose: {
     project_root: '../..',
     photofinish_binary: 'photofinish',
+    // cy.fleet (support/fleet.js): the barbecue CLI, the project of the fleet
+    // stack, and its state folder (empty: BARBECUE_STATE_DIR of the environment)
+    barbecue_binary: 'barbecue',
+    barbecue_project: 'e2e',
+    barbecue_state_dir: '',
     idp_url: 'http://localhost:8081',
     wanda_mode: DEMO, //demo: local dev instance with, docker compose with wanda profile / prod: instance installed via rpm
     web_mode: DEV, //dev: local dev instance / prod: instance installed via rpm

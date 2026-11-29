@@ -27,6 +27,7 @@ import cypressSplit from 'cypress-split';
 import webpack from '@cypress/webpack-preprocessor';
 
 import webpackConfig from '../../webpack.config.js';
+import fleetTasks from './fleet.js';
 
 const execAsync = promisify(exec);
 let heartbeatsIntervals = {};
@@ -46,6 +47,7 @@ export default (on, config) => {
       return searchEmailInMailpit(subject, options);
     },
     deleteAllEmailsFromMailpit,
+    ...fleetTasks(config),
     startAgentHeartbeat({ agents, apiKey }) {
       const url = new URL(config.baseUrl);
       const isHttps = url.protocol === 'https:';

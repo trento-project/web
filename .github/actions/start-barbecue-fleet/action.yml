@@ -1,0 +1,60 @@
+# SPDX-FileCopyrightText: SUSE LLC
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+name: Start the barbecue fleet
+description: >-
+  Gets barbecue (https://github.com/trento-project/barbecue) and starts the fake SAP
+  hosts of the e2e tests against the web on http://localhost:4000. They run the real
+  trento-agent and use the RabbitMQ of docker-compose.yaml. Needs the workflow env
+  BARBECUE_PROJECT, BARBECUE_IMAGES and BARBECUE_IMAGES_TAG. Sets BARBECUE_STATE_DIR
+  for the next steps.
+
+outputs:
+  binary:
+    description: The path of the barbecue CLI
+    value: ${{ steps.cli.outputs.binary }}
+
+runs:
+  using: composite
+  steps:
+    # Until barbecue has a release, the barbecue job of the workflow builds the CLI and
+    # the images from BARBECUE_REF. With a release, these two steps become one
+    # jaxxstorm/action-install-gh-release step, and `barbecue up` pulls the images.
+    - name: Download barbecue
+      uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+      with:
+        name: barbecue
+        path: ${{ runner.temp }}/barbecue
+    - name: Load the barbecue images
+      id: cli
+      shell: bash
+      run: |
+        set -euo pipefail
+        dir="$RUNNER_TEMP/barbecue"
+        docker load -i "$dir/images.tar.gz"
+        chmod +x "$dir/barbecue"
+        echo "$dir" >> "$GITHUB_PATH"
+        echo "binary=$dir/barbecue" >> "$GITHUB_OUTPUT"
+
+    # The admin password of priv/repo/seeds.exs and the RabbitMQ of docker-compose.yaml
+    # (plain AMQP port), as files for barbecue. The fake hosts reach localhost through
+    # the docker host.
+    - name: Start the fleet
+      shell: bash
+      run: |
+        set -euo pipefail
+        export BARBECUE_STATE_DIR="$RUNNER_TEMP/barbecue-state"
+        echo "BARBECUE_STATE_DIR=$BARBECUE_STATE_DIR" >> "$GITHUB_ENV"
+        secrets="$RUNNER_TEMP/barbecue-secrets"
+        (
+          umask 077
+          mkdir -p "$secrets"
+          printf '%s\n' adminpassword > "$secrets/admin-password"
+          printf '%s\n' amqp://trento:trento@localhost:5673 > "$secrets/facts-service-url"
+        )
+        barbecue up --project "$BARBECUE_PROJECT" \
+          --server-url http://localhost:4000 \
+          --admin-password-file "$secrets/admin-password" \
+          --facts-service-url-file "$secrets/facts-service-url" \
+          --scenario test/e2e/barbecue/scenarios/fleet \
+          --images "$BARBECUE_IMAGES" --images-tag "$BARBECUE_IMAGES_TAG"
