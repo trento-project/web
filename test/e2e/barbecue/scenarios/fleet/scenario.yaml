@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: SUSE LLC
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+name: fleet
+include:
+  - scenario: healthy-27-node-SAP-cluster
+    paused: false
+  - scenario: hana-scale-up-cost-opt
+  - scenario: hana-scale-up-angi
+  - scenario: multi-tenant
+  - scenario: sap-system-java
