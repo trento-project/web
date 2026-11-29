@@ -99,7 +99,7 @@ export const attachedHosts = [
     Provider: 'Azure',
     Cluster: 'hana_cluster',
     ClusterId: '8fe0cefc-80f7-56ab-b31e-a89dae704797',
-    Version: '2.1.0',
+    Version: '3.2.0',
   },
   {
     Name: 'vmhdbdev01',
@@ -108,6 +108,6 @@ export const attachedHosts = [
     Provider: 'Azure',
     Cluster: 'hana_cluster',
     ClusterId: '8fe0cefc-80f7-56ab-b31e-a89dae704797',
-    Version: '2.1.0',
+    Version: '3.2.0',
   },
 ];

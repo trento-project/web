@@ -76,7 +76,7 @@ export const attachedHosts = [
     Provider: 'Azure',
     Cluster: 'netweaver_cluster',
     ClusterId: 'cde3b9cb-7921-5bbf-87f3-f3df6a139328',
-    Version: '2.1.0',
+    Version: '3.2.0',
   },
   {
     Name: 'vmnwdev03',
@@ -85,7 +85,7 @@ export const attachedHosts = [
     Provider: 'Azure',
     Cluster: '',
     ClusterId: '',
-    Version: '2.1.0',
+    Version: '3.2.0',
   },
   {
     Name: 'vmnwdev04',
@@ -94,7 +94,7 @@ export const attachedHosts = [
     Provider: 'Azure',
     Cluster: '',
     ClusterId: '',
-    Version: '2.1.0',
+    Version: '3.2.0',
   },
   {
     Name: 'vmnwdev02',
@@ -103,6 +103,6 @@ export const attachedHosts = [
     Provider: 'Azure',
     Cluster: 'netweaver_cluster',
     ClusterId: 'cde3b9cb-7921-5bbf-87f3-f3df6a139328',
-    Version: '2.1.0',
+    Version: '3.2.0',
   },
 ];
