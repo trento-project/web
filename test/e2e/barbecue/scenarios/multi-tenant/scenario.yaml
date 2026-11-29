@@ -1,0 +1,2243 @@
+# SPDX-FileCopyrightText: SUSE LLC
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+# Imported by `barbecue import` from the photofinish fixture folder multi-tenant. Import it
+# again rather than edit it by hand.
+#
+# Each host keeps the agent ID of its fixture (agent.force_id) and holds the inputs that agent
+# 3.2.0 reads. `barbecue roundtrip --fixture <folder>` compares the payloads of the real agent
+# with the fixtures.
+#
+# The identities are pinned: the scenario holds every value that the agent hashes into an ID
+# (agent.force_id and machine_id of each host, authkey_hex of each cluster, the landscape_id and
+# the profile of each SAP system). barbecue up, barbecue photofinish and collector specs keep
+# them, and ids.yaml maps each fixture ID to the ID that the fake hosts send and web shows, and
+# lists the differences that the round-trip expects. A spec on a Trento server gets identities
+# from its salt instead, unless it says identities: fixed.
+#
+# Not invertible, so ids.yaml maps them and the round-trip compares them through it:
+# - sap_system_discovery $[*].Id of a database: the MD5 of the landscape id in nameserver.ini
+#  (internal/core/sapsystem/sapsystem.go getUniqueIDHana). The import writes the fixture Id as
+#  the landscape id, so the hosts of one database share one Id.
+# - sap_system_discovery $[*].Id of an application: the MD5 of the sappfpar output. sappfpar
+#  prints the eight profile values of DEFAULT.PFL; the Ids that it does not give are listed
+#  below.
+# - vmnwhso01 sap_system_discovery $[0].Id: the MD5 of the sappfpar output, which used values
+#  that DEFAULT.PFL does not hold, so the preimage is not known
+# - vmnwhso02 sap_system_discovery $[0].Id: the MD5 of the sappfpar output, which used values
+#  that DEFAULT.PFL does not hold, so the preimage is not known
+
+name: multi-tenant
+hosts:
+- name: hanadb3
+  ip: 172.31.0.11
+  machine_id: 544cbc99c8564b0a88cfe6b8db4606f6
+  sap_instances:
+  - '03'
+  agent:
+    force_id: 544cbc99-c856-4b0a-88cf-e6b8db4606f6
+  hardware:
+    cpus: 8
+    memory_mb: 64240
+    sockets: 1
+  os:
+    release:
+      CPE_NAME: cpe:/o:suse:sles:15:sp4
+      ID: sles
+      ID_LIKE: suse
+      NAME: SLES
+      PRETTY_NAME: SUSE Linux Enterprise Server 15 SP4
+      VERSION: 15-SP4
+      VERSION_ID: '15.4'
+  network:
+    addresses:
+    - 10.17.0.6/24
+    - 10.17.2.6/24
+    - 10.17.3.6/24
+    hosts:
+    - ip: 10.17.0.6
+      names:
+      - hanadb3.example.com
+      - hanadb3
+  units:
+    pacemaker.service:
+      unit_file_state: enabled
+  cloud:
+    metadata:
+      /metadata/instance:
+        compute:
+          name: hanadb3
+          azEnvironment: AzurePublicCloud
+          isHostCompatibilityLayerVm: 'true'
+          licenseType: SLES_BYOS
+          location: westeurope
+          offer: sles-sap-15-sp4-byos
+          osProfile:
+            adminUsername: cloudadmin
+            computerName: hanadb3
+            disablePasswordAuthentication: 'true'
+          osType: Linux
+          plan: {}
+          platformFaultDomain: '0'
+          platformUpdateDomain: '2'
+          provider: Microsoft.Compute
+          publisher: suse
+          resourceGroupName: multi-tenant
+          resourceId: /subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/multi-tenant/providers/Microsoft.Compute/virtualMachines/hanadb3
+          securityProfile:
+            secureBootEnabled: 'true'
+            virtualTpmEnabled: 'true'
+          sku: gen2
+          storageProfile:
+            imageReference:
+              offer: sles-sap-15-sp4-byos
+              publisher: suse
+              sku: gen2
+              version: latest
+            osDisk:
+              name: hanadb3_OsDisk_1
+              caching: ReadWrite
+              createOption: FromImage
+              diffDiskSettings:
+                option: ''
+              diskSizeGB: '30'
+              encryptionSettings:
+                enabled: 'false'
+              image:
+                uri: ''
+              managedDisk:
+                id: /subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/multi-tenant/providers/Microsoft.Compute/disks/hanadb3_OsDisk_1
+                storageAccountType: Premium_LRS
+              osType: Linux
+              vhd:
+                uri: ''
+              writeAcceleratorEnabled: 'false'
+          subscriptionId: 00000000-0000-0000-0000-000000000000
+          tags: ''
+          version: 2024.02.07
+          vmId: fec28a34-ac84-42f6-ba44-3e25d7de02ff
+          vmSize: Standard_E8s_v3
+        network:
+          interface:
+          - ipv4:
+              ipAddress:
+              - privateIpAddress: 10.17.0.6
+              subnet:
+              - address: 10.17.0.0
+                prefix: '24'
+            ipv6: {}
+            macAddress: A1F6CDA5EE43
+          - ipv4:
+              ipAddress:
+              - privateIpAddress: 10.17.2.6
+              subnet:
+              - address: 10.17.2.0
+                prefix: '24'
+            ipv6: {}
+            macAddress: CB1FC052B6BD
+          - ipv4:
+              ipAddress:
+              - privateIpAddress: 10.17.3.6
+              subnet:
+              - address: 10.17.3.0
+                prefix: '24'
+            ipv6: {}
+            macAddress: 74DCFC6D3D6F
+    provider: azure
+  subscription:
+    products:
+    - arch: x86_64
+      expires_at: 2025-03-01 07:00:20 UTC
+      identifier: SLES_SAP
+      starts_at: 2021-10-18 06:23:46 UTC
+      status: Registered
+      subscription_status: ACTIVE
+      type: internal
+      version: '15.4'
+    - arch: x86_64
+      expires_at: 2025-03-01 07:00:20 UTC
+      identifier: sle-ha
+      starts_at: 2021-10-18 06:23:46 UTC
+      status: Registered
+      subscription_status: ACTIVE
+      type: internal
+      version: '15.4'
+    - arch: x86_64
+      identifier: sle-module-basesystem
+      status: Registered
+      version: '15.4'
+    - arch: x86_64
+      identifier: sle-module-containers
+      status: Not Registered
+      version: '15.4'
+    - arch: x86_64
+      identifier: sle-module-desktop-applications
+      status: Registered
+      version: '15.4'
+    - arch: x86_64
+      identifier: sle-module-development-tools
+      status: Not Registered
+      version: '15.4'
+    - arch: x86_64
+      identifier: sle-module-public-cloud
+      status: Not Registered
+      version: '15.4'
+    - arch: x86_64
+      identifier: sle-module-sap-applications
+      status: Registered
+      version: '15.4'
+    - arch: x86_64
+      identifier: sle-module-server-applications
+      status: Registered
+      version: '15.4'
+  packages:
+    saptune:
+      version: 3.1.1
+  saptune:
+    status:
+      $schema: file:///usr/share/saptune/schemas/1.0/saptune_status.schema.json
+      argv: saptune --format json status
+      command: status
+      exit code: 1
+      messages: []
+      pid: 2882
+      publish time: 2024-03-07 09:19:58.789
+      result:
+        Notes applied: []
+        Notes applied by Solution: []
+        Notes enabled: []
+        Notes enabled additionally: []
+        Notes enabled by Solution: []
+        Solution applied: []
+        Solution enabled: []
+        configured version: '3'
+        package version: 3.1.1
+        remember message: |2+
+
+          Remember: if you wish to automatically activate the note's and solution's tuning options after a reboot, you must enable and start saptune.service by running:
+           'saptune service enablestart'.
+          Your system has not yet been tuned. Please visit `saptune note` and `saptune solution` to start tuning.
+
+        services:
+          sapconf:
+          - enabled
+          - active
+          saptune:
+          - disabled
+          - inactive
+          tuned:
+          - disabled
+          - inactive
+        staging:
+          Notes staged: []
+          Solutions staged: []
+          staging enabled: false
+        systemd system state: running
+        tuning state: not tuned
+        virtualization: microsoft
+  sap:
+    systems:
+    - sid: HN1
+      profile:
+        HDB_LINKED_BINARIES: yes
+        HDB_SHARED_BINARIES: yes
+        SAPGLOBALHOST: hanadb1
+        SAPSYSTEMNAME: HN1
+        hdbConfigType: DEFAULT
+        ssl/ciphersuites: 135:PFS:HIGH::EC_P256:EC_HIGH
+      landscape_id: c0725f6b267f4216ba03be128ce08b27
+      databases:
+      - Active: yes
+        Container: ''
+        Database: DB1
+        Group: ''
+        GroupId: ''
+        Host: hanadb1
+        SqlPort: '30341'
+        User: ''
+        UserId: ''
+      - Active: yes
+        Container: ''
+        Database: DB2
+        Group: ''
+        GroupId: ''
+        Host: hanadb2
+        SqlPort: '30344'
+        User: ''
+        UserId: ''
+      - Active: yes
+        Container: ''
+        Database: HTJ
+        Group: ''
+        GroupId: ''
+        Host: hanadb3
+        SqlPort: '30348'
+        User: ''
+        UserId: ''
+      instances:
+      - name: HDB03
+        properties:
+        - property: Process List
+          propertytype: NodeWebmethod
+          value: GetProcessList
+        - property: Access Points
+          propertytype: NodeWebmethod
+          value: GetAccessPointList
+        - property: Parameter Documentation
+          propertytype: NodeURL
+          value: http://hanadb3:50313/sapparamEN.html
+        - property: Protected Webmethods
+          propertytype: Attribute
+          value: ABAPAcknowledgeAlerts,ABAPCheckRFCDestinations,ABAPGetComponentList,ABAPGetSystemWPTable,ABAPGetWPTable,ABAPReadRawSyslog,ABAPReadSyslog,AnalyseLogFiles,Bootstrap,CheckParameter,CheckPSE,CheckUpdateSystem,ConfigureLogFileList,CreatePSECredential,CreateSnapshot,DeletePSE,DeleteSnapshots,EnqGetLockTable,EnqGetStatistic,EnqRemoveLocks,EnqRemoveUserLocks,GetAccessPointList,GetAlerts,GetAlertTree,GetCallstack,GetEnvironment,GetLogFileList,GetProcessParameter,GetQueueStatistic,GetStartProfile,GetSystemUpdateList,GetTraceFile,GetVersionInfo,GWCancelConnections,GWDeleteClients,GWDeleteConnections,GWGetConnectionList,GWGetClientList,HACheckConfig,HACheckFailoverConfig,HACheckMaintenanceMode,HAFailoverToNode,HAGetFailoverConfig,HASetMaintenanceMode,ICMGetCacheEntries,ICMGetConnectionList,ICMGetProxyConnectionList,ICMGetThreadList,InstanceStart,InstanceStop,J2EEControlCluster,J2EEControlComponents,J2EEControlProcess,J2EEDisableDbgSession,J2EEEnableDbgSession,J2EEGetApplicationAliasList,J2EEGetCacheStatistic,J2EEGetCacheStatistic2,J2EEGetClusterMsgList,J2EEGetComponentList,J2EEGetEJBSessionList,J2EEGetProcessList,J2EEGetProcessList2,J2EEGetRemoteObjectList,J2EEGetSessionList,J2EEGetSharedTableInfo,J2EEGetThreadCallStack,J2EEGetThreadList,J2EEGetThreadList2,J2EEGetThreadTaskStack,J2EEGetVMGCHistory,J2EEGetVMGCHistory2,J2EEGetVMHeapInfo,J2EEGetWebSessionList,J2EEGetWebSessionList2,ListConfigFiles,ListDeveloperTraces,ListLogFiles,ListSnapshots,OSExecute,ParameterValue,ReadConfigFile,ReadDeveloperTrace,ReadLogFile,ReadSnapshot,RestartInstance,RestartService,RestartSystem,SendSignal,SetProcessParameter,SetProcessParameter2,ShmDetach,Shutdown,Start,StartBypassHA,StartSystem,Stop,StopBypassHA,StopService,StopSystem,StorePSE,UpdateInstancePSE,UpdateSCSInstance,UpdateSystem,UpdateSystemPKI,WebDispGetServerList,WebDispGetGroupList,WebDispGetVirtHostList,WebDispGetUrlPrefixList,GetAgentConfig,GetListOfMaByCusGrp,GetMcInLocalMs,GetMtesByRequestTable,GetMtListByMtclass,InfoGetTree,MscCustomizeWrite,MscDeleteLines,MscReadCache,MsGetLocalMsInfo,MsGetMteclsInLocalMs,MtChangeStatus,MtCustomizeWrite,MtDbsetToWpsetByTid,MtDestroyMarkNTry,MteGetByToolRunstatus,MtGetAllToCust,MtGetAllToolsToSet,MtGetMteinfo,MtGetTidByName,MtRead,MtReset,PerfCustomizeWrite,PerfRead,PerfReadSmoothData,ReadDirectory,ReadFile,ReadProfileParameters,ReferenceRead,Register,RequestLogonFile,SnglmgsCustomizeWrite,SystemObjectSetValue,TextAttrRead,ToolGetEffective,ToolSet,ToolSetRuntimeStatus,TriggerDataCollection,Unregister,UtilAlChangeStatus,UtilMtGetAidByTid,UtilMtGetTreeLocal,UtilMtReadAll,UtilReadRawalertByAid,UtilSnglmsgReadRawdata
+        - property: DBServices
+          propertytype: Attribute
+          value: YES
+        - property: HANA Roles
+          propertytype: Attribute
+          value: standby
+        - property: StartPriority
+          propertytype: Attribute
+          value: '0.3'
+        - property: SAPSYSTEM
+          propertytype: Attribute
+          value: '03'
+        - property: SAPSYSTEMNAME
+          propertytype: Attribute
+          value: HN1
+        - property: SAPLOCALHOST
+          propertytype: Attribute
+          value: hanadb3
+        - property: INSTANCE_NAME
+          propertytype: Attribute
+          value: HDB03
+        - property: Webmethods
+          propertytype: Attribute
+          value: Start,InstanceStart,StartBypassHA,Bootstrap,Stop,InstanceStop,StopBypassHA,Shutdown,ParameterValue,GetProcessList,GetStartProfile,GetTraceFile,GetAlertTree,GetAlerts,RestartService,StopService,GetEnvironment,ListDeveloperTraces,ReadDeveloperTrace,RestartInstance,SendSignal,GetVersionInfo,GetQueueStatistic,GetInstanceProperties,OSExecute,ReadLogFile,AnalyseLogFiles,ListLogFiles,GetAccessPointList,GetSystemInstanceList,GetSystemUpdateList,StartSystem,StopSystem,RestartSystem,UpdateSystem,UpdateSCSInstance,CheckUpdateSystem,AccessCheck,GetProcessParameter,SetProcessParameter,SetProcessParameter2,CheckParameter,ShmDetach,GetNetworkId,GetSecNetworkId,RequestLogonFile,CreateSnapshot,ReadSnapshot,ListSnapshots,DeleteSnapshots,GetCallstack,ABAPReadSyslog,ABAPReadRawSyslog,ABAPGetWPTable,ABAPAcknowledgeAlerts,ABAPGetComponentList,ABAPCheckRFCDestinations,ABAPGetSystemWPTable,J2EEGetProcessList,J2EEGetProcessList2,J2EEControlProcess,J2EEGetThreadList,J2EEGetThreadList2,J2EEGetThreadCallStack,J2EEGetThreadTaskStack,J2EEGetSessionList,J2EEGetWebSessionList,J2EEGetWebSessionList2,J2EEGetCacheStatistic,J2EEGetCacheStatistic2,J2EEGetApplicationAliasList,J2EEGetVMGCHistory,J2EEGetVMGCHistory2,J2EEGetVMHeapInfo,J2EEGetEJBSessionList,J2EEGetRemoteObjectList,J2EEGetClusterMsgList,J2EEGetSharedTableInfo,J2EEGetComponentList,J2EEControlComponents,ICMGetThreadList,ICMGetConnectionList,ICMGetCacheEntries,ICMGetProxyConnectionList,WebDispGetServerList,WebDispGetGroupList,WebDispGetVirtHostList,WebDispGetUrlPrefixList,EnqGetLockTable,EnqRemoveLocks,EnqRemoveUserLocks,EnqGetStatistic,GWCancelConnections,GWDeleteClients,GWDeleteConnections,GWGetConnectionList,GWGetClientList,UpdateSystemPKI,UpdateInstancePSE,StorePSE,DeletePSE,CheckPSE,HACheckConfig,HACheckFailoverConfig,HAGetFailoverConfig,HAFailoverToNode,HASetMaintenanceMode,HACheckMaintenanceMode,ListConfigFiles,ReadConfigFile
+        processes:
+        - name: hdbdaemon
+          description: HDB Daemon
+          dispstatus: SAPControl-GREEN
+          elapsedtime: 18:14:08
+          pid: 4854
+          starttime: 2024 03 06 15:11:06
+          textstatus: Running
+        - name: hdbcompileserver
+          description: HDB Compileserver
+          dispstatus: SAPControl-GREEN
+          elapsedtime: 18:11:17
+          pid: 5550
+          starttime: 2024 03 06 15:13:57
+          textstatus: Running
+        - name: hdbnameserver
+          description: HDB Nameserver
+          dispstatus: SAPControl-GREEN
+          elapsedtime: 18:13:58
+          pid: 4971
+          starttime: 2024 03 06 15:11:16
+          textstatus: Running
+        - name: hdbpreprocessor
+          description: HDB Preprocessor
+          dispstatus: SAPControl-GREEN
+          elapsedtime: 18:11:17
+          pid: 5553
+          starttime: 2024 03 06 15:13:57
+          textstatus: Running
+        - name: hdbwebdispatcher
+          description: HDB Web Dispatcher
+          dispstatus: SAPControl-GREEN
+          elapsedtime: 18:11:16
+          pid: 5598
+          starttime: 2024 03 06 15:13:58
+          textstatus: Running
+        system_instances:
+        - currentInstance: false
+          dispstatus: SAPControl-GREEN
+          features: HDB|HDB_WORKER
+          hostname: hanadb2
+          httpPort: 50313
+          httpsPort: 50314
+          instanceNr: 3
+          startPriority: '0.3'
+        - currentInstance: true
+          dispstatus: SAPControl-GREEN
+          features: HDB|HDB_STANDBY
+          hostname: hanadb3
+          httpPort: 50313
+          httpsPort: 50314
+          instanceNr: 3
+          startPriority: '0.3'
+        - currentInstance: false
+          dispstatus: SAPControl-GREEN
+          features: HDB|HDB_WORKER
+          hostname: hanadb1
+          httpPort: 50313
+          httpsPort: 50314
+          instanceNr: 3
+          startPriority: '0.3'
+        system_replication:
+          local_site_id: '0'
+        host_configuration:
+          host/hanadb1/failoverActualGroup: default
+          host/hanadb1/failoverConfigGroup: default
+          host/hanadb1/failoverStatus: ''
+          host/hanadb1/host: hanadb1
+          host/hanadb1/hostActive: yes
+          host/hanadb1/hostActualRoles: worker
+          host/hanadb1/hostConfigRoles: worker
+          host/hanadb1/hostStatus: ok
+          host/hanadb1/indexServerActualRole: master
+          host/hanadb1/indexServerConfigRole: worker
+          host/hanadb1/nameServerActualRole: master
+          host/hanadb1/nameServerConfigRole: master 1
+          host/hanadb1/removeStatus: ''
+          host/hanadb1/storageActualPartition: '1'
+          host/hanadb1/storageConfigPartition: '1'
+          host/hanadb1/storagePartition: '0'
+          host/hanadb1/workerActualGroups: default
+          host/hanadb1/workerConfigGroups: default
+          host/hanadb2/failoverActualGroup: default
+          host/hanadb2/failoverConfigGroup: default
+          host/hanadb2/failoverStatus: ''
+          host/hanadb2/host: hanadb2
+          host/hanadb2/hostActive: yes
+          host/hanadb2/hostActualRoles: worker
+          host/hanadb2/hostConfigRoles: worker
+          host/hanadb2/hostStatus: ok
+          host/hanadb2/indexServerActualRole: slave
+          host/hanadb2/indexServerConfigRole: worker
+          host/hanadb2/nameServerActualRole: slave
+          host/hanadb2/nameServerConfigRole: master 3
+          host/hanadb2/removeStatus: ''
+          host/hanadb2/storageActualPartition: '2'
+          host/hanadb2/storageConfigPartition: '2'
+          host/hanadb2/workerActualGroups: default
+          host/hanadb2/workerConfigGroups: default
+          host/hanadb3/failoverActualGroup: default
+          host/hanadb3/failoverConfigGroup: default
+          host/hanadb3/failoverStatus: ''
+          host/hanadb3/host: hanadb3
+          host/hanadb3/hostActive: yes
+          host/hanadb3/hostActualRoles: standby
+          host/hanadb3/hostConfigRoles: standby
+          host/hanadb3/hostStatus: ignore
+          host/hanadb3/indexServerActualRole: standby
+          host/hanadb3/indexServerConfigRole: standby
+          host/hanadb3/nameServerActualRole: slave
+          host/hanadb3/nameServerConfigRole: master 2
+          host/hanadb3/removeStatus: ''
+          host/hanadb3/storageActualPartition: '0'
+          host/hanadb3/storageConfigPartition: '0'
+          host/hanadb3/workerActualGroups: '-'
+          host/hanadb3/workerConfigGroups: default
+          overall_status: ok
+        sr_state:
+          mode: none
+          online: 'true'
+    sapservices:
+    - LD_LIBRARY_PATH=/usr/sap/HN1/HDB03/exe:$LD_LIBRARY_PATH;export LD_LIBRARY_PATH;/usr/sap/HN1/HDB03/exe/sapstartsrv pf=/usr/sap/HN1/SYS/profile/HN1_HDB03_hanadb3 -D -u hn1adm
+- name: vmnwhso01
+  ip: 172.31.0.12
+  machine_id: c0ecf7d1bdd34c29b768cfb97efcc585
+  sap_instances:
+  - '20'
+  - '21'
+  agent:
+    force_id: c0ecf7d1-bdd3-4c29-b768-cfb97efcc585
+  hardware:
+    cpus: 2
+    memory_mb: 7880
+    sockets: 1
+  os:
+    release:
+      CPE_NAME: cpe:/o:suse:sles:15:sp4
+      ID: sles
+      ID_LIKE: suse
+      NAME: SLES
+      PRETTY_NAME: SUSE Linux Enterprise Server 15 SP4
+      VERSION: 15-SP4
+      VERSION_ID: '15.4'
+  network:
+    addresses:
+    - 10.17.0.7/24
+    hosts:
+    - ip: 10.17.0.7
+      names:
+      - vmnwhso01.example.com
+      - vmnwhso01
+    - ip: 10.17.0.4
+      names:
+      - hanadb1
+  units:
+    pacemaker.service:
+      unit_file_state: enabled
+  cloud:
+    metadata:
+      /metadata/instance:
+        compute:
+          name: vmnwhso01
+          azEnvironment: AzurePublicCloud
+          isHostCompatibilityLayerVm: 'true'
+          licenseType: SLES_BYOS
+          location: westeurope
+          offer: sles-sap-15-sp4-byos
+          osProfile:
+            adminUsername: cloudadmin
+            computerName: vmnwhso01
+            disablePasswordAuthentication: 'true'
+          osType: Linux
+          plan: {}
+          platformFaultDomain: '0'
+          platformUpdateDomain: '0'
+          provider: Microsoft.Compute
+          publisher: suse
+          resourceGroupName: multi-tenant
+          resourceId: /subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/multi-tenant/providers/Microsoft.Compute/virtualMachines/vmnwhso01
+          securityProfile:
+            secureBootEnabled: 'true'
+            virtualTpmEnabled: 'true'
+          sku: gen2
+          storageProfile:
+            dataDisks:
+            - name: usrsap01
+              caching: ReadOnly
+              createOption: Attach
+              diskSizeGB: '10'
+              image:
+                uri: ''
+              lun: '0'
+              managedDisk:
+                id: /subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/multi-tenant/providers/Microsoft.Compute/disks/usrsap01
+                storageAccountType: Premium_LRS
+              vhd:
+                uri: ''
+              writeAcceleratorEnabled: 'false'
+            - name: sapmnt01
+              caching: ReadOnly
+              createOption: Attach
+              diskSizeGB: '10'
+              image:
+                uri: ''
+              lun: '1'
+              managedDisk:
+                id: /subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/multi-tenant/providers/Microsoft.Compute/disks/sapmnt01
+                storageAccountType: Premium_LRS
+              vhd:
+                uri: ''
+              writeAcceleratorEnabled: 'false'
+            imageReference:
+              offer: sles-sap-15-sp4-byos
+              publisher: suse
+              sku: gen2
+              version: latest
+            osDisk:
+              name: vmnwhso01_OsDisk_1
+              caching: ReadWrite
+              createOption: FromImage
+              diffDiskSettings:
+                option: ''
+              diskSizeGB: '30'
+              encryptionSettings:
+                enabled: 'false'
+              image:
+                uri: ''
+              managedDisk:
+                id: /subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/multi-tenant/providers/Microsoft.Compute/disks/vmnwhso01_OsDisk_1
+                storageAccountType: Premium_LRS
+              osType: Linux
+              vhd:
+                uri: ''
+              writeAcceleratorEnabled: 'false'
+          subscriptionId: 00000000-0000-0000-0000-000000000000
+          tags: ''
+          version: 2024.02.07
+          vmId: dd4de32e-a9b2-44db-8734-1a62b6049be0
+          vmSize: Standard_D2s_v3
+        network:
+          interface:
+          - ipv4:
+              ipAddress:
+              - privateIpAddress: 10.17.0.7
+              subnet:
+              - address: 10.17.0.0
+                prefix: '24'
+            ipv6: {}
+            macAddress: 6FB4DC78F0CE
+    provider: azure
+  subscription:
+    products:
+    - arch: x86_64
+      expires_at: 2025-03-01 07:00:20 UTC
+      identifier: SLES_SAP
+      starts_at: 2021-10-18 06:23:46 UTC
+      status: Registered
+      subscription_status: ACTIVE
+      type: internal
+      version: '15.4'
+    - arch: x86_64
+      expires_at: 2025-03-01 07:00:20 UTC
+      identifier: sle-ha
+      starts_at: 2021-10-18 06:23:46 UTC
+      status: Registered
+      subscription_status: ACTIVE
+      type: internal
+      version: '15.4'
+    - arch: x86_64
+      identifier: sle-module-basesystem
+      status: Registered
+      version: '15.4'
+    - arch: x86_64
+      identifier: sle-module-containers
+      status: Not Registered
+      version: '15.4'
+    - arch: x86_64
+      identifier: sle-module-desktop-applications
+      status: Registered
+      version: '15.4'
+    - arch: x86_64
+      identifier: sle-module-development-tools
+      status: Not Registered
+      version: '15.4'
+    - arch: x86_64
+      identifier: sle-module-public-cloud
+      status: Not Registered
+      version: '15.4'
+    - arch: x86_64
+      identifier: sle-module-sap-applications
+      status: Registered
+      version: '15.4'
+    - arch: x86_64
+      identifier: sle-module-server-applications
+      status: Registered
+      version: '15.4'
+  packages:
+    saptune:
+      version: 3.1.1
+  saptune:
+    status:
+      $schema: file:///usr/share/saptune/schemas/1.0/saptune_status.schema.json
+      argv: saptune --format json status
+      command: status
+      exit code: 4
+      messages:
+      - message: |
+          ini.go:310: block device related section settings detected: Traversing all block devices can take a considerable amount of time.
+        priority: NOTICE
+      pid: 514
+      publish time: 2024-03-07 09:19:58.777
+      result:
+        Notes applied:
+        - '941735'
+        - '1771258'
+        - '2578899'
+        - '2993054'
+        - '1656250'
+        - '900929'
+        Notes applied by Solution:
+        - Note list:
+          - '941735'
+          - '1771258'
+          - '2578899'
+          - '2993054'
+          - '1656250'
+          - '900929'
+          Solution ID: NETWEAVER
+        Notes enabled:
+        - '941735'
+        - '1771258'
+        - '2578899'
+        - '2993054'
+        - '1656250'
+        - '900929'
+        Notes enabled additionally: []
+        Notes enabled by Solution:
+        - Note list:
+          - '941735'
+          - '1771258'
+          - '2578899'
+          - '2993054'
+          - '1656250'
+          - '900929'
+          Solution ID: NETWEAVER
+        Solution applied:
+        - Solution ID: NETWEAVER
+          applied partially: false
+        Solution enabled:
+        - NETWEAVER
+        configured version: '3'
+        package version: 3.1.1
+        remember message: |2+
+
+          Regarding the tuning state of the system please use 'saptune note verify' for detailed information.
+
+        services:
+          sapconf:
+          - disabled
+          - inactive
+          saptune:
+          - enabled
+          - active
+          tuned:
+          - disabled
+          - inactive
+        staging:
+          Notes staged: []
+          Solutions staged: []
+          staging enabled: false
+        systemd system state: running
+        tuning state: not compliant
+        virtualization: microsoft
+  sap:
+    systems:
+    - sid: NW1
+      profile:
+        SAPDBHOST: hanadb1
+        SAPGLOBALHOST: hsonw01
+        SAPSYSTEMNAME: NW1
+        dbms/name: DB1
+        dbms/type: hdb
+        dbs/hdb/dbname: DB1
+        dbs/hdb/schema: SAPABAP1
+        enque/process_location: REMOTESA
+        enque/serverhost: hsonw01
+        enque/serverinst: '21'
+        gw/acl_mode: '1'
+        gw/sec_info: $(DIR_GLOBAL)$(DIR_SEP)secinfo$(FT_DAT)
+        icf/user_recheck: '1'
+        icm/HTTP/ASJava/disable_url_session_tracking: 'TRUE'
+        is/HTTP/show_detailed_errors: 'FALSE'
+        login/password_downwards_compatibility: '0'
+        login/system_client: '001'
+        rdisp/mshost: hsonw01
+        rdisp/msserv: sapmsNW1
+        rdisp/msserv_internal: '3921'
+        rsdb/ssfs_connect: '0'
+        rsec/ssfs_datapath: $(DIR_GLOBAL)$(DIR_SEP)security$(DIR_SEP)rsecssfs$(DIR_SEP)data
+        rsec/ssfs_keypath: $(DIR_GLOBAL)$(DIR_SEP)security$(DIR_SEP)rsecssfs$(DIR_SEP)key
+        service/protectedwebmethods: SDEFAULT
+        system/secure_communication: ON
+        system/type: ABAP
+        vmcj/enable: off
+      instances:
+      - name: ASCS21
+        properties:
+        - property: Process List
+          propertytype: NodeWebmethod
+          value: GetProcessList
+        - property: Access Points
+          propertytype: NodeWebmethod
+          value: GetAccessPointList
+        - property: Parameter Documentation
+          propertytype: NodeURL
+          value: http://hsonw01:52113/sapparamEN.html
+        - property: Kernel Update
+          propertytype: NodeURL
+          value: https://launchpad.support.sap.com/#/softwarecenter/template/products/_APP=00200682500000001943&_EVENT=DISPHIER&HEADER=Y&FUNCTIONBAR=N&EVENT=TREE&NE=NAVIGATE&ENR=73554900100200005858&V=MAINT
+        - property: Syslog
+          propertytype: NodeWebmethod
+          value: ABAPReadSyslog
+        - property: Enque Locks
+          propertytype: NodeWebmethod
+          value: EnqGetLockTable
+        - property: Enque Statistic
+          propertytype: NodeWebmethod
+          value: EnqGetStatistic
+        - property: Protected Webmethods
+          propertytype: Attribute
+          value: ABAPAcknowledgeAlerts,ABAPCheckRFCDestinations,ABAPGetComponentList,ABAPGetSystemWPTable,ABAPGetWPTable,ABAPReadRawSyslog,ABAPReadSyslog,ABAPSetServerInactive,AnalyseLogFiles,Bootstrap,CheckParameter,CheckPSE,CheckUpdateSystem,ConfigureLogFileList,CreatePSECredential,CreateSnapshot,DeletePSE,DeleteSnapshots,EnqGetLockTable,EnqGetStatistic,EnqRemoveLocks,EnqRemoveUserLocks,GetAccessPointList,GetAlerts,GetAlertTree,GetCallstack,GetEnvironment,GetLogFileList,GetProcessParameter,GetQueueStatistic,GetStartProfile,GetSystemUpdateList,GetTraceFile,GetVersionInfo,GWCancelConnections,GWDeleteClients,GWDeleteConnections,GWGetConnectionList,GWGetClientList,HACheckConfig,HACheckFailoverConfig,HACheckMaintenanceMode,HAFailoverToNode,HAGetFailoverConfig,HASetMaintenanceMode,ICMGetCacheEntries,ICMGetConnectionList,ICMGetProxyConnectionList,ICMGetThreadList,InstanceStart,InstanceStop,J2EEControlCluster,J2EEControlComponents,J2EEControlProcess,J2EEDisableDbgSession,J2EEEnableDbgSession,J2EEGetApplicationAliasList,J2EEGetCacheStatistic,J2EEGetCacheStatistic2,J2EEGetClusterMsgList,J2EEGetComponentList,J2EEGetEJBSessionList,J2EEGetProcessList,J2EEGetProcessList2,J2EEGetRemoteObjectList,J2EEGetSessionList,J2EEGetSharedTableInfo,J2EEGetThreadCallStack,J2EEGetThreadList,J2EEGetThreadList2,J2EEGetThreadTaskStack,J2EEGetVMGCHistory,J2EEGetVMGCHistory2,J2EEGetVMHeapInfo,J2EEGetWebSessionList,J2EEGetWebSessionList2,ListConfigFiles,ListDeveloperTraces,ListLogFiles,ListSnapshots,OSExecute,ParameterValue,ReadConfigFile,ReadDeveloperTrace,ReadLogFile,ReadSnapshot,RestartInstance,RestartService,RestartSystem,SendSignal,SetProcessParameter,SetProcessParameter2,ShmDetach,Shutdown,Start,StartBypassHA,StartSystem,Stop,StopBypassHA,StopService,StopSystem,StorePSE,UpdateInstancePSE,UpdateSCSInstance,UpdateSystem,UpdateSystemPKI,WebDispGetServerList,WebDispGetGroupList,WebDispGetVirtHostList,WebDispGetUrlPrefixList,GetAgentConfig,GetListOfMaByCusGrp,GetMcInLocalMs,GetMtesByRequestTable,GetMtListByMtclass,InfoGetTree,MscCustomizeWrite,MscDeleteLines,MscReadCache,MsGetLocalMsInfo,MsGetMteclsInLocalMs,MtChangeStatus,MtCustomizeWrite,MtDbsetToWpsetByTid,MtDestroyMarkNTry,MteGetByToolRunstatus,MtGetAllToCust,MtGetAllToolsToSet,MtGetMteinfo,MtGetTidByName,MtRead,MtReset,PerfCustomizeWrite,PerfRead,PerfReadSmoothData,ReadDirectory,ReadFile,ReadProfileParameters,ReferenceRead,Register,RequestLogonFile,SnglmgsCustomizeWrite,SystemObjectSetValue,TextAttrRead,ToolGetEffective,ToolSet,ToolSetRuntimeStatus,TriggerDataCollection,Unregister,UtilAlChangeStatus,UtilMtGetAidByTid,UtilMtGetTreeLocal,UtilMtReadAll,UtilReadRawalertByAid,UtilSnglmsgReadRawdata
+        - property: CentralServices
+          propertytype: Attribute
+          value: YES
+        - property: StartPriority
+          propertytype: Attribute
+          value: '1'
+        - property: SAPSYSTEM
+          propertytype: Attribute
+          value: '21'
+        - property: SAPSYSTEMNAME
+          propertytype: Attribute
+          value: NW1
+        - property: SAPLOCALHOST
+          propertytype: Attribute
+          value: hsonw01
+        - property: INSTANCE_NAME
+          propertytype: Attribute
+          value: ASCS21
+        - property: SupportsUpdateSCSInstance
+          propertytype: Attribute
+          value: YES
+        - property: Webmethods
+          propertytype: Attribute
+          value: Start,InstanceStart,StartBypassHA,Bootstrap,Stop,InstanceStop,StopBypassHA,Shutdown,ParameterValue,GetProcessList,GetStartProfile,GetTraceFile,GetAlertTree,GetAlerts,RestartService,StopService,GetEnvironment,ListDeveloperTraces,ReadDeveloperTrace,RestartInstance,SendSignal,GetVersionInfo,GetQueueStatistic,GetInstanceProperties,OSExecute,ReadLogFile,AnalyseLogFiles,ListLogFiles,GetAccessPointList,GetSystemInstanceList,GetSystemUpdateList,StartSystem,StopSystem,RestartSystem,UpdateSystem,UpdateSCSInstance,CheckUpdateSystem,AccessCheck,GetProcessParameter,SetProcessParameter,SetProcessParameter2,CheckParameter,ShmDetach,GetNetworkId,GetSecNetworkId,RequestLogonFile,CreateSnapshot,ReadSnapshot,ListSnapshots,DeleteSnapshots,GetCallstack,ABAPReadSyslog,ABAPReadRawSyslog,ABAPGetWPTable,ABAPAcknowledgeAlerts,ABAPGetComponentList,ABAPCheckRFCDestinations,ABAPGetSystemWPTable,ABAPSetServerInactive,J2EEGetProcessList,J2EEGetProcessList2,J2EEControlProcess,J2EEGetThreadList,J2EEGetThreadList2,J2EEGetThreadCallStack,J2EEGetThreadTaskStack,J2EEGetSessionList,J2EEGetWebSessionList,J2EEGetWebSessionList2,J2EEGetCacheStatistic,J2EEGetCacheStatistic2,J2EEGetApplicationAliasList,J2EEGetVMGCHistory,J2EEGetVMGCHistory2,J2EEGetVMHeapInfo,J2EEGetEJBSessionList,J2EEGetRemoteObjectList,J2EEGetClusterMsgList,J2EEGetSharedTableInfo,J2EEGetComponentList,J2EEControlComponents,ICMGetThreadList,ICMGetConnectionList,ICMGetCacheEntries,ICMGetProxyConnectionList,WebDispGetServerList,WebDispGetGroupList,WebDispGetVirtHostList,WebDispGetUrlPrefixList,EnqGetLockTable,EnqRemoveLocks,EnqRemoveUserLocks,EnqGetStatistic,GWCancelConnections,GWDeleteClients,GWDeleteConnections,GWGetConnectionList,GWGetClientList,UpdateSystemPKI,UpdateInstancePSE,StorePSE,DeletePSE,CheckPSE,HACheckConfig,HACheckFailoverConfig,HAGetFailoverConfig,HAFailoverToNode,HASetMaintenanceMode,HACheckMaintenanceMode,ListConfigFiles,ReadConfigFile
+        processes:
+        - name: msg_server
+          description: MessageServer
+          dispstatus: SAPControl-GREEN
+          elapsedtime: 15:15:21
+          pid: 3099
+          starttime: 2024 03 06 18:10:00
+          textstatus: Running
+        - name: enserver
+          description: EnqueueServer
+          dispstatus: SAPControl-GREEN
+          elapsedtime: 15:15:21
+          pid: 3100
+          starttime: 2024 03 06 18:10:00
+          textstatus: Running
+        system_instances:
+        - currentInstance: true
+          dispstatus: SAPControl-GREEN
+          features: MESSAGESERVER|ENQUE
+          hostname: hsonw01
+          httpPort: 52113
+          httpsPort: 52114
+          instanceNr: 21
+          startPriority: '1'
+        - currentInstance: false
+          dispstatus: SAPControl-GREEN
+          features: ABAP|GATEWAY|ICMAN|IGS
+          hostname: hsonw01
+          httpPort: 52013
+          httpsPort: 52014
+          instanceNr: 20
+          startPriority: '3'
+      - name: D20
+        properties:
+        - property: Process List
+          propertytype: NodeWebmethod
+          value: GetProcessList
+        - property: Access Points
+          propertytype: NodeWebmethod
+          value: GetAccessPointList
+        - property: Parameter Documentation
+          propertytype: NodeURL
+          value: http://hsonw01:52013/sapparamEN.html
+        - property: Kernel Update
+          propertytype: NodeURL
+          value: https://launchpad.support.sap.com/#/softwarecenter/template/products/_APP=00200682500000001943&_EVENT=DISPHIER&HEADER=Y&FUNCTIONBAR=N&EVENT=TREE&NE=NAVIGATE&ENR=73554900100200005858&V=MAINT
+        - property: Current Status
+          propertytype: NodeWebmethod
+          value: GetAlertTree
+        - property: Open Alerts
+          propertytype: NodeWebmethod
+          value: GetAlertTree
+        - property: Syslog
+          propertytype: NodeWebmethod
+          value: ABAPReadSyslog
+        - property: Gateway Connections
+          propertytype: NodeWebmethod
+          value: GWGetConnectionList
+        - property: Gateway Clients
+          propertytype: NodeWebmethod
+          value: GWGetClientList
+        - property: Queue Statistic
+          propertytype: NodeWebmethod
+          value: GetQueueStatistic
+        - property: ABAP WP Table
+          propertytype: NodeWebmethod
+          value: ABAPGetWPTable
+        - property: ICM
+          propertytype: NodeURL
+          value: HTTP://hsonw01:0/sap/admin/public/index.html
+        - property: ICM Threads
+          propertytype: NodeWebmethod
+          value: ICMGetThreadList
+        - property: ICM Connections
+          propertytype: NodeWebmethod
+          value: ICMGetConnectionList
+        - property: ICM Cache
+          propertytype: NodeWebmethod
+          value: ICMGetCacheEntries
+        - property: ICM Proxy Connections
+          propertytype: NodeWebmethod
+          value: ICMGetProxyConnectionList
+        - property: Protected Webmethods
+          propertytype: Attribute
+          value: ABAPAcknowledgeAlerts,ABAPCheckRFCDestinations,ABAPGetComponentList,ABAPGetSystemWPTable,ABAPGetWPTable,ABAPReadRawSyslog,ABAPReadSyslog,ABAPSetServerInactive,AnalyseLogFiles,Bootstrap,CheckParameter,CheckPSE,CheckUpdateSystem,ConfigureLogFileList,CreatePSECredential,CreateSnapshot,DeletePSE,DeleteSnapshots,EnqGetLockTable,EnqGetStatistic,EnqRemoveLocks,EnqRemoveUserLocks,GetAccessPointList,GetAlerts,GetAlertTree,GetCallstack,GetEnvironment,GetLogFileList,GetProcessParameter,GetQueueStatistic,GetStartProfile,GetSystemUpdateList,GetTraceFile,GetVersionInfo,GWCancelConnections,GWDeleteClients,GWDeleteConnections,GWGetConnectionList,GWGetClientList,HACheckConfig,HACheckFailoverConfig,HACheckMaintenanceMode,HAFailoverToNode,HAGetFailoverConfig,HASetMaintenanceMode,ICMGetCacheEntries,ICMGetConnectionList,ICMGetProxyConnectionList,ICMGetThreadList,InstanceStart,InstanceStop,J2EEControlCluster,J2EEControlComponents,J2EEControlProcess,J2EEDisableDbgSession,J2EEEnableDbgSession,J2EEGetApplicationAliasList,J2EEGetCacheStatistic,J2EEGetCacheStatistic2,J2EEGetClusterMsgList,J2EEGetComponentList,J2EEGetEJBSessionList,J2EEGetProcessList,J2EEGetProcessList2,J2EEGetRemoteObjectList,J2EEGetSessionList,J2EEGetSharedTableInfo,J2EEGetThreadCallStack,J2EEGetThreadList,J2EEGetThreadList2,J2EEGetThreadTaskStack,J2EEGetVMGCHistory,J2EEGetVMGCHistory2,J2EEGetVMHeapInfo,J2EEGetWebSessionList,J2EEGetWebSessionList2,ListConfigFiles,ListDeveloperTraces,ListLogFiles,ListSnapshots,OSExecute,ParameterValue,ReadConfigFile,ReadDeveloperTrace,ReadLogFile,ReadSnapshot,RestartInstance,RestartService,RestartSystem,SendSignal,SetProcessParameter,SetProcessParameter2,ShmDetach,Shutdown,Start,StartBypassHA,StartSystem,Stop,StopBypassHA,StopService,StopSystem,StorePSE,UpdateInstancePSE,UpdateSCSInstance,UpdateSystem,UpdateSystemPKI,WebDispGetServerList,WebDispGetGroupList,WebDispGetVirtHostList,WebDispGetUrlPrefixList,GetAgentConfig,GetListOfMaByCusGrp,GetMcInLocalMs,GetMtesByRequestTable,GetMtListByMtclass,InfoGetTree,MscCustomizeWrite,MscDeleteLines,MscReadCache,MsGetLocalMsInfo,MsGetMteclsInLocalMs,MtChangeStatus,MtCustomizeWrite,MtDbsetToWpsetByTid,MtDestroyMarkNTry,MteGetByToolRunstatus,MtGetAllToCust,MtGetAllToolsToSet,MtGetMteinfo,MtGetTidByName,MtRead,MtReset,PerfCustomizeWrite,PerfRead,PerfReadSmoothData,ReadDirectory,ReadFile,ReadProfileParameters,ReferenceRead,Register,RequestLogonFile,SnglmgsCustomizeWrite,SystemObjectSetValue,TextAttrRead,ToolGetEffective,ToolSet,ToolSetRuntimeStatus,TriggerDataCollection,Unregister,UtilAlChangeStatus,UtilMtGetAidByTid,UtilMtGetTreeLocal,UtilMtReadAll,UtilReadRawalertByAid,UtilSnglmsgReadRawdata
+        - property: StartPriority
+          propertytype: Attribute
+          value: '3'
+        - property: SAPSYSTEM
+          propertytype: Attribute
+          value: '20'
+        - property: SAPSYSTEMNAME
+          propertytype: Attribute
+          value: NW1
+        - property: SAPLOCALHOST
+          propertytype: Attribute
+          value: hsonw01
+        - property: INSTANCE_NAME
+          propertytype: Attribute
+          value: D20
+        - property: IGS
+          propertytype: NodeURL
+          value: http://hsonw01:42080
+        - property: Webmethods
+          propertytype: Attribute
+          value: Start,InstanceStart,StartBypassHA,Bootstrap,Stop,InstanceStop,StopBypassHA,Shutdown,ParameterValue,GetProcessList,GetStartProfile,GetTraceFile,GetAlertTree,GetAlerts,RestartService,StopService,GetEnvironment,ListDeveloperTraces,ReadDeveloperTrace,RestartInstance,SendSignal,GetVersionInfo,GetQueueStatistic,GetInstanceProperties,OSExecute,ReadLogFile,AnalyseLogFiles,ListLogFiles,GetAccessPointList,GetSystemInstanceList,GetSystemUpdateList,StartSystem,StopSystem,RestartSystem,UpdateSystem,UpdateSCSInstance,CheckUpdateSystem,AccessCheck,GetProcessParameter,SetProcessParameter,SetProcessParameter2,CheckParameter,ShmDetach,GetNetworkId,GetSecNetworkId,RequestLogonFile,CreateSnapshot,ReadSnapshot,ListSnapshots,DeleteSnapshots,GetCallstack,ABAPReadSyslog,ABAPReadRawSyslog,ABAPGetWPTable,ABAPAcknowledgeAlerts,ABAPGetComponentList,ABAPCheckRFCDestinations,ABAPGetSystemWPTable,ABAPSetServerInactive,J2EEGetProcessList,J2EEGetProcessList2,J2EEControlProcess,J2EEGetThreadList,J2EEGetThreadList2,J2EEGetThreadCallStack,J2EEGetThreadTaskStack,J2EEGetSessionList,J2EEGetWebSessionList,J2EEGetWebSessionList2,J2EEGetCacheStatistic,J2EEGetCacheStatistic2,J2EEGetApplicationAliasList,J2EEGetVMGCHistory,J2EEGetVMGCHistory2,J2EEGetVMHeapInfo,J2EEGetEJBSessionList,J2EEGetRemoteObjectList,J2EEGetClusterMsgList,J2EEGetSharedTableInfo,J2EEGetComponentList,J2EEControlComponents,ICMGetThreadList,ICMGetConnectionList,ICMGetCacheEntries,ICMGetProxyConnectionList,WebDispGetServerList,WebDispGetGroupList,WebDispGetVirtHostList,WebDispGetUrlPrefixList,EnqGetLockTable,EnqRemoveLocks,EnqRemoveUserLocks,EnqGetStatistic,GWCancelConnections,GWDeleteClients,GWDeleteConnections,GWGetConnectionList,GWGetClientList,UpdateSystemPKI,UpdateInstancePSE,StorePSE,DeletePSE,CheckPSE,HACheckConfig,HACheckFailoverConfig,HAGetFailoverConfig,HAFailoverToNode,HASetMaintenanceMode,HACheckMaintenanceMode,ListConfigFiles,ReadConfigFile
+        processes:
+        - name: disp+work
+          description: Dispatcher
+          dispstatus: SAPControl-GREEN
+          elapsedtime: 15:00:49
+          pid: 12914
+          starttime: 2024 03 06 18:24:32
+          textstatus: Running
+        - name: igswd_mt
+          description: IGS Watchdog
+          dispstatus: SAPControl-GREEN
+          elapsedtime: 15:00:49
+          pid: 12915
+          starttime: 2024 03 06 18:24:32
+          textstatus: Running
+        - name: gwrd
+          description: Gateway
+          dispstatus: SAPControl-GREEN
+          elapsedtime: 15:00:49
+          pid: 12919
+          starttime: 2024 03 06 18:24:32
+          textstatus: Running
+        - name: icman
+          description: ICM
+          dispstatus: SAPControl-GREEN
+          elapsedtime: 15:00:49
+          pid: 12920
+          starttime: 2024 03 06 18:24:32
+          textstatus: Running
+        system_instances:
+        - currentInstance: false
+          dispstatus: SAPControl-GREEN
+          features: MESSAGESERVER|ENQUE
+          hostname: hsonw01
+          httpPort: 52113
+          httpsPort: 52114
+          instanceNr: 21
+          startPriority: '1'
+        - currentInstance: true
+          dispstatus: SAPControl-GREEN
+          features: ABAP|GATEWAY|ICMAN|IGS
+          hostname: hsonw01
+          httpPort: 52013
+          httpsPort: 52014
+          instanceNr: 20
+          startPriority: '3'
+    sapservices:
+    - LD_LIBRARY_PATH=/usr/sap/NW1/ASCS21/exe:$LD_LIBRARY_PATH;export LD_LIBRARY_PATH;/usr/sap/NW1/ASCS21/exe/sapstartsrv pf=/usr/sap/NW1/SYS/profile/NW1_ASCS21_hsonw01 -D -u nw1adm
+    - LD_LIBRARY_PATH=/usr/sap/NW1/D20/exe:$LD_LIBRARY_PATH;export LD_LIBRARY_PATH;/usr/sap/NW1/D20/exe/sapstartsrv pf=/usr/sap/NW1/SYS/profile/NW1_D20_hsonw01 -D -u nw1adm
+- name: hanadb2
+  ip: 172.31.0.13
+  machine_id: e0564d66be9e47639917655af1bb4b58
+  sap_instances:
+  - '03'
+  agent:
+    force_id: e0564d66-be9e-4763-9917-655af1bb4b58
+  hardware:
+    cpus: 8
+    memory_mb: 64240
+    sockets: 1
+  os:
+    release:
+      CPE_NAME: cpe:/o:suse:sles:15:sp4
+      ID: sles
+      ID_LIKE: suse
+      NAME: SLES
+      PRETTY_NAME: SUSE Linux Enterprise Server 15 SP4
+      VERSION: 15-SP4
+      VERSION_ID: '15.4'
+  network:
+    addresses:
+    - 10.17.0.5/24
+    - 10.17.2.5/24
+    - 10.17.3.5/24
+    hosts:
+    - ip: 10.17.0.5
+      names:
+      - hanadb2.example.com
+      - hanadb2
+  units:
+    pacemaker.service:
+      unit_file_state: enabled
+  cloud:
+    metadata:
+      /metadata/instance:
+        compute:
+          name: hanadb2
+          azEnvironment: AzurePublicCloud
+          isHostCompatibilityLayerVm: 'true'
+          licenseType: SLES_BYOS
+          location: westeurope
+          offer: sles-sap-15-sp4-byos
+          osProfile:
+            adminUsername: cloudadmin
+            computerName: hanadb2
+            disablePasswordAuthentication: 'true'
+          osType: Linux
+          plan: {}
+          platformFaultDomain: '1'
+          platformUpdateDomain: '1'
+          provider: Microsoft.Compute
+          publisher: suse
+          resourceGroupName: multi-tenant
+          resourceId: /subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/multi-tenant/providers/Microsoft.Compute/virtualMachines/hanadb2
+          securityProfile:
+            secureBootEnabled: 'true'
+            virtualTpmEnabled: 'true'
+          sku: gen2
+          storageProfile:
+            imageReference:
+              offer: sles-sap-15-sp4-byos
+              publisher: suse
+              sku: gen2
+              version: latest
+            osDisk:
+              name: hanadb2_OsDisk_1
+              caching: ReadWrite
+              createOption: FromImage
+              diffDiskSettings:
+                option: ''
+              diskSizeGB: '30'
+              encryptionSettings:
+                enabled: 'false'
+              image:
+                uri: ''
+              managedDisk:
+                id: /subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/multi-tenant/providers/Microsoft.Compute/disks/hanadb2_OsDisk_1
+                storageAccountType: Premium_LRS
+              osType: Linux
+              vhd:
+                uri: ''
+              writeAcceleratorEnabled: 'false'
+          subscriptionId: 00000000-0000-0000-0000-000000000000
+          tags: ''
+          version: 2024.02.07
+          vmId: 23bb1cac-adb4-4901-8e39-81976739e73c
+          vmSize: Standard_E8s_v3
+        network:
+          interface:
+          - ipv4:
+              ipAddress:
+              - privateIpAddress: 10.17.0.5
+              subnet:
+              - address: 10.17.0.0
+                prefix: '24'
+            ipv6: {}
+            macAddress: 4B8FE0E06BF0
+          - ipv4:
+              ipAddress:
+              - privateIpAddress: 10.17.2.5
+              subnet:
+              - address: 10.17.2.0
+                prefix: '24'
+            ipv6: {}
+            macAddress: C85C0D1D4B79
+          - ipv4:
+              ipAddress:
+              - privateIpAddress: 10.17.3.5
+              subnet:
+              - address: 10.17.3.0
+                prefix: '24'
+            ipv6: {}
+            macAddress: 0FC5C6E0A5B8
+    provider: azure
+  subscription:
+    products:
+    - arch: x86_64
+      expires_at: 2025-03-01 07:00:20 UTC
+      identifier: SLES_SAP
+      starts_at: 2021-10-18 06:23:46 UTC
+      status: Registered
+      subscription_status: ACTIVE
+      type: internal
+      version: '15.4'
+    - arch: x86_64
+      expires_at: 2025-03-01 07:00:20 UTC
+      identifier: sle-ha
+      starts_at: 2021-10-18 06:23:46 UTC
+      status: Registered
+      subscription_status: ACTIVE
+      type: internal
+      version: '15.4'
+    - arch: x86_64
+      identifier: sle-module-basesystem
+      status: Registered
+      version: '15.4'
+    - arch: x86_64
+      identifier: sle-module-containers
+      status: Not Registered
+      version: '15.4'
+    - arch: x86_64
+      identifier: sle-module-desktop-applications
+      status: Registered
+      version: '15.4'
+    - arch: x86_64
+      identifier: sle-module-development-tools
+      status: Not Registered
+      version: '15.4'
+    - arch: x86_64
+      identifier: sle-module-public-cloud
+      status: Not Registered
+      version: '15.4'
+    - arch: x86_64
+      identifier: sle-module-sap-applications
+      status: Registered
+      version: '15.4'
+    - arch: x86_64
+      identifier: sle-module-server-applications
+      status: Registered
+      version: '15.4'
+  packages:
+    saptune:
+      version: 3.1.1
+  saptune:
+    status:
+      $schema: file:///usr/share/saptune/schemas/1.0/saptune_status.schema.json
+      argv: saptune --format json status
+      command: status
+      exit code: 1
+      messages: []
+      pid: 10309
+      publish time: 2024-03-07 09:19:58.766
+      result:
+        Notes applied: []
+        Notes applied by Solution: []
+        Notes enabled: []
+        Notes enabled additionally: []
+        Notes enabled by Solution: []
+        Solution applied: []
+        Solution enabled: []
+        configured version: '3'
+        package version: 3.1.1
+        remember message: |2+
+
+          Remember: if you wish to automatically activate the note's and solution's tuning options after a reboot, you must enable and start saptune.service by running:
+           'saptune service enablestart'.
+          Your system has not yet been tuned. Please visit `saptune note` and `saptune solution` to start tuning.
+
+        services:
+          sapconf:
+          - enabled
+          - active
+          saptune:
+          - disabled
+          - inactive
+          tuned:
+          - disabled
+          - inactive
+        staging:
+          Notes staged: []
+          Solutions staged: []
+          staging enabled: false
+        systemd system state: running
+        tuning state: not tuned
+        virtualization: microsoft
+  sap:
+    systems:
+    - sid: HN1
+      profile:
+        HDB_LINKED_BINARIES: yes
+        HDB_SHARED_BINARIES: yes
+        SAPGLOBALHOST: hanadb1
+        SAPSYSTEMNAME: HN1
+        hdbConfigType: DEFAULT
+        ssl/ciphersuites: 135:PFS:HIGH::EC_P256:EC_HIGH
+      landscape_id: c0725f6b267f4216ba03be128ce08b27
+      databases:
+      - Active: yes
+        Container: ''
+        Database: DB1
+        Group: ''
+        GroupId: ''
+        Host: hanadb1
+        SqlPort: '30341'
+        User: ''
+        UserId: ''
+      - Active: yes
+        Container: ''
+        Database: DB2
+        Group: ''
+        GroupId: ''
+        Host: hanadb2
+        SqlPort: '30344'
+        User: ''
+        UserId: ''
+      - Active: yes
+        Container: ''
+        Database: HTJ
+        Group: ''
+        GroupId: ''
+        Host: hanadb3
+        SqlPort: '30348'
+        User: ''
+        UserId: ''
+      instances:
+      - name: HDB03
+        properties:
+        - property: Process List
+          propertytype: NodeWebmethod
+          value: GetProcessList
+        - property: Access Points
+          propertytype: NodeWebmethod
+          value: GetAccessPointList
+        - property: Parameter Documentation
+          propertytype: NodeURL
+          value: http://hanadb2:50313/sapparamEN.html
+        - property: Protected Webmethods
+          propertytype: Attribute
+          value: ABAPAcknowledgeAlerts,ABAPCheckRFCDestinations,ABAPGetComponentList,ABAPGetSystemWPTable,ABAPGetWPTable,ABAPReadRawSyslog,ABAPReadSyslog,AnalyseLogFiles,Bootstrap,CheckParameter,CheckPSE,CheckUpdateSystem,ConfigureLogFileList,CreatePSECredential,CreateSnapshot,DeletePSE,DeleteSnapshots,EnqGetLockTable,EnqGetStatistic,EnqRemoveLocks,EnqRemoveUserLocks,GetAccessPointList,GetAlerts,GetAlertTree,GetCallstack,GetEnvironment,GetLogFileList,GetProcessParameter,GetQueueStatistic,GetStartProfile,GetSystemUpdateList,GetTraceFile,GetVersionInfo,GWCancelConnections,GWDeleteClients,GWDeleteConnections,GWGetConnectionList,GWGetClientList,HACheckConfig,HACheckFailoverConfig,HACheckMaintenanceMode,HAFailoverToNode,HAGetFailoverConfig,HASetMaintenanceMode,ICMGetCacheEntries,ICMGetConnectionList,ICMGetProxyConnectionList,ICMGetThreadList,InstanceStart,InstanceStop,J2EEControlCluster,J2EEControlComponents,J2EEControlProcess,J2EEDisableDbgSession,J2EEEnableDbgSession,J2EEGetApplicationAliasList,J2EEGetCacheStatistic,J2EEGetCacheStatistic2,J2EEGetClusterMsgList,J2EEGetComponentList,J2EEGetEJBSessionList,J2EEGetProcessList,J2EEGetProcessList2,J2EEGetRemoteObjectList,J2EEGetSessionList,J2EEGetSharedTableInfo,J2EEGetThreadCallStack,J2EEGetThreadList,J2EEGetThreadList2,J2EEGetThreadTaskStack,J2EEGetVMGCHistory,J2EEGetVMGCHistory2,J2EEGetVMHeapInfo,J2EEGetWebSessionList,J2EEGetWebSessionList2,ListConfigFiles,ListDeveloperTraces,ListLogFiles,ListSnapshots,OSExecute,ParameterValue,ReadConfigFile,ReadDeveloperTrace,ReadLogFile,ReadSnapshot,RestartInstance,RestartService,RestartSystem,SendSignal,SetProcessParameter,SetProcessParameter2,ShmDetach,Shutdown,Start,StartBypassHA,StartSystem,Stop,StopBypassHA,StopService,StopSystem,StorePSE,UpdateInstancePSE,UpdateSCSInstance,UpdateSystem,UpdateSystemPKI,WebDispGetServerList,WebDispGetGroupList,WebDispGetVirtHostList,WebDispGetUrlPrefixList,GetAgentConfig,GetListOfMaByCusGrp,GetMcInLocalMs,GetMtesByRequestTable,GetMtListByMtclass,InfoGetTree,MscCustomizeWrite,MscDeleteLines,MscReadCache,MsGetLocalMsInfo,MsGetMteclsInLocalMs,MtChangeStatus,MtCustomizeWrite,MtDbsetToWpsetByTid,MtDestroyMarkNTry,MteGetByToolRunstatus,MtGetAllToCust,MtGetAllToolsToSet,MtGetMteinfo,MtGetTidByName,MtRead,MtReset,PerfCustomizeWrite,PerfRead,PerfReadSmoothData,ReadDirectory,ReadFile,ReadProfileParameters,ReferenceRead,Register,RequestLogonFile,SnglmgsCustomizeWrite,SystemObjectSetValue,TextAttrRead,ToolGetEffective,ToolSet,ToolSetRuntimeStatus,TriggerDataCollection,Unregister,UtilAlChangeStatus,UtilMtGetAidByTid,UtilMtGetTreeLocal,UtilMtReadAll,UtilReadRawalertByAid,UtilSnglmsgReadRawdata
+        - property: DBServices
+          propertytype: Attribute
+          value: YES
+        - property: HANA Roles
+          propertytype: Attribute
+          value: worker
+        - property: StartPriority
+          propertytype: Attribute
+          value: '0.3'
+        - property: SAPSYSTEM
+          propertytype: Attribute
+          value: '03'
+        - property: SAPSYSTEMNAME
+          propertytype: Attribute
+          value: HN1
+        - property: SAPLOCALHOST
+          propertytype: Attribute
+          value: hanadb2
+        - property: INSTANCE_NAME
+          propertytype: Attribute
+          value: HDB03
+        - property: Webmethods
+          propertytype: Attribute
+          value: Start,InstanceStart,StartBypassHA,Bootstrap,Stop,InstanceStop,StopBypassHA,Shutdown,ParameterValue,GetProcessList,GetStartProfile,GetTraceFile,GetAlertTree,GetAlerts,RestartService,StopService,GetEnvironment,ListDeveloperTraces,ReadDeveloperTrace,RestartInstance,SendSignal,GetVersionInfo,GetQueueStatistic,GetInstanceProperties,OSExecute,ReadLogFile,AnalyseLogFiles,ListLogFiles,GetAccessPointList,GetSystemInstanceList,GetSystemUpdateList,StartSystem,StopSystem,RestartSystem,UpdateSystem,UpdateSCSInstance,CheckUpdateSystem,AccessCheck,GetProcessParameter,SetProcessParameter,SetProcessParameter2,CheckParameter,ShmDetach,GetNetworkId,GetSecNetworkId,RequestLogonFile,CreateSnapshot,ReadSnapshot,ListSnapshots,DeleteSnapshots,GetCallstack,ABAPReadSyslog,ABAPReadRawSyslog,ABAPGetWPTable,ABAPAcknowledgeAlerts,ABAPGetComponentList,ABAPCheckRFCDestinations,ABAPGetSystemWPTable,J2EEGetProcessList,J2EEGetProcessList2,J2EEControlProcess,J2EEGetThreadList,J2EEGetThreadList2,J2EEGetThreadCallStack,J2EEGetThreadTaskStack,J2EEGetSessionList,J2EEGetWebSessionList,J2EEGetWebSessionList2,J2EEGetCacheStatistic,J2EEGetCacheStatistic2,J2EEGetApplicationAliasList,J2EEGetVMGCHistory,J2EEGetVMGCHistory2,J2EEGetVMHeapInfo,J2EEGetEJBSessionList,J2EEGetRemoteObjectList,J2EEGetClusterMsgList,J2EEGetSharedTableInfo,J2EEGetComponentList,J2EEControlComponents,ICMGetThreadList,ICMGetConnectionList,ICMGetCacheEntries,ICMGetProxyConnectionList,WebDispGetServerList,WebDispGetGroupList,WebDispGetVirtHostList,WebDispGetUrlPrefixList,EnqGetLockTable,EnqRemoveLocks,EnqRemoveUserLocks,EnqGetStatistic,GWCancelConnections,GWDeleteClients,GWDeleteConnections,GWGetConnectionList,GWGetClientList,UpdateSystemPKI,UpdateInstancePSE,StorePSE,DeletePSE,CheckPSE,HACheckConfig,HACheckFailoverConfig,HAGetFailoverConfig,HAFailoverToNode,HASetMaintenanceMode,HACheckMaintenanceMode,ListConfigFiles,ReadConfigFile
+        processes:
+        - name: hdbdaemon
+          description: HDB Daemon
+          dispstatus: SAPControl-GREEN
+          elapsedtime: 18:14:07
+          pid: 4643
+          starttime: 2024 03 06 15:11:07
+          textstatus: Running
+        - name: hdbcompileserver
+          description: HDB Compileserver
+          dispstatus: SAPControl-GREEN
+          elapsedtime: 18:11:17
+          pid: 5240
+          starttime: 2024 03 06 15:13:57
+          textstatus: Running
+        - name: hdbnameserver
+          description: HDB Nameserver
+          dispstatus: SAPControl-GREEN
+          elapsedtime: 18:13:57
+          pid: 4828
+          starttime: 2024 03 06 15:11:17
+          textstatus: Running
+        - name: hdbpreprocessor
+          description: HDB Preprocessor
+          dispstatus: SAPControl-GREEN
+          elapsedtime: 18:11:17
+          pid: 5243
+          starttime: 2024 03 06 15:13:57
+          textstatus: Running
+        - name: hdbwebdispatcher
+          description: HDB Web Dispatcher
+          dispstatus: SAPControl-GREEN
+          elapsedtime: 18:09:59
+          pid: 6237
+          starttime: 2024 03 06 15:15:15
+          textstatus: Running
+        - name: hdbindexserver
+          description: HDB Indexserver-DB2
+          dispstatus: SAPControl-GREEN
+          elapsedtime: 16:10:13
+          pid: 2429
+          starttime: 2024 03 06 17:15:01
+          textstatus: Running
+        system_instances:
+        - currentInstance: true
+          dispstatus: SAPControl-GREEN
+          features: HDB|HDB_WORKER
+          hostname: hanadb2
+          httpPort: 50313
+          httpsPort: 50314
+          instanceNr: 3
+          startPriority: '0.3'
+        - currentInstance: false
+          dispstatus: SAPControl-GREEN
+          features: HDB|HDB_STANDBY
+          hostname: hanadb3
+          httpPort: 50313
+          httpsPort: 50314
+          instanceNr: 3
+          startPriority: '0.3'
+        - currentInstance: false
+          dispstatus: SAPControl-GREEN
+          features: HDB|HDB_WORKER
+          hostname: hanadb1
+          httpPort: 50313
+          httpsPort: 50314
+          instanceNr: 3
+          startPriority: '0.3'
+        system_replication:
+          local_site_id: '0'
+        host_configuration:
+          host/hanadb1/failoverActualGroup: default
+          host/hanadb1/failoverConfigGroup: default
+          host/hanadb1/failoverStatus: ''
+          host/hanadb1/host: hanadb1
+          host/hanadb1/hostActive: yes
+          host/hanadb1/hostActualRoles: worker
+          host/hanadb1/hostConfigRoles: worker
+          host/hanadb1/hostStatus: ok
+          host/hanadb1/indexServerActualRole: master
+          host/hanadb1/indexServerConfigRole: worker
+          host/hanadb1/nameServerActualRole: master
+          host/hanadb1/nameServerConfigRole: master 1
+          host/hanadb1/removeStatus: ''
+          host/hanadb1/storageActualPartition: '1'
+          host/hanadb1/storageConfigPartition: '1'
+          host/hanadb1/storagePartition: '0'
+          host/hanadb1/workerActualGroups: default
+          host/hanadb1/workerConfigGroups: default
+          host/hanadb2/failoverActualGroup: default
+          host/hanadb2/failoverConfigGroup: default
+          host/hanadb2/failoverStatus: ''
+          host/hanadb2/host: hanadb2
+          host/hanadb2/hostActive: yes
+          host/hanadb2/hostActualRoles: worker
+          host/hanadb2/hostConfigRoles: worker
+          host/hanadb2/hostStatus: ok
+          host/hanadb2/indexServerActualRole: slave
+          host/hanadb2/indexServerConfigRole: worker
+          host/hanadb2/nameServerActualRole: slave
+          host/hanadb2/nameServerConfigRole: master 3
+          host/hanadb2/removeStatus: ''
+          host/hanadb2/storageActualPartition: '2'
+          host/hanadb2/storageConfigPartition: '2'
+          host/hanadb2/workerActualGroups: default
+          host/hanadb2/workerConfigGroups: default
+          host/hanadb3/failoverActualGroup: default
+          host/hanadb3/failoverConfigGroup: default
+          host/hanadb3/failoverStatus: ''
+          host/hanadb3/host: hanadb3
+          host/hanadb3/hostActive: yes
+          host/hanadb3/hostActualRoles: standby
+          host/hanadb3/hostConfigRoles: standby
+          host/hanadb3/hostStatus: ignore
+          host/hanadb3/indexServerActualRole: standby
+          host/hanadb3/indexServerConfigRole: standby
+          host/hanadb3/nameServerActualRole: slave
+          host/hanadb3/nameServerConfigRole: master 2
+          host/hanadb3/removeStatus: ''
+          host/hanadb3/storageActualPartition: '0'
+          host/hanadb3/storageConfigPartition: '0'
+          host/hanadb3/workerActualGroups: '-'
+          host/hanadb3/workerConfigGroups: default
+          overall_status: ok
+        sr_state:
+          mode: none
+          online: 'true'
+    sapservices:
+    - LD_LIBRARY_PATH=/usr/sap/HN1/HDB03/exe:$LD_LIBRARY_PATH;export LD_LIBRARY_PATH;/usr/sap/HN1/HDB03/exe/sapstartsrv pf=/usr/sap/HN1/SYS/profile/HN1_HDB03_hanadb2 -D -u hn1adm
+- name: vmnwhso02
+  ip: 172.31.0.14
+  machine_id: edf755fdabc74883af818b06d836db37
+  sap_instances:
+  - '00'
+  - '01'
+  agent:
+    force_id: edf755fd-abc7-4883-af81-8b06d836db37
+  hardware:
+    cpus: 2
+    memory_mb: 7880
+    sockets: 1
+  os:
+    release:
+      CPE_NAME: cpe:/o:suse:sles:15:sp4
+      ID: sles
+      ID_LIKE: suse
+      NAME: SLES
+      PRETTY_NAME: SUSE Linux Enterprise Server 15 SP4
+      VERSION: 15-SP4
+      VERSION_ID: '15.4'
+  network:
+    addresses:
+    - 10.17.0.8/24
+    hosts:
+    - ip: 10.17.0.8
+      names:
+      - vmnwhso02.example.com
+      - vmnwhso02
+    - ip: 10.17.0.4
+      names:
+      - hanadb1
+  units:
+    pacemaker.service:
+      unit_file_state: enabled
+  cloud:
+    metadata:
+      /metadata/instance:
+        compute:
+          name: vmnwhso02
+          azEnvironment: AzurePublicCloud
+          isHostCompatibilityLayerVm: 'true'
+          licenseType: SLES_BYOS
+          location: westeurope
+          offer: sles-sap-15-sp4-byos
+          osProfile:
+            adminUsername: cloudadmin
+            computerName: vmnwhso02
+            disablePasswordAuthentication: 'true'
+          osType: Linux
+          plan: {}
+          platformFaultDomain: '0'
+          platformUpdateDomain: '0'
+          provider: Microsoft.Compute
+          publisher: suse
+          resourceGroupName: multi-tenant
+          resourceId: /subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/multi-tenant/providers/Microsoft.Compute/virtualMachines/vmnwhso02
+          securityProfile:
+            secureBootEnabled: 'true'
+            virtualTpmEnabled: 'true'
+          sku: gen2
+          storageProfile:
+            dataDisks:
+            - name: usrsap02
+              caching: ReadOnly
+              createOption: Attach
+              diskSizeGB: '10'
+              image:
+                uri: ''
+              lun: '0'
+              managedDisk:
+                id: /subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/multi-tenant/providers/Microsoft.Compute/disks/usrsap02
+                storageAccountType: Premium_LRS
+              vhd:
+                uri: ''
+              writeAcceleratorEnabled: 'false'
+            - name: sapmnt02
+              caching: ReadOnly
+              createOption: Attach
+              diskSizeGB: '10'
+              image:
+                uri: ''
+              lun: '1'
+              managedDisk:
+                id: /subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/multi-tenant/providers/Microsoft.Compute/disks/sapmnt02
+                storageAccountType: Premium_LRS
+              vhd:
+                uri: ''
+              writeAcceleratorEnabled: 'false'
+            imageReference:
+              offer: sles-sap-15-sp4-byos
+              publisher: suse
+              sku: gen2
+              version: latest
+            osDisk:
+              name: vmnwhso02_OsDisk_1
+              caching: ReadWrite
+              createOption: FromImage
+              diffDiskSettings:
+                option: ''
+              diskSizeGB: '30'
+              encryptionSettings:
+                enabled: 'false'
+              image:
+                uri: ''
+              managedDisk:
+                id: /subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/multi-tenant/providers/Microsoft.Compute/disks/vmnwhso02_OsDisk_1
+                storageAccountType: Premium_LRS
+              osType: Linux
+              vhd:
+                uri: ''
+              writeAcceleratorEnabled: 'false'
+          subscriptionId: 00000000-0000-0000-0000-000000000000
+          tags: ''
+          version: 2024.02.07
+          vmId: 70010f21-03dd-4a4d-b981-1dda68d53147
+          vmSize: Standard_D2s_v3
+        network:
+          interface:
+          - ipv4:
+              ipAddress:
+              - privateIpAddress: 10.17.0.8
+              subnet:
+              - address: 10.17.0.0
+                prefix: '24'
+            ipv6: {}
+            macAddress: DA32D25B4292
+    provider: azure
+  subscription:
+    products:
+    - arch: x86_64
+      expires_at: 2025-03-01 07:00:20 UTC
+      identifier: SLES_SAP
+      starts_at: 2021-10-18 06:23:46 UTC
+      status: Registered
+      subscription_status: ACTIVE
+      type: internal
+      version: '15.4'
+    - arch: x86_64
+      expires_at: 2025-03-01 07:00:20 UTC
+      identifier: sle-ha
+      starts_at: 2021-10-18 06:23:46 UTC
+      status: Registered
+      subscription_status: ACTIVE
+      type: internal
+      version: '15.4'
+    - arch: x86_64
+      identifier: sle-module-basesystem
+      status: Registered
+      version: '15.4'
+    - arch: x86_64
+      identifier: sle-module-containers
+      status: Not Registered
+      version: '15.4'
+    - arch: x86_64
+      identifier: sle-module-desktop-applications
+      status: Registered
+      version: '15.4'
+    - arch: x86_64
+      identifier: sle-module-development-tools
+      status: Not Registered
+      version: '15.4'
+    - arch: x86_64
+      identifier: sle-module-public-cloud
+      status: Not Registered
+      version: '15.4'
+    - arch: x86_64
+      identifier: sle-module-sap-applications
+      status: Registered
+      version: '15.4'
+    - arch: x86_64
+      identifier: sle-module-server-applications
+      status: Registered
+      version: '15.4'
+  packages:
+    saptune:
+      version: 3.1.1
+  saptune:
+    status:
+      $schema: file:///usr/share/saptune/schemas/1.0/saptune_status.schema.json
+      argv: saptune --format json status
+      command: status
+      exit code: 4
+      messages:
+      - message: |
+          ini.go:310: block device related section settings detected: Traversing all block devices can take a considerable amount of time.
+        priority: NOTICE
+      pid: 25748
+      publish time: 2024-03-07 09:19:58.760
+      result:
+        Notes applied:
+        - '941735'
+        - '1771258'
+        - '2578899'
+        - '2993054'
+        - '1656250'
+        - '900929'
+        Notes applied by Solution:
+        - Note list:
+          - '941735'
+          - '1771258'
+          - '2578899'
+          - '2993054'
+          - '1656250'
+          - '900929'
+          Solution ID: NETWEAVER
+        Notes enabled:
+        - '941735'
+        - '1771258'
+        - '2578899'
+        - '2993054'
+        - '1656250'
+        - '900929'
+        Notes enabled additionally: []
+        Notes enabled by Solution:
+        - Note list:
+          - '941735'
+          - '1771258'
+          - '2578899'
+          - '2993054'
+          - '1656250'
+          - '900929'
+          Solution ID: NETWEAVER
+        Solution applied:
+        - Solution ID: NETWEAVER
+          applied partially: false
+        Solution enabled:
+        - NETWEAVER
+        configured version: '3'
+        package version: 3.1.1
+        remember message: |2+
+
+          Regarding the tuning state of the system please use 'saptune note verify' for detailed information.
+
+        services:
+          sapconf:
+          - disabled
+          - inactive
+          saptune:
+          - enabled
+          - active
+          tuned:
+          - disabled
+          - inactive
+        staging:
+          Notes staged: []
+          Solutions staged: []
+          staging enabled: false
+        systemd system state: running
+        tuning state: not compliant
+        virtualization: microsoft
+  sap:
+    systems:
+    - sid: NW2
+      profile:
+        SAPDBHOST: hanadb1
+        SAPGLOBALHOST: hsonw02
+        SAPSYSTEMNAME: NW2
+        dbms/name: DB2
+        dbms/type: hdb
+        dbs/hdb/dbname: DB2
+        dbs/hdb/schema: SAPABAP1
+        enque/process_location: REMOTESA
+        enque/serverhost: hsonw02
+        enque/serverinst: '01'
+        gw/acl_mode: '1'
+        gw/sec_info: $(DIR_GLOBAL)$(DIR_SEP)secinfo$(FT_DAT)
+        icf/user_recheck: '1'
+        icm/HTTP/ASJava/disable_url_session_tracking: 'TRUE'
+        is/HTTP/show_detailed_errors: 'FALSE'
+        login/password_downwards_compatibility: '0'
+        login/system_client: '001'
+        rdisp/mshost: hsonw02
+        rdisp/msserv: sapmsNW2
+        rdisp/msserv_internal: '3901'
+        rsdb/ssfs_connect: '0'
+        rsec/ssfs_datapath: $(DIR_GLOBAL)$(DIR_SEP)security$(DIR_SEP)rsecssfs$(DIR_SEP)data
+        rsec/ssfs_keypath: $(DIR_GLOBAL)$(DIR_SEP)security$(DIR_SEP)rsecssfs$(DIR_SEP)key
+        service/protectedwebmethods: SDEFAULT
+        system/secure_communication: ON
+        system/type: ABAP
+        vmcj/enable: off
+      instances:
+      - name: ASCS01
+        properties:
+        - property: Process List
+          propertytype: NodeWebmethod
+          value: GetProcessList
+        - property: Access Points
+          propertytype: NodeWebmethod
+          value: GetAccessPointList
+        - property: Parameter Documentation
+          propertytype: NodeURL
+          value: http://hsonw02:50113/sapparamEN.html
+        - property: Kernel Update
+          propertytype: NodeURL
+          value: https://launchpad.support.sap.com/#/softwarecenter/template/products/_APP=00200682500000001943&_EVENT=DISPHIER&HEADER=Y&FUNCTIONBAR=N&EVENT=TREE&NE=NAVIGATE&ENR=73554900100200005858&V=MAINT
+        - property: Syslog
+          propertytype: NodeWebmethod
+          value: ABAPReadSyslog
+        - property: Enque Locks
+          propertytype: NodeWebmethod
+          value: EnqGetLockTable
+        - property: Enque Statistic
+          propertytype: NodeWebmethod
+          value: EnqGetStatistic
+        - property: Protected Webmethods
+          propertytype: Attribute
+          value: ABAPAcknowledgeAlerts,ABAPCheckRFCDestinations,ABAPGetComponentList,ABAPGetSystemWPTable,ABAPGetWPTable,ABAPReadRawSyslog,ABAPReadSyslog,ABAPSetServerInactive,AnalyseLogFiles,Bootstrap,CheckParameter,CheckPSE,CheckUpdateSystem,ConfigureLogFileList,CreatePSECredential,CreateSnapshot,DeletePSE,DeleteSnapshots,EnqGetLockTable,EnqGetStatistic,EnqRemoveLocks,EnqRemoveUserLocks,GetAccessPointList,GetAlerts,GetAlertTree,GetCallstack,GetEnvironment,GetLogFileList,GetProcessParameter,GetQueueStatistic,GetStartProfile,GetSystemUpdateList,GetTraceFile,GetVersionInfo,GWCancelConnections,GWDeleteClients,GWDeleteConnections,GWGetConnectionList,GWGetClientList,HACheckConfig,HACheckFailoverConfig,HACheckMaintenanceMode,HAFailoverToNode,HAGetFailoverConfig,HASetMaintenanceMode,ICMGetCacheEntries,ICMGetConnectionList,ICMGetProxyConnectionList,ICMGetThreadList,InstanceStart,InstanceStop,J2EEControlCluster,J2EEControlComponents,J2EEControlProcess,J2EEDisableDbgSession,J2EEEnableDbgSession,J2EEGetApplicationAliasList,J2EEGetCacheStatistic,J2EEGetCacheStatistic2,J2EEGetClusterMsgList,J2EEGetComponentList,J2EEGetEJBSessionList,J2EEGetProcessList,J2EEGetProcessList2,J2EEGetRemoteObjectList,J2EEGetSessionList,J2EEGetSharedTableInfo,J2EEGetThreadCallStack,J2EEGetThreadList,J2EEGetThreadList2,J2EEGetThreadTaskStack,J2EEGetVMGCHistory,J2EEGetVMGCHistory2,J2EEGetVMHeapInfo,J2EEGetWebSessionList,J2EEGetWebSessionList2,ListConfigFiles,ListDeveloperTraces,ListLogFiles,ListSnapshots,OSExecute,ParameterValue,ReadConfigFile,ReadDeveloperTrace,ReadLogFile,ReadSnapshot,RestartInstance,RestartService,RestartSystem,SendSignal,SetProcessParameter,SetProcessParameter2,ShmDetach,Shutdown,Start,StartBypassHA,StartSystem,Stop,StopBypassHA,StopService,StopSystem,StorePSE,UpdateInstancePSE,UpdateSCSInstance,UpdateSystem,UpdateSystemPKI,WebDispGetServerList,WebDispGetGroupList,WebDispGetVirtHostList,WebDispGetUrlPrefixList,GetAgentConfig,GetListOfMaByCusGrp,GetMcInLocalMs,GetMtesByRequestTable,GetMtListByMtclass,InfoGetTree,MscCustomizeWrite,MscDeleteLines,MscReadCache,MsGetLocalMsInfo,MsGetMteclsInLocalMs,MtChangeStatus,MtCustomizeWrite,MtDbsetToWpsetByTid,MtDestroyMarkNTry,MteGetByToolRunstatus,MtGetAllToCust,MtGetAllToolsToSet,MtGetMteinfo,MtGetTidByName,MtRead,MtReset,PerfCustomizeWrite,PerfRead,PerfReadSmoothData,ReadDirectory,ReadFile,ReadProfileParameters,ReferenceRead,Register,RequestLogonFile,SnglmgsCustomizeWrite,SystemObjectSetValue,TextAttrRead,ToolGetEffective,ToolSet,ToolSetRuntimeStatus,TriggerDataCollection,Unregister,UtilAlChangeStatus,UtilMtGetAidByTid,UtilMtGetTreeLocal,UtilMtReadAll,UtilReadRawalertByAid,UtilSnglmsgReadRawdata
+        - property: CentralServices
+          propertytype: Attribute
+          value: YES
+        - property: StartPriority
+          propertytype: Attribute
+          value: '1'
+        - property: SAPSYSTEM
+          propertytype: Attribute
+          value: '01'
+        - property: SAPSYSTEMNAME
+          propertytype: Attribute
+          value: NW2
+        - property: SAPLOCALHOST
+          propertytype: Attribute
+          value: hsonw02
+        - property: INSTANCE_NAME
+          propertytype: Attribute
+          value: ASCS01
+        - property: SupportsUpdateSCSInstance
+          propertytype: Attribute
+          value: YES
+        - property: Webmethods
+          propertytype: Attribute
+          value: Start,InstanceStart,StartBypassHA,Bootstrap,Stop,InstanceStop,StopBypassHA,Shutdown,ParameterValue,GetProcessList,GetStartProfile,GetTraceFile,GetAlertTree,GetAlerts,RestartService,StopService,GetEnvironment,ListDeveloperTraces,ReadDeveloperTrace,RestartInstance,SendSignal,GetVersionInfo,GetQueueStatistic,GetInstanceProperties,OSExecute,ReadLogFile,AnalyseLogFiles,ListLogFiles,GetAccessPointList,GetSystemInstanceList,GetSystemUpdateList,StartSystem,StopSystem,RestartSystem,UpdateSystem,UpdateSCSInstance,CheckUpdateSystem,AccessCheck,GetProcessParameter,SetProcessParameter,SetProcessParameter2,CheckParameter,ShmDetach,GetNetworkId,GetSecNetworkId,RequestLogonFile,CreateSnapshot,ReadSnapshot,ListSnapshots,DeleteSnapshots,GetCallstack,ABAPReadSyslog,ABAPReadRawSyslog,ABAPGetWPTable,ABAPAcknowledgeAlerts,ABAPGetComponentList,ABAPCheckRFCDestinations,ABAPGetSystemWPTable,ABAPSetServerInactive,J2EEGetProcessList,J2EEGetProcessList2,J2EEControlProcess,J2EEGetThreadList,J2EEGetThreadList2,J2EEGetThreadCallStack,J2EEGetThreadTaskStack,J2EEGetSessionList,J2EEGetWebSessionList,J2EEGetWebSessionList2,J2EEGetCacheStatistic,J2EEGetCacheStatistic2,J2EEGetApplicationAliasList,J2EEGetVMGCHistory,J2EEGetVMGCHistory2,J2EEGetVMHeapInfo,J2EEGetEJBSessionList,J2EEGetRemoteObjectList,J2EEGetClusterMsgList,J2EEGetSharedTableInfo,J2EEGetComponentList,J2EEControlComponents,ICMGetThreadList,ICMGetConnectionList,ICMGetCacheEntries,ICMGetProxyConnectionList,WebDispGetServerList,WebDispGetGroupList,WebDispGetVirtHostList,WebDispGetUrlPrefixList,EnqGetLockTable,EnqRemoveLocks,EnqRemoveUserLocks,EnqGetStatistic,GWCancelConnections,GWDeleteClients,GWDeleteConnections,GWGetConnectionList,GWGetClientList,UpdateSystemPKI,UpdateInstancePSE,StorePSE,DeletePSE,CheckPSE,HACheckConfig,HACheckFailoverConfig,HAGetFailoverConfig,HAFailoverToNode,HASetMaintenanceMode,HACheckMaintenanceMode,ListConfigFiles,ReadConfigFile
+        processes:
+        - name: msg_server
+          description: MessageServer
+          dispstatus: SAPControl-GREEN
+          elapsedtime: 14:07:19
+          pid: 6194
+          starttime: 2024 03 06 19:18:01
+          textstatus: Running
+        - name: enserver
+          description: EnqueueServer
+          dispstatus: SAPControl-GREEN
+          elapsedtime: 14:07:19
+          pid: 6195
+          starttime: 2024 03 06 19:18:01
+          textstatus: Running
+        system_instances:
+        - currentInstance: true
+          dispstatus: SAPControl-GREEN
+          features: MESSAGESERVER|ENQUE
+          hostname: hsonw02
+          httpPort: 50113
+          httpsPort: 50114
+          instanceNr: 1
+          startPriority: '1'
+        - currentInstance: false
+          dispstatus: SAPControl-GREEN
+          features: ABAP|GATEWAY|ICMAN|IGS
+          hostname: hsonw02
+          httpPort: 50013
+          httpsPort: 50014
+          instanceNr: 0
+          startPriority: '3'
+      - name: D00
+        properties:
+        - property: Process List
+          propertytype: NodeWebmethod
+          value: GetProcessList
+        - property: Access Points
+          propertytype: NodeWebmethod
+          value: GetAccessPointList
+        - property: Parameter Documentation
+          propertytype: NodeURL
+          value: http://hsonw02:50013/sapparamEN.html
+        - property: Kernel Update
+          propertytype: NodeURL
+          value: https://launchpad.support.sap.com/#/softwarecenter/template/products/_APP=00200682500000001943&_EVENT=DISPHIER&HEADER=Y&FUNCTIONBAR=N&EVENT=TREE&NE=NAVIGATE&ENR=73554900100200005858&V=MAINT
+        - property: Current Status
+          propertytype: NodeWebmethod
+          value: GetAlertTree
+        - property: Open Alerts
+          propertytype: NodeWebmethod
+          value: GetAlertTree
+        - property: Syslog
+          propertytype: NodeWebmethod
+          value: ABAPReadSyslog
+        - property: Gateway Connections
+          propertytype: NodeWebmethod
+          value: GWGetConnectionList
+        - property: Gateway Clients
+          propertytype: NodeWebmethod
+          value: GWGetClientList
+        - property: Queue Statistic
+          propertytype: NodeWebmethod
+          value: GetQueueStatistic
+        - property: ABAP WP Table
+          propertytype: NodeWebmethod
+          value: ABAPGetWPTable
+        - property: ICM
+          propertytype: NodeURL
+          value: HTTP://hsonw02:0/sap/admin/public/index.html
+        - property: ICM Threads
+          propertytype: NodeWebmethod
+          value: ICMGetThreadList
+        - property: ICM Connections
+          propertytype: NodeWebmethod
+          value: ICMGetConnectionList
+        - property: ICM Cache
+          propertytype: NodeWebmethod
+          value: ICMGetCacheEntries
+        - property: ICM Proxy Connections
+          propertytype: NodeWebmethod
+          value: ICMGetProxyConnectionList
+        - property: Protected Webmethods
+          propertytype: Attribute
+          value: ABAPAcknowledgeAlerts,ABAPCheckRFCDestinations,ABAPGetComponentList,ABAPGetSystemWPTable,ABAPGetWPTable,ABAPReadRawSyslog,ABAPReadSyslog,ABAPSetServerInactive,AnalyseLogFiles,Bootstrap,CheckParameter,CheckPSE,CheckUpdateSystem,ConfigureLogFileList,CreatePSECredential,CreateSnapshot,DeletePSE,DeleteSnapshots,EnqGetLockTable,EnqGetStatistic,EnqRemoveLocks,EnqRemoveUserLocks,GetAccessPointList,GetAlerts,GetAlertTree,GetCallstack,GetEnvironment,GetLogFileList,GetProcessParameter,GetQueueStatistic,GetStartProfile,GetSystemUpdateList,GetTraceFile,GetVersionInfo,GWCancelConnections,GWDeleteClients,GWDeleteConnections,GWGetConnectionList,GWGetClientList,HACheckConfig,HACheckFailoverConfig,HACheckMaintenanceMode,HAFailoverToNode,HAGetFailoverConfig,HASetMaintenanceMode,ICMGetCacheEntries,ICMGetConnectionList,ICMGetProxyConnectionList,ICMGetThreadList,InstanceStart,InstanceStop,J2EEControlCluster,J2EEControlComponents,J2EEControlProcess,J2EEDisableDbgSession,J2EEEnableDbgSession,J2EEGetApplicationAliasList,J2EEGetCacheStatistic,J2EEGetCacheStatistic2,J2EEGetClusterMsgList,J2EEGetComponentList,J2EEGetEJBSessionList,J2EEGetProcessList,J2EEGetProcessList2,J2EEGetRemoteObjectList,J2EEGetSessionList,J2EEGetSharedTableInfo,J2EEGetThreadCallStack,J2EEGetThreadList,J2EEGetThreadList2,J2EEGetThreadTaskStack,J2EEGetVMGCHistory,J2EEGetVMGCHistory2,J2EEGetVMHeapInfo,J2EEGetWebSessionList,J2EEGetWebSessionList2,ListConfigFiles,ListDeveloperTraces,ListLogFiles,ListSnapshots,OSExecute,ParameterValue,ReadConfigFile,ReadDeveloperTrace,ReadLogFile,ReadSnapshot,RestartInstance,RestartService,RestartSystem,SendSignal,SetProcessParameter,SetProcessParameter2,ShmDetach,Shutdown,Start,StartBypassHA,StartSystem,Stop,StopBypassHA,StopService,StopSystem,StorePSE,UpdateInstancePSE,UpdateSCSInstance,UpdateSystem,UpdateSystemPKI,WebDispGetServerList,WebDispGetGroupList,WebDispGetVirtHostList,WebDispGetUrlPrefixList,GetAgentConfig,GetListOfMaByCusGrp,GetMcInLocalMs,GetMtesByRequestTable,GetMtListByMtclass,InfoGetTree,MscCustomizeWrite,MscDeleteLines,MscReadCache,MsGetLocalMsInfo,MsGetMteclsInLocalMs,MtChangeStatus,MtCustomizeWrite,MtDbsetToWpsetByTid,MtDestroyMarkNTry,MteGetByToolRunstatus,MtGetAllToCust,MtGetAllToolsToSet,MtGetMteinfo,MtGetTidByName,MtRead,MtReset,PerfCustomizeWrite,PerfRead,PerfReadSmoothData,ReadDirectory,ReadFile,ReadProfileParameters,ReferenceRead,Register,RequestLogonFile,SnglmgsCustomizeWrite,SystemObjectSetValue,TextAttrRead,ToolGetEffective,ToolSet,ToolSetRuntimeStatus,TriggerDataCollection,Unregister,UtilAlChangeStatus,UtilMtGetAidByTid,UtilMtGetTreeLocal,UtilMtReadAll,UtilReadRawalertByAid,UtilSnglmsgReadRawdata
+        - property: StartPriority
+          propertytype: Attribute
+          value: '3'
+        - property: SAPSYSTEM
+          propertytype: Attribute
+          value: '00'
+        - property: SAPSYSTEMNAME
+          propertytype: Attribute
+          value: NW2
+        - property: SAPLOCALHOST
+          propertytype: Attribute
+          value: hsonw02
+        - property: INSTANCE_NAME
+          propertytype: Attribute
+          value: D00
+        - property: IGS
+          propertytype: NodeURL
+          value: http://hsonw02:40080
+        - property: Webmethods
+          propertytype: Attribute
+          value: Start,InstanceStart,StartBypassHA,Bootstrap,Stop,InstanceStop,StopBypassHA,Shutdown,ParameterValue,GetProcessList,GetStartProfile,GetTraceFile,GetAlertTree,GetAlerts,RestartService,StopService,GetEnvironment,ListDeveloperTraces,ReadDeveloperTrace,RestartInstance,SendSignal,GetVersionInfo,GetQueueStatistic,GetInstanceProperties,OSExecute,ReadLogFile,AnalyseLogFiles,ListLogFiles,GetAccessPointList,GetSystemInstanceList,GetSystemUpdateList,StartSystem,StopSystem,RestartSystem,UpdateSystem,UpdateSCSInstance,CheckUpdateSystem,AccessCheck,GetProcessParameter,SetProcessParameter,SetProcessParameter2,CheckParameter,ShmDetach,GetNetworkId,GetSecNetworkId,RequestLogonFile,CreateSnapshot,ReadSnapshot,ListSnapshots,DeleteSnapshots,GetCallstack,ABAPReadSyslog,ABAPReadRawSyslog,ABAPGetWPTable,ABAPAcknowledgeAlerts,ABAPGetComponentList,ABAPCheckRFCDestinations,ABAPGetSystemWPTable,ABAPSetServerInactive,J2EEGetProcessList,J2EEGetProcessList2,J2EEControlProcess,J2EEGetThreadList,J2EEGetThreadList2,J2EEGetThreadCallStack,J2EEGetThreadTaskStack,J2EEGetSessionList,J2EEGetWebSessionList,J2EEGetWebSessionList2,J2EEGetCacheStatistic,J2EEGetCacheStatistic2,J2EEGetApplicationAliasList,J2EEGetVMGCHistory,J2EEGetVMGCHistory2,J2EEGetVMHeapInfo,J2EEGetEJBSessionList,J2EEGetRemoteObjectList,J2EEGetClusterMsgList,J2EEGetSharedTableInfo,J2EEGetComponentList,J2EEControlComponents,ICMGetThreadList,ICMGetConnectionList,ICMGetCacheEntries,ICMGetProxyConnectionList,WebDispGetServerList,WebDispGetGroupList,WebDispGetVirtHostList,WebDispGetUrlPrefixList,EnqGetLockTable,EnqRemoveLocks,EnqRemoveUserLocks,EnqGetStatistic,GWCancelConnections,GWDeleteClients,GWDeleteConnections,GWGetConnectionList,GWGetClientList,UpdateSystemPKI,UpdateInstancePSE,StorePSE,DeletePSE,CheckPSE,HACheckConfig,HACheckFailoverConfig,HAGetFailoverConfig,HAFailoverToNode,HASetMaintenanceMode,HACheckMaintenanceMode,ListConfigFiles,ReadConfigFile
+        processes:
+        - name: disp+work
+          description: Dispatcher
+          dispstatus: SAPControl-GREEN
+          elapsedtime: 13:52:34
+          pid: 16011
+          starttime: 2024 03 06 19:32:46
+          textstatus: Running
+        - name: igswd_mt
+          description: IGS Watchdog
+          dispstatus: SAPControl-GREEN
+          elapsedtime: 13:52:34
+          pid: 16012
+          starttime: 2024 03 06 19:32:46
+          textstatus: Running
+        - name: gwrd
+          description: Gateway
+          dispstatus: SAPControl-GREEN
+          elapsedtime: 13:52:33
+          pid: 16017
+          starttime: 2024 03 06 19:32:47
+          textstatus: Running
+        - name: icman
+          description: ICM
+          dispstatus: SAPControl-GREEN
+          elapsedtime: 13:52:33
+          pid: 16018
+          starttime: 2024 03 06 19:32:47
+          textstatus: Running
+        system_instances:
+        - currentInstance: false
+          dispstatus: SAPControl-GREEN
+          features: MESSAGESERVER|ENQUE
+          hostname: hsonw02
+          httpPort: 50113
+          httpsPort: 50114
+          instanceNr: 1
+          startPriority: '1'
+        - currentInstance: true
+          dispstatus: SAPControl-GREEN
+          features: ABAP|GATEWAY|ICMAN|IGS
+          hostname: hsonw02
+          httpPort: 50013
+          httpsPort: 50014
+          instanceNr: 0
+          startPriority: '3'
+    sapservices:
+    - LD_LIBRARY_PATH=/usr/sap/NW2/ASCS01/exe:$LD_LIBRARY_PATH;export LD_LIBRARY_PATH;/usr/sap/NW2/ASCS01/exe/sapstartsrv pf=/usr/sap/NW2/SYS/profile/NW2_ASCS01_hsonw02 -D -u nw2adm
+    - LD_LIBRARY_PATH=/usr/sap/NW2/D00/exe:$LD_LIBRARY_PATH;export LD_LIBRARY_PATH;/usr/sap/NW2/D00/exe/sapstartsrv pf=/usr/sap/NW2/SYS/profile/NW2_D00_hsonw02 -D -u nw2adm
+- name: hanadb1
+  ip: 172.31.0.15
+  machine_id: f7a8969bdb9e4162b82ad5cfafe1c4e9
+  sap_instances:
+  - '03'
+  agent:
+    force_id: f7a8969b-db9e-4162-b82a-d5cfafe1c4e9
+  hardware:
+    cpus: 8
+    memory_mb: 64248
+    sockets: 1
+  os:
+    release:
+      CPE_NAME: cpe:/o:suse:sles:15:sp5
+      ID: sles
+      ID_LIKE: suse
+      NAME: SLES
+      PRETTY_NAME: SUSE Linux Enterprise Server 15 SP5
+      VERSION: 15-SP5
+      VERSION_ID: '15.5'
+  network:
+    addresses:
+    - 10.17.0.4/24
+    - 10.17.2.4/24
+    - 10.17.3.4/24
+    hosts:
+    - ip: 10.17.0.4
+      names:
+      - hanadb1.example.com
+      - hanadb1
+  units:
+    pacemaker.service:
+      unit_file_state: enabled
+  cloud:
+    metadata:
+      /metadata/instance:
+        compute:
+          name: hanadb1
+          azEnvironment: AzurePublicCloud
+          isHostCompatibilityLayerVm: 'true'
+          licenseType: SLES_BYOS
+          location: westeurope
+          offer: sles-sap-15-sp5-byos
+          osProfile:
+            adminUsername: cloudadmin
+            computerName: hanadb1
+            disablePasswordAuthentication: 'true'
+          osType: Linux
+          plan: {}
+          platformFaultDomain: '0'
+          platformUpdateDomain: '0'
+          provider: Microsoft.Compute
+          publisher: suse
+          resourceGroupName: multi-tenant
+          resourceId: /subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/multi-tenant/providers/Microsoft.Compute/virtualMachines/hanadb1
+          securityProfile:
+            secureBootEnabled: 'true'
+            virtualTpmEnabled: 'true'
+          sku: gen2
+          storageProfile:
+            imageReference:
+              offer: sles-sap-15-sp5-byos
+              publisher: suse
+              sku: gen2
+              version: latest
+            osDisk:
+              name: hanadb1_OsDisk_1
+              caching: ReadWrite
+              createOption: FromImage
+              diffDiskSettings:
+                option: ''
+              diskSizeGB: '30'
+              encryptionSettings:
+                enabled: 'false'
+              image:
+                uri: ''
+              managedDisk:
+                id: /subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/multi-tenant/providers/Microsoft.Compute/disks/hanadb1_OsDisk_1
+                storageAccountType: Premium_LRS
+              osType: Linux
+              vhd:
+                uri: ''
+              writeAcceleratorEnabled: 'false'
+          subscriptionId: 00000000-0000-0000-0000-000000000000
+          tags: ''
+          version: 2024.02.07
+          vmId: 5d9c648b-8bf1-4f64-a4bd-641ea41cf964
+          vmSize: Standard_E8s_v3
+        network:
+          interface:
+          - ipv4:
+              ipAddress:
+              - privateIpAddress: 10.17.0.4
+              subnet:
+              - address: 10.17.0.0
+                prefix: '24'
+            ipv6: {}
+            macAddress: FC7A35C29C26
+          - ipv4:
+              ipAddress:
+              - privateIpAddress: 10.17.2.4
+              subnet:
+              - address: 10.17.2.0
+                prefix: '24'
+            ipv6: {}
+            macAddress: 52E4A01E4877
+          - ipv4:
+              ipAddress:
+              - privateIpAddress: 10.17.3.4
+              subnet:
+              - address: 10.17.3.0
+                prefix: '24'
+            ipv6: {}
+            macAddress: 65223663FBBA
+    provider: azure
+  subscription:
+    products:
+    - arch: x86_64
+      expires_at: 2025-03-01 07:00:20 UTC
+      identifier: SLES_SAP
+      starts_at: 2021-10-18 06:23:46 UTC
+      status: Registered
+      subscription_status: ACTIVE
+      type: internal
+      version: '15.5'
+    - arch: x86_64
+      expires_at: 2025-03-01 07:00:20 UTC
+      identifier: sle-ha
+      starts_at: 2021-10-18 06:23:46 UTC
+      status: Registered
+      subscription_status: ACTIVE
+      type: internal
+      version: '15.5'
+    - arch: x86_64
+      identifier: sle-module-basesystem
+      status: Registered
+      version: '15.5'
+    - arch: x86_64
+      identifier: sle-module-containers
+      status: Not Registered
+      version: '15.5'
+    - arch: x86_64
+      identifier: sle-module-desktop-applications
+      status: Registered
+      version: '15.5'
+    - arch: x86_64
+      identifier: sle-module-development-tools
+      status: Not Registered
+      version: '15.5'
+    - arch: x86_64
+      identifier: sle-module-public-cloud
+      status: Not Registered
+      version: '15.5'
+    - arch: x86_64
+      identifier: sle-module-sap-applications
+      status: Registered
+      version: '15.5'
+    - arch: x86_64
+      identifier: sle-module-server-applications
+      status: Registered
+      version: '15.5'
+    - arch: x86_64
+      identifier: sle-module-python3
+      status: Registered
+      version: '15.5'
+  packages:
+    saptune:
+      version: 3.1.1
+  saptune:
+    status:
+      $schema: file:///usr/share/saptune/schemas/1.0/saptune_status.schema.json
+      argv: saptune --format json status
+      command: status
+      exit code: 1
+      messages: []
+      pid: 18072
+      publish time: 2024-03-07 09:19:58.894
+      result:
+        Notes applied: []
+        Notes applied by Solution: []
+        Notes enabled: []
+        Notes enabled additionally: []
+        Notes enabled by Solution: []
+        Solution applied: []
+        Solution enabled: []
+        configured version: '3'
+        package version: 3.1.1
+        remember message: |2+
+
+          Remember: if you wish to automatically activate the note's and solution's tuning options after a reboot, you must enable and start saptune.service by running:
+           'saptune service enablestart'.
+          Your system has not yet been tuned. Please visit `saptune note` and `saptune solution` to start tuning.
+
+        services:
+          sapconf:
+          - enabled
+          - active
+          saptune:
+          - disabled
+          - inactive
+          tuned:
+          - disabled
+          - inactive
+        staging:
+          Notes staged: []
+          Solutions staged: []
+          staging enabled: false
+        systemd system state: running
+        tuning state: not tuned
+        virtualization: microsoft
+  sap:
+    systems:
+    - sid: HN1
+      profile:
+        HDB_LINKED_BINARIES: yes
+        HDB_SHARED_BINARIES: yes
+        SAPGLOBALHOST: hanadb1
+        SAPSYSTEMNAME: HN1
+        hdbConfigType: DEFAULT
+        ssl/ciphersuites: 135:PFS:HIGH::EC_P256:EC_HIGH
+      landscape_id: c0725f6b267f4216ba03be128ce08b27
+      databases:
+      - Active: yes
+        Container: ''
+        Database: DB1
+        Group: ''
+        GroupId: ''
+        Host: hanadb1
+        SqlPort: '30341'
+        User: ''
+        UserId: ''
+      - Active: yes
+        Container: ''
+        Database: DB2
+        Group: ''
+        GroupId: ''
+        Host: hanadb2
+        SqlPort: '30344'
+        User: ''
+        UserId: ''
+      - Active: yes
+        Container: ''
+        Database: HTJ
+        Group: ''
+        GroupId: ''
+        Host: hanadb3
+        SqlPort: '30348'
+        User: ''
+        UserId: ''
+      instances:
+      - name: HDB03
+        properties:
+        - property: Process List
+          propertytype: NodeWebmethod
+          value: GetProcessList
+        - property: Access Points
+          propertytype: NodeWebmethod
+          value: GetAccessPointList
+        - property: Parameter Documentation
+          propertytype: NodeURL
+          value: http://hanadb1:50313/sapparamEN.html
+        - property: Protected Webmethods
+          propertytype: Attribute
+          value: ABAPAcknowledgeAlerts,ABAPCheckRFCDestinations,ABAPGetComponentList,ABAPGetSystemWPTable,ABAPGetWPTable,ABAPReadRawSyslog,ABAPReadSyslog,AnalyseLogFiles,Bootstrap,CheckParameter,CheckPSE,CheckUpdateSystem,ConfigureLogFileList,CreatePSECredential,CreateSnapshot,DeletePSE,DeleteSnapshots,EnqGetLockTable,EnqGetStatistic,EnqRemoveLocks,EnqRemoveUserLocks,GetAccessPointList,GetAlerts,GetAlertTree,GetCallstack,GetEnvironment,GetLogFileList,GetProcessParameter,GetQueueStatistic,GetStartProfile,GetSystemUpdateList,GetTraceFile,GetVersionInfo,GWCancelConnections,GWDeleteClients,GWDeleteConnections,GWGetConnectionList,GWGetClientList,HACheckConfig,HACheckFailoverConfig,HACheckMaintenanceMode,HAFailoverToNode,HAGetFailoverConfig,HASetMaintenanceMode,ICMGetCacheEntries,ICMGetConnectionList,ICMGetProxyConnectionList,ICMGetThreadList,InstanceStart,InstanceStop,J2EEControlCluster,J2EEControlComponents,J2EEControlProcess,J2EEDisableDbgSession,J2EEEnableDbgSession,J2EEGetApplicationAliasList,J2EEGetCacheStatistic,J2EEGetCacheStatistic2,J2EEGetClusterMsgList,J2EEGetComponentList,J2EEGetEJBSessionList,J2EEGetProcessList,J2EEGetProcessList2,J2EEGetRemoteObjectList,J2EEGetSessionList,J2EEGetSharedTableInfo,J2EEGetThreadCallStack,J2EEGetThreadList,J2EEGetThreadList2,J2EEGetThreadTaskStack,J2EEGetVMGCHistory,J2EEGetVMGCHistory2,J2EEGetVMHeapInfo,J2EEGetWebSessionList,J2EEGetWebSessionList2,ListConfigFiles,ListDeveloperTraces,ListLogFiles,ListSnapshots,OSExecute,ParameterValue,ReadConfigFile,ReadDeveloperTrace,ReadLogFile,ReadSnapshot,RestartInstance,RestartService,RestartSystem,SendSignal,SetProcessParameter,SetProcessParameter2,ShmDetach,Shutdown,Start,StartBypassHA,StartSystem,Stop,StopBypassHA,StopService,StopSystem,StorePSE,UpdateInstancePSE,UpdateSCSInstance,UpdateSystem,UpdateSystemPKI,WebDispGetServerList,WebDispGetGroupList,WebDispGetVirtHostList,WebDispGetUrlPrefixList,GetAgentConfig,GetListOfMaByCusGrp,GetMcInLocalMs,GetMtesByRequestTable,GetMtListByMtclass,InfoGetTree,MscCustomizeWrite,MscDeleteLines,MscReadCache,MsGetLocalMsInfo,MsGetMteclsInLocalMs,MtChangeStatus,MtCustomizeWrite,MtDbsetToWpsetByTid,MtDestroyMarkNTry,MteGetByToolRunstatus,MtGetAllToCust,MtGetAllToolsToSet,MtGetMteinfo,MtGetTidByName,MtRead,MtReset,PerfCustomizeWrite,PerfRead,PerfReadSmoothData,ReadDirectory,ReadFile,ReadProfileParameters,ReferenceRead,Register,RequestLogonFile,SnglmgsCustomizeWrite,SystemObjectSetValue,TextAttrRead,ToolGetEffective,ToolSet,ToolSetRuntimeStatus,TriggerDataCollection,Unregister,UtilAlChangeStatus,UtilMtGetAidByTid,UtilMtGetTreeLocal,UtilMtReadAll,UtilReadRawalertByAid,UtilSnglmsgReadRawdata
+        - property: DBServices
+          propertytype: Attribute
+          value: YES
+        - property: HANA Roles
+          propertytype: Attribute
+          value: worker
+        - property: StartPriority
+          propertytype: Attribute
+          value: '0.3'
+        - property: SAPSYSTEM
+          propertytype: Attribute
+          value: '03'
+        - property: SAPSYSTEMNAME
+          propertytype: Attribute
+          value: HN1
+        - property: SAPLOCALHOST
+          propertytype: Attribute
+          value: hanadb1
+        - property: INSTANCE_NAME
+          propertytype: Attribute
+          value: HDB03
+        - property: Webmethods
+          propertytype: Attribute
+          value: Start,InstanceStart,StartBypassHA,Bootstrap,Stop,InstanceStop,StopBypassHA,Shutdown,ParameterValue,GetProcessList,GetStartProfile,GetTraceFile,GetAlertTree,GetAlerts,RestartService,StopService,GetEnvironment,ListDeveloperTraces,ReadDeveloperTrace,RestartInstance,SendSignal,GetVersionInfo,GetQueueStatistic,GetInstanceProperties,OSExecute,ReadLogFile,AnalyseLogFiles,ListLogFiles,GetAccessPointList,GetSystemInstanceList,GetSystemUpdateList,StartSystem,StopSystem,RestartSystem,UpdateSystem,UpdateSCSInstance,CheckUpdateSystem,AccessCheck,GetProcessParameter,SetProcessParameter,SetProcessParameter2,CheckParameter,ShmDetach,GetNetworkId,GetSecNetworkId,RequestLogonFile,CreateSnapshot,ReadSnapshot,ListSnapshots,DeleteSnapshots,GetCallstack,ABAPReadSyslog,ABAPReadRawSyslog,ABAPGetWPTable,ABAPAcknowledgeAlerts,ABAPGetComponentList,ABAPCheckRFCDestinations,ABAPGetSystemWPTable,J2EEGetProcessList,J2EEGetProcessList2,J2EEControlProcess,J2EEGetThreadList,J2EEGetThreadList2,J2EEGetThreadCallStack,J2EEGetThreadTaskStack,J2EEGetSessionList,J2EEGetWebSessionList,J2EEGetWebSessionList2,J2EEGetCacheStatistic,J2EEGetCacheStatistic2,J2EEGetApplicationAliasList,J2EEGetVMGCHistory,J2EEGetVMGCHistory2,J2EEGetVMHeapInfo,J2EEGetEJBSessionList,J2EEGetRemoteObjectList,J2EEGetClusterMsgList,J2EEGetSharedTableInfo,J2EEGetComponentList,J2EEControlComponents,ICMGetThreadList,ICMGetConnectionList,ICMGetCacheEntries,ICMGetProxyConnectionList,WebDispGetServerList,WebDispGetGroupList,WebDispGetVirtHostList,WebDispGetUrlPrefixList,EnqGetLockTable,EnqRemoveLocks,EnqRemoveUserLocks,EnqGetStatistic,GWCancelConnections,GWDeleteClients,GWDeleteConnections,GWGetConnectionList,GWGetClientList,UpdateSystemPKI,UpdateInstancePSE,StorePSE,DeletePSE,CheckPSE,HACheckConfig,HACheckFailoverConfig,HAGetFailoverConfig,HAFailoverToNode,HASetMaintenanceMode,HACheckMaintenanceMode,ListConfigFiles,ReadConfigFile
+        processes:
+        - name: hdbdaemon
+          description: HDB Daemon
+          dispstatus: SAPControl-GREEN
+          elapsedtime: 18:14:07
+          pid: 4854
+          starttime: 2024 03 06 15:11:06
+          textstatus: Running
+        - name: hdbcompileserver
+          description: HDB Compileserver
+          dispstatus: SAPControl-GREEN
+          elapsedtime: 18:11:15
+          pid: 5716
+          starttime: 2024 03 06 15:13:58
+          textstatus: Running
+        - name: hdbnameserver
+          description: HDB Nameserver
+          dispstatus: SAPControl-GREEN
+          elapsedtime: 18:13:56
+          pid: 4876
+          starttime: 2024 03 06 15:11:17
+          textstatus: Running
+        - name: hdbpreprocessor
+          description: HDB Preprocessor
+          dispstatus: SAPControl-GREEN
+          elapsedtime: 18:11:15
+          pid: 5719
+          starttime: 2024 03 06 15:13:58
+          textstatus: Running
+        - name: hdbwebdispatcher
+          description: HDB Web Dispatcher
+          dispstatus: SAPControl-GREEN
+          elapsedtime: 18:09:54
+          pid: 6882
+          starttime: 2024 03 06 15:15:19
+          textstatus: Running
+        - name: hdbindexserver
+          description: HDB Indexserver-DB1
+          dispstatus: SAPControl-GREEN
+          elapsedtime: 16:12:09
+          pid: 8853
+          starttime: 2024 03 06 17:13:04
+          textstatus: Running
+        system_instances:
+        - currentInstance: false
+          dispstatus: SAPControl-GREEN
+          features: HDB|HDB_WORKER
+          hostname: hanadb2
+          httpPort: 50313
+          httpsPort: 50314
+          instanceNr: 3
+          startPriority: '0.3'
+        - currentInstance: false
+          dispstatus: SAPControl-GREEN
+          features: HDB|HDB_STANDBY
+          hostname: hanadb3
+          httpPort: 50313
+          httpsPort: 50314
+          instanceNr: 3
+          startPriority: '0.3'
+        - currentInstance: true
+          dispstatus: SAPControl-GREEN
+          features: HDB|HDB_WORKER
+          hostname: hanadb1
+          httpPort: 50313
+          httpsPort: 50314
+          instanceNr: 3
+          startPriority: '0.3'
+        system_replication:
+          local_site_id: '0'
+        host_configuration:
+          host/hanadb1/failoverActualGroup: default
+          host/hanadb1/failoverConfigGroup: default
+          host/hanadb1/failoverStatus: ''
+          host/hanadb1/host: hanadb1
+          host/hanadb1/hostActive: yes
+          host/hanadb1/hostActualRoles: worker
+          host/hanadb1/hostConfigRoles: worker
+          host/hanadb1/hostStatus: ok
+          host/hanadb1/indexServerActualRole: master
+          host/hanadb1/indexServerConfigRole: worker
+          host/hanadb1/nameServerActualRole: master
+          host/hanadb1/nameServerConfigRole: master 1
+          host/hanadb1/removeStatus: ''
+          host/hanadb1/storageActualPartition: '1'
+          host/hanadb1/storageConfigPartition: '1'
+          host/hanadb1/storagePartition: '0'
+          host/hanadb1/workerActualGroups: default
+          host/hanadb1/workerConfigGroups: default
+          host/hanadb2/failoverActualGroup: default
+          host/hanadb2/failoverConfigGroup: default
+          host/hanadb2/failoverStatus: ''
+          host/hanadb2/host: hanadb2
+          host/hanadb2/hostActive: yes
+          host/hanadb2/hostActualRoles: worker
+          host/hanadb2/hostConfigRoles: worker
+          host/hanadb2/hostStatus: ok
+          host/hanadb2/indexServerActualRole: slave
+          host/hanadb2/indexServerConfigRole: worker
+          host/hanadb2/nameServerActualRole: slave
+          host/hanadb2/nameServerConfigRole: master 3
+          host/hanadb2/removeStatus: ''
+          host/hanadb2/storageActualPartition: '2'
+          host/hanadb2/storageConfigPartition: '2'
+          host/hanadb2/workerActualGroups: default
+          host/hanadb2/workerConfigGroups: default
+          host/hanadb3/failoverActualGroup: default
+          host/hanadb3/failoverConfigGroup: default
+          host/hanadb3/failoverStatus: ''
+          host/hanadb3/host: hanadb3
+          host/hanadb3/hostActive: yes
+          host/hanadb3/hostActualRoles: standby
+          host/hanadb3/hostConfigRoles: standby
+          host/hanadb3/hostStatus: ignore
+          host/hanadb3/indexServerActualRole: standby
+          host/hanadb3/indexServerConfigRole: standby
+          host/hanadb3/nameServerActualRole: slave
+          host/hanadb3/nameServerConfigRole: master 2
+          host/hanadb3/removeStatus: ''
+          host/hanadb3/storageActualPartition: '0'
+          host/hanadb3/storageConfigPartition: '0'
+          host/hanadb3/workerActualGroups: '-'
+          host/hanadb3/workerConfigGroups: default
+          overall_status: ok
+        sr_state:
+          mode: none
+          online: 'true'
+    sapservices:
+    - LD_LIBRARY_PATH=/usr/sap/HN1/HDB03/exe:$LD_LIBRARY_PATH;export LD_LIBRARY_PATH;/usr/sap/HN1/HDB03/exe/sapstartsrv pf=/usr/sap/HN1/SYS/profile/HN1_HDB03_hanadb1 -D -u hn1adm
