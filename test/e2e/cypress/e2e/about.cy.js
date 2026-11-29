@@ -4,9 +4,7 @@
 import * as aboutPage from '../pageObject/about_po';
 
 describe('About page', () => {
-  before(() => {
-    aboutPage.preloadTestData();
-  });
+  before(() => cy.fleet.reset());
 
   beforeEach(() => {
     aboutPage.visit();
