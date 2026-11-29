@@ -96,16 +96,24 @@ export const hasExpectedStagingSolution = () =>
 
 // API
 export const loadSaptuneUnsupportedScenario = () =>
-  basePage.loadScenario(`host-${hostname}-saptune-unsupported`);
+  cy.fleet.act('hosts-saptune-unsupported', { host: hostname });
 
 export const loadSaptuneUninstalledScenario = () =>
-  basePage.loadScenario(`host-${hostname}-saptune-uninstalled`);
+  cy.fleet.act('hosts-saptune-uninstalled', { host: hostname });
 
 export const loadSaptuneNotTunedScenario = () =>
-  basePage.loadScenario(`host-${hostname}-saptune-not-tuned`);
-
-export const loadSaptunePassingScenario = () =>
-  basePage.loadScenario(`host-${hostname}-saptune-service-status-passing`);
+  cy.fleet.act('hosts-saptune-netweaver', {
+    host: hostname,
+    tuning_state: 'not tuned',
+  });
 
 export const loadSaptuneCompliantScenario = () =>
-  basePage.loadScenario(`host-${hostname}-saptune-compliant`);
+  cy.fleet.act('hosts-saptune-netweaver', {
+    host: hostname,
+    tuning_state: 'compliant',
+  });
+
+export const loadSaptunePassingScenario = () =>
+  loadSaptuneCompliantScenario().then(() =>
+    cy.fleet.act('hosts-saptune-services-disabled', { host: hostname })
+  );

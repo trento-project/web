@@ -4,9 +4,7 @@
 import * as saptuneDetailsPage from '../pageObject/saptune_details_po';
 
 describe('Saptune Details page', () => {
-  before(() => {
-    saptuneDetailsPage.preloadTestData();
-  });
+  before(() => cy.fleet.reset());
 
   it('should render saptune details not found if saptune version is unsupported', () => {
     saptuneDetailsPage.loadSaptuneUnsupportedScenario();
