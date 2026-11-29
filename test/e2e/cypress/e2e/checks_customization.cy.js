@@ -4,9 +4,7 @@
 import * as checksSelectionPage from '../pageObject/checks_customization_po';
 
 context('Checks customization', () => {
-  before(() => {
-    checksSelectionPage.preloadTestData();
-  });
+  before(() => cy.fleet.reset());
 
   beforeEach(() => {
     checksSelectionPage.apiResetAllChecks();
