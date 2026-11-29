@@ -9,12 +9,14 @@ import { capitalize } from 'lodash';
 // Test data
 const sapSystemHostToDeregister = {
   id: '7269ee51-5007-5849-aaa7-7c4a98b0c9ce',
+  name: 'vmnwdev01',
   sid: 'NWD',
 };
 
 const sapSystemHostsToDeregister = {
   sid: 'NWD',
   movedHostId: 'fb2c6b8a-9915-5969-a6b7-8b5a42de1971',
+  movedHostname: 'vmnwdev02',
   initialHostId: '7269ee51-5007-5849-aaa7-7c4a98b0c9ce',
   initialHostname: 'vmnwdev01',
 };
@@ -23,10 +25,7 @@ const hostToDeregister = 'vmhdbdev01';
 const hostWithoutSap = 'vmdrbddev01';
 const hostWithSap = 'vmhdbprd01';
 
-import {
-  availableHosts,
-  agents,
-} from '../fixtures/hosts-overview/available_hosts';
+import { availableHosts } from '../fixtures/hosts-overview/available_hosts';
 
 const url = '/hosts';
 
@@ -364,29 +363,45 @@ const _getHostToDeregisterData = () => {
 // API
 export const startAgentHeartbeat = () => {
   const hostToDeregister = _getHostToDeregisterData();
-  return basePage.startAgentsHeartbeat([hostToDeregister.id]);
+  return cy.fleet.startAgent(hostToDeregister.name);
 };
 
+export const stopAgentHeartbeat = () => {
+  const hostToDeregister = _getHostToDeregisterData();
+  return cy.fleet.stopAgent(hostToDeregister.name);
+};
+
+// The hosts of the first page of the list. Their agents stop and start together.
+const _firstPageHostNames = () =>
+  availableHosts.slice(0, 10).map(({ name }) => name);
+
 export const startAgentsHeartbeat = () =>
-  basePage.startAgentsHeartbeat(agents());
+  cy.wrap(_firstPageHostNames()).each((name) => cy.fleet.startAgent(name));
+
+export const stopAgentsHeartbeat = () =>
+  cy.wrap(_firstPageHostNames()).each((name) => cy.fleet.stopAgent(name));
 
 export const loadHostWithoutSaptune = () =>
-  basePage.loadScenario(`host-${hostWithoutSap}-saptune-uninstalled`);
+  cy.fleet.act('hosts-saptune-uninstalled', { host: hostWithoutSap });
 
 export const loadHostWithSaptuneNotTuned = () =>
-  basePage.loadScenario(`host-${hostWithoutSap}-saptune-not-tuned`);
+  cy.fleet.act('hosts-saptune-without-solution', { host: hostWithoutSap });
 
 export const loadHostWithSapWithoutSaptune = () =>
-  basePage.loadScenario(`host-${hostWithSap}-saptune-uninstalled`);
+  cy.fleet.act('hosts-saptune-uninstalled', { host: hostWithSap });
 
 export const loadHostWithSapWithSaptuneUnsupported = () =>
-  basePage.loadScenario(`host-${hostWithSap}-saptune-unsupported`);
+  cy.fleet.act('hosts-saptune-unsupported', { host: hostWithSap });
 
 export const loadHostWithSaptuneScenario = (scenario) =>
-  basePage.loadScenario(`host-${hostWithSap}-saptune-${scenario}`);
+  cy.fleet.act('hosts-saptune-netweaver', {
+    host: hostWithSap,
+    tuning_state: scenario.replace('-', ' '),
+  });
 
-export const apiRestoreCleanedUpHost = () =>
-  basePage.loadScenario(`host-${hostToDeregister}-restore`);
+// The agent of the host is running again. The host is back in web, with the
+// data of the fleet.
+export const apiRestoreCleanedUpHost = () => startAgentHeartbeat();
 
 export const apiDeregisterHost = () => {
   const { id } = _getHostToDeregisterData();
@@ -439,22 +454,42 @@ const getHostTags = (jsonData) => {
   return clusterTags;
 };
 
-export const restoreSapSystem = () =>
-  basePage.loadScenario(`sapsystem-${sapSystemHostToDeregister.sid}-restore`);
-
-export const apiDeregisterSapSystemHost = () =>
-  basePage.apiDeregisterHost(sapSystemHostToDeregister.id);
-
-export const loadSapSystemsOverviewMovedScenario = () => {
-  restoreSapSystem();
-  return basePage.loadScenario('sap-systems-overview-moved');
+// The agent of a host that the test deregisters stops first. Otherwise it
+// registers the host again within seconds.
+const _stopAgentAndDeregisterHost = ({ name, id }) => {
+  cy.fleet.stopAgent(name);
+  return basePage.apiDeregisterHost(id);
 };
 
+export const restoreSapSystem = () =>
+  cy.fleet.startAgent(sapSystemHostToDeregister.name);
+
+export const apiDeregisterSapSystemHost = () =>
+  _stopAgentAndDeregisterHost(sapSystemHostToDeregister);
+
+export const loadSapSystemsOverviewMovedScenario = () =>
+  cy.fleet.act('hosts-sap-instance-move', {
+    sid: sapSystemHostsToDeregister.sid,
+    instance: 'ASCS00',
+    nr: '00',
+    virtual_host: 'sapnwdas',
+    from: sapSystemHostsToDeregister.initialHostname,
+    to: sapSystemHostsToDeregister.movedHostname,
+  });
+
+export const resetFleet = () => cy.fleet.reset();
+
 export const apiDeregisterMovedHost = () =>
-  basePage.apiDeregisterHost(sapSystemHostsToDeregister.movedHostId);
+  _stopAgentAndDeregisterHost({
+    name: sapSystemHostsToDeregister.movedHostname,
+    id: sapSystemHostsToDeregister.movedHostId,
+  });
 
 export const apiDeregisterInitialHostId = () =>
-  basePage.apiDeregisterHost(sapSystemHostsToDeregister.initialHostId);
+  _stopAgentAndDeregisterHost({
+    name: sapSystemHostsToDeregister.initialHostname,
+    id: sapSystemHostsToDeregister.initialHostId,
+  });
 
 export const apiSetTag = () => {
   const host = _getHostToDeregisterData(hostToDeregister);
