@@ -454,24 +454,26 @@ const getHostTags = (jsonData) => {
   return clusterTags;
 };
 
-// The agent of a host that the test deregisters stops first. Otherwise it
-// registers the host again within seconds.
-const _stopAgentAndDeregisterHost = ({ name, id }) => {
-  cy.fleet.stopAgent(name);
+const sapSystemHostNames = ['vmnwdev01', 'vmnwdev02', 'vmnwdev03', 'vmnwdev04'];
+
+// The agents of the SAP system stop first. Otherwise the agent of the host
+// registers it again within seconds, and the other hosts report the system
+// again at every cycle.
+const _stopAgentsAndDeregisterHost = ({ id }) => {
+  cy.wrap(sapSystemHostNames).each((name) => cy.fleet.stopAgent(name));
   return basePage.apiDeregisterHost(id);
 };
 
 export const restoreSapSystem = () =>
-  cy.fleet.startAgent(sapSystemHostToDeregister.name);
+  cy.wrap(sapSystemHostNames).each((name) => cy.fleet.startAgent(name));
 
 export const apiDeregisterSapSystemHost = () =>
-  _stopAgentAndDeregisterHost(sapSystemHostToDeregister);
+  _stopAgentsAndDeregisterHost(sapSystemHostToDeregister);
 
 export const loadSapSystemsOverviewMovedScenario = () =>
   cy.fleet.act('hosts-sap-instance-move', {
     sid: sapSystemHostsToDeregister.sid,
     instance: 'ASCS00',
-    nr: '00',
     virtual_host: 'sapnwdas',
     from: sapSystemHostsToDeregister.initialHostname,
     to: sapSystemHostsToDeregister.movedHostname,
@@ -480,14 +482,12 @@ export const loadSapSystemsOverviewMovedScenario = () =>
 export const resetFleet = () => cy.fleet.reset();
 
 export const apiDeregisterMovedHost = () =>
-  _stopAgentAndDeregisterHost({
-    name: sapSystemHostsToDeregister.movedHostname,
+  _stopAgentsAndDeregisterHost({
     id: sapSystemHostsToDeregister.movedHostId,
   });
 
 export const apiDeregisterInitialHostId = () =>
-  _stopAgentAndDeregisterHost({
-    name: sapSystemHostsToDeregister.initialHostname,
+  _stopAgentsAndDeregisterHost({
     id: sapSystemHostsToDeregister.initialHostId,
   });
 

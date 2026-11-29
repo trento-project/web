@@ -6,7 +6,8 @@
 # cannot clash with an action of another area or with barbecue's library.
 #
 # Each action sets the whole state that it describes, so a spec can run it in any order, and
-# twice.
+# twice, with two exceptions: `hosts-sap-instance-move` runs once after a reset, and
+# `hosts-saptune-services-disabled` needs saptune and its status on the host.
 
 # saptune is not installed on `host`: no package, no status.
 hosts-saptune-uninstalled:
@@ -206,8 +207,8 @@ hosts-cloud-gcp:
 
 # The only instance of system `sid` on host `from` moves to host `to`: `to` runs it besides its
 # own instances, and `from` has no SAP system left. `instance` is the instance name (ASCS00),
-# `nr` its number as text ("00"), `virtual_host` its virtual host name (sapnwdas). `to` must
-# already have the system `sid`.
+# `virtual_host` its virtual host name (sapnwdas). `to` must already have the system `sid`.
+# Run it once after a reset: a second run would add the instance again.
 hosts-sap-instance-move:
   - append:
       path: 'hosts[name={{ params.to }}].sap.systems[sid={{ params.sid }}].instances'
@@ -215,11 +216,6 @@ hosts-sap-instance-move:
   - append:
       path: 'hosts[name={{ params.to }}].sap.sapservices'
       value: 'LD_LIBRARY_PATH=/usr/sap/{{ params.sid }}/{{ params.instance }}/exe:$LD_LIBRARY_PATH;export LD_LIBRARY_PATH;/usr/sap/{{ params.sid }}/{{ params.instance }}/exe/sapstartsrv pf=/usr/sap/{{ params.sid }}/SYS/profile/{{ params.sid }}_{{ params.instance }}_{{ params.virtual_host }} -D -u {{ params.sid | lower }}adm'
-  - append:
-      {
-        path: 'hosts[name={{ params.to }}].sap_instances',
-        value: '{{ params.nr }}',
-      }
   - unset:
       {
         path: 'hosts[name={{ params.from }}].sap.systems[sid={{ params.sid }}]',
