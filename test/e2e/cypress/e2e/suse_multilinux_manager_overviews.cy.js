@@ -4,7 +4,7 @@
 import * as hostDetailsPage from '../pageObject/host_details_po.js';
 
 context('SUSE Multi-Linux Manager overviews', () => {
-  before(() => hostDetailsPage.preloadTestData());
+  before(() => cy.fleet.reset());
 
   beforeEach(() => {
     cy.clearAllSessionStorage();
