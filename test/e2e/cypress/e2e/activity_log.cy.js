@@ -7,7 +7,7 @@ import * as basePage from '../pageObject/base_po';
 const defaultSeverity = 'severity=info&severity=warning&severity=critical';
 
 context('Activity Log page', () => {
-  before(() => activityLogPage.preloadTestData());
+  before(() => cy.fleet.reset());
   beforeEach(() => {
     cy.clearAllSessionStorage();
     activityLogPage.interceptActivityLogEndpoint();
