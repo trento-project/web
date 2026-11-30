@@ -234,7 +234,8 @@ context('Host Details', () => {
     });
 
     describe('"Clean up" button should deregister a host', () => {
-      // The agent is still stopped by the previous test.
+      before(() => hostDetailsPage.stopAgentHeartbeat());
+
       it('should allow to deregister a host after clean-up confirmation', () => {
         hostDetailsPage.clickCleanUpUnhealthyHostButton();
         hostDetailsPage.cleanUpModalTitleIsDisplayed();
