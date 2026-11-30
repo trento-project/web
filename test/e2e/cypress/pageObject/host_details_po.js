@@ -627,18 +627,13 @@ const _validateCell = (tableName, header, rowIndex, expectedValue) => {
 };
 
 // API
-export const interceptSoftwareUpdatesRequestsMockedForProdInstance = () => {
-  const isTrentoProdInstance = Cypress.expose('web_mode') === 'prod';
-
-  if (isTrentoProdInstance) {
-    return cy
-      .intercept('GET', '/api/v1/hosts/*/software_updates', {
-        statusCode: 422,
-        body: smlmMocks.getHostNotFoundError(),
-      })
-      .as('getSoftwareUpdatesNotFound');
-  }
-};
+export const interceptSoftwareUpdatesRequestsHostNotFound = () =>
+  cy
+    .intercept('GET', '/api/v1/hosts/*/software_updates', {
+      statusCode: 422,
+      body: smlmMocks.getHostNotFoundError(),
+    })
+    .as('getSoftwareUpdatesNotFound');
 
 export const interceptSmlmRequestsMockedForProdInstance = () => {
   const isTrentoProdInstance = Cypress.expose('web_mode') === 'prod';
