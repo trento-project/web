@@ -559,7 +559,7 @@ function HostsPanel({ system }) {
   );
 }
 
-function TierPanel({ system, node, topologies }) {
+function TierPanel({ system, node, topologies, health = node.health }) {
   const instances = Object.values(system.nodes).filter(
     ({ kind }) => kind === node.tier
   );
@@ -570,14 +570,14 @@ function TierPanel({ system, node, topologies }) {
   return (
     <>
       <Header
-        health={node.health}
+        health={health}
         title={nodeLabel(node, system)}
         sub={
           node.tier === 'app'
             ? `Instances of ${system.sid}`
             : `Used by ${listSids(users)}`
         }
-        state={node.health}
+        state={health}
       />
       {databaseView && users.length > 0 && (
         <Section title="SAP systems">
@@ -657,6 +657,7 @@ function TopologyPanel({ topologies, system, focus, onFocus, onPreview }) {
         system={system}
         node={system.nodes['tier:db']}
         topologies={topologies}
+        health={system.health}
       />
     );
   } else if (!node) {
