@@ -376,10 +376,10 @@ const _firstPageHostNames = () =>
   availableHosts.slice(0, 10).map(({ name }) => name);
 
 export const startAgentsHeartbeat = () =>
-  cy.wrap(_firstPageHostNames()).each((name) => cy.fleet.startAgent(name));
+  cy.fleet.startAgent(_firstPageHostNames());
 
 export const stopAgentsHeartbeat = () =>
-  cy.wrap(_firstPageHostNames()).each((name) => cy.fleet.stopAgent(name));
+  cy.fleet.stopAgent(_firstPageHostNames());
 
 export const loadHostWithoutSaptune = () =>
   cy.fleet.act('hosts-saptune-uninstalled', { host: hostWithoutSap });
@@ -460,12 +460,11 @@ const sapSystemHostNames = ['vmnwdev01', 'vmnwdev02', 'vmnwdev03', 'vmnwdev04'];
 // registers it again within seconds, and the other hosts report the system
 // again at every cycle.
 const _stopAgentsAndDeregisterHost = ({ id }) => {
-  cy.wrap(sapSystemHostNames).each((name) => cy.fleet.stopAgent(name));
+  cy.fleet.stopAgent(sapSystemHostNames);
   return basePage.apiDeregisterHost(id);
 };
 
-export const restoreSapSystem = () =>
-  cy.wrap(sapSystemHostNames).each((name) => cy.fleet.startAgent(name));
+export const restoreSapSystem = () => cy.fleet.startAgent(sapSystemHostNames);
 
 export const apiDeregisterSapSystemHost = () =>
   _stopAgentsAndDeregisterHost(sapSystemHostToDeregister);

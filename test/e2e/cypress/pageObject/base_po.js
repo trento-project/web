@@ -385,17 +385,6 @@ const pollApiUntil = (url, isDone, failure, timeout, interval = 1000) =>
     return poll();
   });
 
-// cy.fleet.stopAgent and cy.fleet.startAgent do not wait for web. This waits until web
-// lists the host with the heartbeat ('passing' or 'critical').
-export const waitForHostHeartbeat = (hostId, heartbeat, timeout = 30000) =>
-  pollApiUntil(
-    '/api/v1/hosts',
-    (hosts) =>
-      hosts.some((host) => host.id === hostId && host.heartbeat === heartbeat),
-    `Host ${hostId} not listed with a ${heartbeat} heartbeat`,
-    timeout
-  );
-
 // A cluster, and a host in it, come back with the next cluster discovery of a
 // host that registers again, after its heartbeat passes.
 export const waitForClusterListed = (clusterId, timeout = 30000) =>
@@ -415,24 +404,21 @@ export const waitForHostInCluster = (hostId, clusterId, timeout = 30000) =>
     timeout
   );
 
+// cy.fleet.stopAgent returns when web shows none of the hosts with a passing
+// heartbeat, so web shows each of them with a critical one.
 export const stopAgentsAndWaitForCriticalHeartbeats = (hostIds) =>
-  cy
-    .wrap(hostIds)
-    .each((hostId) => cy.fleet.stopAgent(hostId))
-    .each((hostId) => waitForHostHeartbeat(hostId, 'critical'));
+  cy.fleet.stopAgent(hostIds);
 
 // Web deregisters a host only when its heartbeat is critical, so the agent stops first.
 // cy.fleet.startAgent, or the next cy.fleet.reset, registers the host again.
 export const stopAgentsAndDeregisterHosts = (hostIds) =>
-  stopAgentsAndWaitForCriticalHeartbeats(hostIds).each((hostId) =>
-    apiDeregisterHost(hostId)
+  stopAgentsAndWaitForCriticalHeartbeats(hostIds).then(() =>
+    cy.wrap(hostIds).each((hostId) => apiDeregisterHost(hostId))
   );
 
+// cy.fleet.startAgent returns when web shows each host with a passing heartbeat.
 export const startAgentsAndWaitForHosts = (hostIds) =>
-  cy
-    .wrap(hostIds)
-    .each((hostId) => cy.fleet.startAgent(hostId))
-    .each((hostId) => waitForHostHeartbeat(hostId, 'passing'));
+  cy.fleet.startAgent(hostIds);
 
 export const isHostRegistered = (hostId) =>
   apiLogin()

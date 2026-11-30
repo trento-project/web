@@ -84,12 +84,18 @@ const paramArgs = (params) =>
     return ['--param', `${key}=${value}`];
   });
 
+// One host name or agent ID, or a list of them.
+const hostArgs = (command, hosts) => {
+  const names = [hosts].flat();
+  if (names.length === 0) {
+    throw new Error(`cy.fleet.${command}: no host given`);
+  }
+  return names;
+};
+
 export const fleet = {
-  // Puts the fleet back to a base scenario, by default the one of the stack.
-  reset: (scenario, { wait } = {}) =>
-    barbecue(['reset', ...(scenario ? [scenario] : []), ...waitArgs(wait)], {
-      wait,
-    }),
+  // Puts the fleet back to the scenario of the stack.
+  reset: ({ wait } = {}) => barbecue(['reset', ...waitArgs(wait)], { wait }),
 
   // Runs a named action of test/e2e/barbecue/actions/ or of barbecue's
   // library, for example cy.fleet.act('saptune-solution', { host, solution }).
@@ -106,9 +112,15 @@ export const fleet = {
       { wait }
     ),
 
-  stopAgent: (host) => barbecue(['agent', 'stop', host]),
+  // Stops the agents of the hosts (host names or agent IDs), and returns when
+  // web shows none of them with a passing heartbeat.
+  stopAgent: (hosts) =>
+    barbecue(['agent', 'stop', ...hostArgs('stopAgent', hosts)]),
 
-  startAgent: (host) => barbecue(['agent', 'start', host]),
+  // Starts the agents of the hosts again, and returns when web shows each of
+  // them with a passing heartbeat.
+  startAgent: (hosts) =>
+    barbecue(['agent', 'start', ...hostArgs('startAgent', hosts)]),
 
   // Sets one value of the fleet model, for a state that no action covers yet.
   set: (path, value, { wait } = {}) =>

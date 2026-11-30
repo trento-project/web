@@ -14,14 +14,23 @@ This folder holds what barbecue needs from web:
 
   Keep `healthy-27-node-SAP-cluster` first, with no hosts of the fleet's own. barbecue shifts the IP of an included host by the number of hosts before its include, so this order keeps the IPs of the 27 hosts.
 
+- `actions/<area>.yaml`: the named actions of the specs, one catalog file per spec area, in the library action format of barbecue. See below.
+
 ## IDs
 
-Agent IDs are the ones of the payloads. Cluster, database and SAP system IDs are computed by web from what the agents send, so they differ from the photofinish ones. The fixtures in `test/e2e/cypress/fixtures` use the IDs of the barbecue fleet. To list them for a scenario or for the fleet (`--templates` is the barbecue template library, needed until barbecue finds it by itself):
+Agent IDs are the ones of the payloads. Cluster, database and SAP system IDs are computed by web from what the agents send, so they differ from the photofinish ones. The fixtures in `test/e2e/cypress/fixtures` use the IDs of the barbecue fleet. To list them for a scenario or for the fleet:
 
-    barbecue ids test/e2e/barbecue/scenarios/<base> --templates <barbecue>/templates
+    barbecue ids test/e2e/barbecue/scenarios/<base>
 
 ## How a spec resets and acts
 
 A spec puts the fleet in a known state with a reset, then changes it with a named action, instead of loading a photofinish scenario. Both wait until web shows the change, and both can be repeated safely.
+
+`cy.fleet.act` passes the folder `actions/` to `barbecue act --catalog`, so a spec can run any action of any catalog file there, and any action of barbecue's built-in library. A name must be unique across all of them, so each area starts the names of its actions with its own prefix:
+
+- `hosts-`: `hosts.yaml`, the host specs.
+- `cluster-`: `clusters.yaml`, the cluster specs. The actions that start the paused hosts of a base are named after the base: `hana-scale-up-cost-opt-start`, `hana-scale-up-angi-start`.
+- `sap-`: `sap.yaml`, the SAP system and database specs.
+- `alerting-`: `alerting.yaml`, the alerting spec.
 
 For a local run, set `BARBECUE_STATE_DIR` to a folder outside the repository. Cypress runs from `test/e2e`, and barbecue would otherwise create `.barbecue` in the current folder.

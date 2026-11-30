@@ -78,7 +78,7 @@ export const apiDeregisterSapSystemNwpHost = () => {
 };
 
 export const startNwpSystemAgents = () =>
-  cy.wrap(sapSystemNwp.hosts).each((hostId) => cy.fleet.startAgent(hostId));
+  cy.fleet.startAgent(sapSystemNwp.hosts);
 
 export const stopNwpApplicationInstanceAgent = () =>
   cy.fleet.stopAgent(sapSystemNwp.hosts[2]);
