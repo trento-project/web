@@ -1,29 +1,5 @@
 [
   {
-    "timestamp": "2026-10-03T20:07:16Z",
-    "commit": "ee40d9d10350169ef8b28c9f6f8c8fa51315af6f",
-    "run_id": "37149116224",
-    "suite": "Backend — Elixir 1.19.5-otp-27, OTP 27.3.4.11",
-    "metrics": {
-      "completed_runs": 35,
-      "failed_runs": 3
-    },
-    "top_flaky_tests": [
-      {
-        "name": "Elixir.Trento.Infrastructure.Alerting.AlertingTest::test Alerting the configured recipient about crucial facts with email notifications Notify heartbeat failed filtering out deregistered clusters",
-        "score": 0.05001
-      },
-      {
-        "name": "Elixir.Trento.Infrastructure.Operations.AMQP.ProcessorTest::test requesting discovery upon operation completion should request saptune discovery request when 'pacemaker_enable' operation is completed",
-        "score": 0.05001
-      },
-      {
-        "name": "Elixir.TrentoWeb.SessionControllerTest::test login endpoint should validate totp correctly",
-        "score": 0.05001
-      }
-    ]
-  },
-  {
     "timestamp": "2026-10-03T20:08:05Z",
     "commit": "ee40d9d10350169ef8b28c9f6f8c8fa51315af6f",
     "run_id": "37149116224",
@@ -4807,5 +4783,16 @@
         "score": 0.05001
       }
     ]
+  },
+  {
+    "timestamp": "2026-11-30T00:45:09Z",
+    "commit": "fea693a0585b04a2caf9e211a59ecc8471e3c276",
+    "run_id": "46330767946",
+    "suite": "Jest — Node 24.13.1",
+    "metrics": {
+      "completed_runs": 50,
+      "failed_runs": 0
+    },
+    "top_flaky_tests": []
   }
 ]
