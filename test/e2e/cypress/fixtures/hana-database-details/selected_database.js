@@ -95,7 +95,7 @@ export const attachedHosts = [
   {
     Name: 'vmhdbdev02',
     AgentId: '0a055c90-4cb6-54ce-ac9c-ae3fedaf40d4',
-    Addresses: ['10.100.1.12'],
+    Addresses: ['172.31.0.12', '10.100.1.12'],
     Provider: 'Azure',
     Cluster: 'hana_cluster',
     ClusterId: '8fe0cefc-80f7-56ab-b31e-a89dae704797',
@@ -104,7 +104,7 @@ export const attachedHosts = [
   {
     Name: 'vmhdbdev01',
     AgentId: '13e8c25c-3180-5a9a-95c8-51ec38e50cfc',
-    Addresses: ['10.100.1.11', '10.100.1.13'],
+    Addresses: ['172.31.0.15', '10.100.1.11', '10.100.1.13'],
     Provider: 'Azure',
     Cluster: 'hana_cluster',
     ClusterId: '8fe0cefc-80f7-56ab-b31e-a89dae704797',

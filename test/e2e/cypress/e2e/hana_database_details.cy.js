@@ -4,9 +4,7 @@
 import * as hanaDbDetailsPage from '../pageObject/hana_database_details_po';
 
 context('HANA database details', () => {
-  before(() => {
-    hanaDbDetailsPage.preloadTestData();
-  });
+  before(() => cy.fleet.reset());
   beforeEach(() => {
     hanaDbDetailsPage.visitDatabase();
   });
@@ -35,39 +33,32 @@ context('HANA database details', () => {
   });
 
   describe('The database layout shows all the running instances', () => {
-    beforeEach(() => {
-      hanaDbDetailsPage.restoreDatabaseInstanceHealth();
-      hanaDbDetailsPage.visitDatabase();
-    });
-
-    after(() => {
-      hanaDbDetailsPage.restoreDatabaseInstanceHealth();
-    });
+    beforeEach(() => hanaDbDetailsPage.visitDatabase());
 
     it(`should show each hostname with the expected values`, () => {
       hanaDbDetailsPage.eachHostNameHasExpectedValues();
     });
 
     it('should show Green badge in instance when GREEN status is received', () => {
-      hanaDbDetailsPage.loadScenario('hana-database-detail-GREEN');
+      hanaDbDetailsPage.instanceReportsStatus('Green');
       hanaDbDetailsPage.hostHasStatus('Green');
       hanaDbDetailsPage.hostHasClass('Green');
     });
 
     it('should show Red badge in instance when RED status is received', () => {
-      hanaDbDetailsPage.loadScenario('hana-database-detail-RED');
+      hanaDbDetailsPage.instanceReportsStatus('Red');
       hanaDbDetailsPage.hostHasStatus('Red');
       hanaDbDetailsPage.hostHasClass('Red');
     });
 
     it('should show Yellow badge in instance when YELLOW status is received', () => {
-      hanaDbDetailsPage.loadScenario('hana-database-detail-YELLOW');
+      hanaDbDetailsPage.instanceReportsStatus('Yellow');
       hanaDbDetailsPage.hostHasStatus('Yellow');
       hanaDbDetailsPage.hostHasClass('Yellow');
     });
 
     it('should show Gray badge in instance when GRAY status is received', () => {
-      hanaDbDetailsPage.loadScenario('hana-database-detail-GRAY');
+      hanaDbDetailsPage.instanceReportsStatus('Gray');
       hanaDbDetailsPage.hostHasStatus('Gray');
       hanaDbDetailsPage.hostHasClass('Gray');
     });
@@ -84,12 +75,8 @@ context('HANA database details', () => {
 
   describe('The database layout shows system replication data properly', () => {
     beforeEach(() => {
-      hanaDbDetailsPage.restoreDatabaseInstanceHealth();
+      cy.fleet.reset();
       hanaDbDetailsPage.visitDatabase();
-    });
-
-    after(() => {
-      hanaDbDetailsPage.restoreDatabaseInstanceHealth();
     });
 
     it('should show each site with the expected system replication values when both instances are running', () => {
@@ -97,12 +84,12 @@ context('HANA database details', () => {
     });
 
     it('should show each site with the expected system replication values when secondary is stopped', () => {
-      hanaDbDetailsPage.loadScenario('hana-database-detail-secondary-stopped');
+      hanaDbDetailsPage.stopSecondaryInstance();
       hanaDbDetailsPage.secondaryStoppedSitesHaveExpectedValues();
     });
 
     it('should show each site with the expected system replication values when both instances are stoopped', () => {
-      hanaDbDetailsPage.loadScenario('hana-database-detail-all-stopped');
+      hanaDbDetailsPage.stopBothInstances();
       hanaDbDetailsPage.stoppedSitesHaveExpectedValues();
     });
   });
@@ -125,8 +112,6 @@ context('HANA database details', () => {
       hanaDbDetailsPage.deregisterFirstAttachedHost();
     });
 
-    afterEach(() => hanaDbDetailsPage.restoreFirstAttachedHost());
-
     it('should not include deregistered host in the list of hosts', () => {
       hanaDbDetailsPage.deregisteredHostIsNotDisplayed();
     });
@@ -139,14 +124,12 @@ context('HANA database details', () => {
 
   describe('Stale data', () => {
     before(() => {
-      hanaDbDetailsPage.startDatabaseAgentsHeartbeat();
+      cy.fleet.reset();
       hanaDbDetailsPage.visitDatabase();
     });
 
-    after(() => hanaDbDetailsPage.stopAgentsHeartbeat());
-
     it('should mark database data as stale when an agent composing the database stops reporting', () => {
-      hanaDbDetailsPage.stopDatabaseAgentHeartbeat();
+      hanaDbDetailsPage.stopDatabaseAgent();
       hanaDbDetailsPage.databaseHealthIsMarkedAsStale();
       hanaDbDetailsPage.databaseStaleBannerIsDisplayed();
       hanaDbDetailsPage.databaseSiteIsMarkedAsStale();
@@ -155,8 +138,7 @@ context('HANA database details', () => {
     });
 
     it('should mark database data as sync when the agent starts reporting data again', () => {
-      hanaDbDetailsPage.startDatabaseAgentHeartbeat();
-      hanaDbDetailsPage.markDatabaseAsPresent();
+      hanaDbDetailsPage.startDatabaseAgent();
       hanaDbDetailsPage.databaseHealthIsMarkedInSync();
       hanaDbDetailsPage.databaseStaleBannerIsNotDisplayed();
       hanaDbDetailsPage.databaseSiteIsMarkedInSync();
