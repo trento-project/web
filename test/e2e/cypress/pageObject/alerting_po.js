@@ -79,21 +79,40 @@ export const apiSetDevEnvAlertingSettings = (
 export const apiSetDevEnvInvalidAlertingSettings = () =>
   apiSetDevEnvAlertingSettings('PATCH', { smtpPort: 1024 });
 
-export const emailIsReceived = (type) =>
+// The mail subjects are the ones of lib/trento/infrastructure/alerting/emails/email_alert.ex.
+// The task searches the whole subject as a phrase, so each subject matches only the mail
+// of its own entity, even when other hosts or clusters change their health.
+const alertSubject = (text) => `Trento Alert: ${text}`;
+
+export const testEmailSubject = alertSubject('Test email');
+export const hostSubject = alertSubject(
+  `Host ${testHost.hostname} needs attention.`
+);
+export const clusterSubject = alertSubject(
+  `Cluster ${testClusterNode.cluster} needs attention.`
+);
+export const sapSystemSubject = alertSubject(
+  `Sap System ${testSapSystemInstance.sid} needs attention.`
+);
+export const databaseSubject = alertSubject(
+  `Database ${testDatabaseInstance.sid} needs attention.`
+);
+export const heartbeatSubject = alertSubject(
+  `Host ${testHost.hostname} stopped reporting.`
+);
+
+export const emailIsReceived = (subject) =>
   cy
-    .task('searchEmailInMailpit', { subject: `Trento Alert: ${type}` })
+    .task('searchEmailInMailpit', { subject })
     .then((result) => cy.wrap(result.length).should('equal', 1));
 
-export const emailIsNotReceived = (type) =>
+export const emailIsNotReceived = (subject) =>
   cy
-    .task('searchEmailInMailpit', {
-      subject: `Trento Alert: ${type}`,
-      options: { retries: 0 },
-    })
+    .task('searchEmailInMailpit', { subject, options: { retries: 0 } })
     .then((result) => cy.wrap(result.length).should('equal', 0));
 
 export const heartbeatFailedEmailIsReceived = () =>
-  emailIsReceived(`Host ${testHost.hostname} stopped reporting`);
+  emailIsReceived(heartbeatSubject);
 
 export const triggerHeartbeatFailedAlertingEmail = () =>
   cy.fleet.stopAgent(testHost.hostname);
