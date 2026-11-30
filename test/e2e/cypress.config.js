@@ -24,7 +24,6 @@ export default defineConfig({
   // Default public configuration (can be overridden by environment variables)
   expose: {
     project_root: '../..',
-    photofinish_binary: 'photofinish',
     // cy.fleet (support/fleet.js): the barbecue CLI, the project of the fleet
     // stack, and its state folder (empty: BARBECUE_STATE_DIR of the environment)
     barbecue_binary: 'barbecue',
@@ -36,7 +35,6 @@ export default defineConfig({
   },
   // Internal Cypress environment variables (not exposed by default)
   env: {
-    heartbeat_interval: 5000,
     login_user: 'admin',
     login_password: 'adminpassword',
   },

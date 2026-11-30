@@ -301,7 +301,7 @@ jobs:
           cypress_db_host: postgres
           cypress_db_port: 5432
         with:
-          command: npx cypress run --browser ${{ steps.setup-chrome.outputs.chrome-path }} --reporter junit --reporter-options mochaFile=/tmp/trento-e2e-junit-[hash]-${{ env.ENV_TS }}.xml --spec ${{ github.event.inputs.spec_pattern || '**/*.cy.js' }} --expose barbecue_binary=${{ steps.barbecue.outputs.binary }},barbecue_project=${{ env.BARBECUE_PROJECT }},barbecue_state_dir=${{ env.BARBECUE_STATE_DIR }},photofinish_binary=
+          command: npx cypress run --browser ${{ steps.setup-chrome.outputs.chrome-path }} --reporter junit --reporter-options mochaFile=/tmp/trento-e2e-junit-[hash]-${{ env.ENV_TS }}.xml --spec ${{ github.event.inputs.spec_pattern || '**/*.cy.js' }} --expose barbecue_binary=${{ steps.barbecue.outputs.binary }},barbecue_project=${{ env.BARBECUE_PROJECT }},barbecue_state_dir=${{ env.BARBECUE_STATE_DIR }}
           working-directory: test/e2e
           wait-on-timeout: 30
       - name: Stop the barbecue fleet

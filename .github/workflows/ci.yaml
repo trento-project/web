@@ -759,7 +759,7 @@ jobs:
           browser: ${{ steps.setup-chrome.outputs.chrome-path }}
           wait-on-timeout: 30
           config: baseUrl=http://localhost:4000,retries=1
-          expose: barbecue_binary=${{ steps.barbecue.outputs.binary }},barbecue_project=${{ env.BARBECUE_PROJECT }},barbecue_state_dir=${{ env.BARBECUE_STATE_DIR }},photofinish_binary=
+          expose: barbecue_binary=${{ steps.barbecue.outputs.binary }},barbecue_project=${{ env.BARBECUE_PROJECT }},barbecue_state_dir=${{ env.BARBECUE_STATE_DIR }}
       # After a failure, the log of the fleet goes with the screenshots.
       - name: Stop the barbecue fleet
         if: always()
@@ -886,7 +886,7 @@ jobs:
           spec: ${{ matrix.cypress_spec }}
           wait-on-timeout: 30
           config: baseUrl=http://localhost:4000,retries=1
-          expose: barbecue_binary=${{ steps.barbecue.outputs.binary }},barbecue_project=${{ env.BARBECUE_PROJECT }},barbecue_state_dir=${{ env.BARBECUE_STATE_DIR }},photofinish_binary=
+          expose: barbecue_binary=${{ steps.barbecue.outputs.binary }},barbecue_project=${{ env.BARBECUE_PROJECT }},barbecue_state_dir=${{ env.BARBECUE_STATE_DIR }}
       # After a failure, the log of the fleet goes with the screenshots.
       - name: Stop the barbecue fleet
         if: always()
@@ -1077,7 +1077,7 @@ jobs:
           spec: ${{ matrix.cypress_spec }}
           wait-on-timeout: 30
           config: baseUrl=http://localhost:4000,retries=1
-          expose: barbecue_binary=${{ steps.barbecue.outputs.binary }},barbecue_project=${{ env.BARBECUE_PROJECT }},barbecue_state_dir=${{ env.BARBECUE_STATE_DIR }},photofinish_binary=,${{ matrix.cypress_expose }}
+          expose: barbecue_binary=${{ steps.barbecue.outputs.binary }},barbecue_project=${{ env.BARBECUE_PROJECT }},barbecue_state_dir=${{ env.BARBECUE_STATE_DIR }},${{ matrix.cypress_expose }}
       # After a failure, the log of the fleet goes with the screenshots.
       - name: Stop the barbecue fleet
         if: always() && matrix.fleet
