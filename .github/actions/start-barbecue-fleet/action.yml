@@ -75,7 +75,16 @@ runs:
         done
         pin_image() {
           local name="$1" digest="$2" tag="$3"
-          docker pull "$BARBECUE_IMAGES/$name@$digest"
+          # The Cypress jobs pull at the same time, and ghcr answers 503 now and then.
+          local attempt
+          for attempt in 1 2 3 4; do
+            docker pull "$BARBECUE_IMAGES/$name@$digest" && break
+            if [ "$attempt" -eq 4 ]; then
+              echo "Could not pull $BARBECUE_IMAGES/$name@$digest after $attempt attempts" >&2
+              exit 1
+            fi
+            sleep $((attempt * 15))
+          done
           docker tag "$BARBECUE_IMAGES/$name@$digest" "$BARBECUE_IMAGES/$name:$tag"
           if ! docker image inspect --format '{{json .RepoDigests}}' "$BARBECUE_IMAGES/$name:$tag" \
             | grep -qF "$digest"; then
