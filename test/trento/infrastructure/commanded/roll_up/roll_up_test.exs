@@ -65,4 +65,82 @@ defmodule Trento.Infrastructure.Commanded.RollUp.RollUpTest do
 
     assert roll_up_event == Upcaster.upcast(data, %{})
   end
+
+  describe "database pool" do
+    setup %{conn: conn} do
+      stream_id = Faker.UUID.v4()
+      old_event = %TestEvent{data: "data"}
+
+      :ok =
+        Trento.EventStore.append_to_stream(
+          stream_id,
+          0,
+          [
+            %EventStore.EventData{
+              causation_id: UUID.uuid4(),
+              correlation_id: UUID.uuid4(),
+              event_type: TypeProvider.to_string(old_event),
+              data: old_event,
+              metadata: %{}
+            }
+          ],
+          conn: conn
+        )
+
+      %{stream_id: stream_id}
+    end
+
+    test "should stop the pool it opens after a successful roll-up", %{stream_id: stream_id} do
+      links_before = linked_processes()
+
+      assert :ok =
+               RollUp.roll_up_aggregate(
+                 stream_id,
+                 %TestRollUpEvent{snapshot: %{"data" => "data"}},
+                 "#{stream_id}-archived"
+               )
+
+      assert [] == linked_processes() -- links_before
+    end
+
+    test "should stop the pool it opens after a failed roll-up", %{
+      conn: conn,
+      stream_id: stream_id
+    } do
+      taken_stream_id = Faker.UUID.v4()
+      event = %TestEvent{data: "other"}
+
+      :ok =
+        Trento.EventStore.append_to_stream(
+          taken_stream_id,
+          0,
+          [
+            %EventStore.EventData{
+              causation_id: UUID.uuid4(),
+              correlation_id: UUID.uuid4(),
+              event_type: TypeProvider.to_string(event),
+              data: event,
+              metadata: %{}
+            }
+          ],
+          conn: conn
+        )
+
+      links_before = linked_processes()
+
+      assert {:error, _} =
+               RollUp.roll_up_aggregate(
+                 stream_id,
+                 %TestRollUpEvent{snapshot: %{"data" => "data"}},
+                 taken_stream_id
+               )
+
+      assert [] == linked_processes() -- links_before
+    end
+  end
+
+  defp linked_processes do
+    {:links, links} = Process.info(self(), :links)
+    links
+  end
 end
