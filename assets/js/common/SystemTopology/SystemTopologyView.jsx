@@ -142,6 +142,30 @@ const neighboursOf = (system, key) => {
   return { keys, edgeKeys: new Set(edges.map((edge) => edge.key)) };
 };
 
+const LEGEND_HEALTHS = ['passing', 'warning', 'critical'];
+
+function Legend() {
+  return (
+    <ul
+      aria-label="Legend"
+      className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 pb-3 text-xs text-gray-500"
+    >
+      {LEGEND_HEALTHS.map((health) => (
+        <li key={health} className="flex items-center gap-1.5">
+          <HtmlGlyph health={health} className="w-3.5 h-3.5" />
+          {HEALTH_LABELS[health]}
+        </li>
+      ))}
+      <li className="flex items-center gap-1.5">
+        <svg width="28" height="8" aria-hidden="true">
+          <line className="tn-legend-flow" x1="0" y1="4" x2="28" y2="4" />
+        </svg>
+        Path from a failing piece to its SAP system
+      </li>
+    </ul>
+  );
+}
+
 function Crumbs({ system, node, problem, onUp }) {
   if (!node && !problem) return null;
   const separator = <span className="text-gray-400">/</span>;
@@ -339,7 +363,7 @@ function SystemTopologyView({
       >
         <div
           ref={canvasRef}
-          className="relative grow-[999] min-w-0"
+          className="tn-canvas relative grow-[999] min-w-0 rounded-tl-lg [border-top-right-radius:clamp(0px,(var(--tn-canvas-basis)_+_340px_-_100cqw)*999,0.5rem)] [border-bottom-left-radius:clamp(0px,(100cqw_-_var(--tn-canvas-basis)_-_340px)*999,0.5rem)]"
           style={{ flexBasis: canvasBasis }}
         >
           <Crumbs
@@ -351,7 +375,7 @@ function SystemTopologyView({
           <div className="overflow-x-auto p-2">
             <svg
               ref={svgRef}
-              className="tn-canvas block mx-auto rounded-md"
+              className="block mx-auto"
               style={{
                 width: '100%',
                 minWidth: base.w * MIN_SCALE,
@@ -369,14 +393,6 @@ function SystemTopologyView({
               onMouseLeave={onMouseLeave}
             >
               <GlyphDefs />
-              <rect
-                className="tn-grid"
-                x="-6000"
-                y="-6000"
-                width="14000"
-                height="14000"
-                fill={`url(#${glyphPrefix}-dots)`}
-              />
               <SystemTile
                 system={system}
                 issue={issueFor(system, topologies.problems)}
@@ -385,6 +401,7 @@ function SystemTopologyView({
               />
             </svg>
           </div>
+          <Legend />
           <Tooltip ref={tipRef} />
         </div>
         <TopologyPanel

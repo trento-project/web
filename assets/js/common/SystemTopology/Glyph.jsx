@@ -56,14 +56,6 @@ export function GlyphDefs() {
         />
         <circle cx="10" cy="14.8" r="1.2" fill="#fff" />
       </symbol>
-      <pattern
-        id={`${prefix}-dots`}
-        width="22"
-        height="22"
-        patternUnits="userSpaceOnUse"
-      >
-        <circle cx="1.5" cy="1.5" r="1.1" fill="#D5DDD9" />
-      </pattern>
     </defs>
   );
 }

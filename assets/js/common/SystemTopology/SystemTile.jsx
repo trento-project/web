@@ -340,14 +340,6 @@ function SystemTile({ system, issue, focusNode = null, spotlight = null }) {
         <text className="tn-prod1" x="30" y="35">
           {[subtitle, system.tags[0]?.value].filter(Boolean).join(', ')}
         </text>
-        <text
-          className="tn-hl1"
-          x={system.width - 16}
-          y="24.5"
-          textAnchor="end"
-        >
-          {HEALTH_LABELS[h]}
-        </text>
       </g>
 
       <line

@@ -4,7 +4,9 @@
  */
 
 .tn-canvas {
-  background: #f4f6f5;
+  background-color: #f4f6f5;
+  background-image: radial-gradient(circle, #d5ddd9 1.1px, transparent 1.3px);
+  background-size: 26px 26px;
 }
 .tn-tile text {
   font-family: inherit;
@@ -17,8 +19,7 @@
 
 .tn-tile-bg {
   fill: none;
-  stroke: #dde3e0;
-  stroke-width: 1;
+  stroke: none;
 }
 .tn-sid1 {
   font-size: 11px;
@@ -28,11 +29,6 @@
 .tn-prod1 {
   font-size: 5.6px;
   fill: #6b7280;
-}
-.tn-hl1 {
-  font-size: 6px;
-  fill: #4b5563;
-  font-weight: 700;
 }
 .tn-sep {
   stroke: #e7ecea;
@@ -110,8 +106,9 @@
   stroke: #cbd5e1;
 }
 .tn-node.tn-tier .tn-nb {
-  fill: #f2f5f4;
-  stroke: none;
+  fill: #fff;
+  stroke: #dde3e0;
+  stroke-width: 1;
 }
 .tn-node.tn-tier.tn-h-warning .tn-nb {
   stroke: #eab308;

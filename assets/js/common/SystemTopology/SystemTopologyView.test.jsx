@@ -573,24 +573,43 @@ describe('SystemTopologyView', () => {
     expect(scroller).toContainElement(panelHeading('NWP', 'NWP'));
   });
 
-  it('draws the tile on a dotted canvas', () => {
+  it('draws the tile on a dotted canvas that fills its column', () => {
     renderView('nwp-id');
 
-    const tile = tileOf('NWP');
-    const svg = tile.closest('svg');
-    const grid = svg.querySelector('rect.tn-grid');
+    const svg = tileOf('NWP').closest('svg');
+    const column = svg.parentElement.parentElement;
 
-    expect(svg).toHaveClass('tn-canvas');
-    expect(grid).not.toBeNull();
+    expect(column).toHaveClass('tn-canvas');
+    expect(svg).not.toHaveClass('tn-canvas');
+  });
 
-    const [, patternID] = grid.getAttribute('fill').match(/^url\(#(.+)\)$/);
-    const pattern = document.getElementById(patternID);
+  it('explains the glyphs and the failure path under the drawing', () => {
+    renderView('nwp-id');
 
-    expect(pattern.tagName.toLowerCase()).toBe('pattern');
-    expect(svg).toContainElement(pattern);
+    const legend = screen.getByRole('list', { name: 'Legend' });
+
     expect(
-      grid.compareDocumentPosition(tile) & Node.DOCUMENT_POSITION_FOLLOWING
-    ).toBeTruthy();
+      within(legend)
+        .getAllByRole('listitem')
+        .map(({ textContent }) => textContent)
+    ).toEqual([
+      'Passing',
+      'Warning',
+      'Critical',
+      'Path from a failing piece to its SAP system',
+    ]);
+    expect(
+      tileOf('NWP').closest('svg').parentElement.parentElement
+    ).toContainElement(legend);
+  });
+
+  it('shows the health of the tile by its glyph only', () => {
+    renderView('nwp-id');
+
+    expect(tileOf('NWP')).toHaveAccessibleName(/^NWP, Critical\. /);
+    expect(
+      within(tileOf('NWP')).queryByText('Critical')
+    ).not.toBeInTheDocument();
   });
 
   it.each([
@@ -770,7 +789,12 @@ describe('SystemTopologyView in database mode', () => {
 
     expect(tileButton('Database HDQ')).toHaveClass('tn-h-passing');
     expect(tileOf('HDQ')).toHaveAccessibleName(/^HDQ, Warning\. /);
-    expect(within(tileOf('HDQ')).getByText('Warning')).toBeInTheDocument();
+    expect(
+      tileOf('HDQ').querySelector('use[x="16"][y="16"]').getAttribute('href')
+    ).toMatch(/-warning$/);
+    expect(
+      within(tileOf('HDQ')).queryByText('Warning')
+    ).not.toBeInTheDocument();
   });
 
   it('gives the root panel header the same health as the drawing header', () => {
