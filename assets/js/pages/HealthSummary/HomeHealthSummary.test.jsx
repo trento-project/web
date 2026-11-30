@@ -163,6 +163,27 @@ describe('HomeHealthSummary component', () => {
       });
   });
 
+  describe('pagination', () => {
+    it('pages the table', async () => {
+      const user = userEvent.setup();
+      const systems = Array.from({ length: 12 }, (_, i) =>
+        healthSummaryFactory.build({ sid: `S${String(i).padStart(2, '0')}` })
+      );
+
+      renderWithRouter(
+        <HomeHealthSummary sapSystemsHealth={systems} loading={false} />
+      );
+
+      expect(screen.getByText('S00')).toBeInTheDocument();
+      expect(screen.queryByText('S11')).not.toBeInTheDocument();
+
+      await user.click(screen.getByRole('button', { name: 'next-page' }));
+
+      expect(screen.getByText('S11')).toBeInTheDocument();
+      expect(screen.queryByText('S00')).not.toBeInTheDocument();
+    });
+  });
+
   describe('health box filter behaviour', () => {
     it('should put the filters values in the query string when health filters are selected', async () => {
       const user = userEvent.setup();

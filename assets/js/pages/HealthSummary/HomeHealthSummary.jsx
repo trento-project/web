@@ -20,6 +20,7 @@ import { getCounters, isMostRelevantPrio } from './summarySelection';
 const HEALTH_PARAM = 'health';
 
 const healthSummaryTableConfig = {
+  pagination: true,
   usePadding: false,
   rowClassName: ({
     applicationStaleAt,
@@ -224,6 +225,8 @@ function HomeHealthSummary({ sapSystemsHealth, loading, userTimezone }) {
           config={healthSummaryTableConfig}
           data={normalizedSummaryData}
           roundedTop={false}
+          searchParams={searchParams}
+          setSearchParams={setSearchParams}
         />
       </div>
     </div>
