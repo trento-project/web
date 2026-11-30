@@ -47,6 +47,7 @@ function HanaClusterDetails({
   timezone,
   navigate = noop,
   getClusterHostOperations = noop,
+  topology = null,
 }) {
   const enrichedNodes = enrichNodes(details?.nodes, hosts, details?.resources);
   const enrichedSapSystems = clusterSids.map((sidItem) => ({
@@ -153,6 +154,15 @@ function HanaClusterDetails({
           />
         </div>
       </div>
+
+      {topology && (
+        <>
+          <h2 className="mt-8 text-2xl font-bold">Topology</h2>
+          <div className="mt-2 bg-white shadow rounded-lg overflow-hidden">
+            {topology}
+          </div>
+        </>
+      )}
 
       <h2 className="mt-8 text-2xl font-bold">Site details</h2>
       <div className="mt-2 tn-site-details">

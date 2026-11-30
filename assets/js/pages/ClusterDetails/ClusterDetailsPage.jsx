@@ -38,6 +38,8 @@ import {
   isValidClusterType,
 } from '@lib/model/clusters';
 
+import { ClusterTopology } from '@common/SystemTopology';
+
 import ClusterDetails from './ClusterDetails';
 import AscsErsClusterDetails from './AscsErsClusterDetails';
 import HanaClusterDetails from './HanaClusterDetails';
@@ -174,6 +176,9 @@ function ClusterDetailsPage() {
         catalog={catalog}
         lastExecution={lastExecution}
         sapSystems={clusterSapSystems}
+        topology={
+          cluster.details ? <ClusterTopology clusterID={clusterID} /> : null
+        }
         userAbilities={abilities}
         timezone={timezone}
         navigate={navigate}
