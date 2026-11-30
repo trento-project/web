@@ -182,5 +182,3 @@ export const availableHosts = [
     id: '9a26b6d0-6e72-597c-9fe5-152a6875f214',
   },
 ];
-
-export const agents = () => availableHosts.map((host) => host.id);

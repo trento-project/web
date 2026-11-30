@@ -198,7 +198,7 @@ context('Host Details', () => {
       hostDetailsPage.visitSelectedHost();
     });
 
-    beforeEach(() => hostDetailsPage.stopAgentsHeartbeat());
+    beforeEach(() => hostDetailsPage.stopAgentHeartbeat());
 
     it('should mark host data as stale when its agent stops reporting', () => {
       hostDetailsPage.hostHealthIsMarkedAsStale();
@@ -227,15 +227,14 @@ context('Host Details', () => {
       });
 
       it('should show the "Clean up" button once heartbeat is lost and debounce period has elapsed', () => {
-        hostDetailsPage.stopAgentsHeartbeat();
+        hostDetailsPage.stopAgentHeartbeat();
         hostDetailsPage.heartbeatFailingToasterIsDisplayed();
         hostDetailsPage.cleanUpUnhealthyHostButtonIsDisplayed();
       });
     });
 
     describe('"Clean up" button should deregister a host', () => {
-      before(() => hostDetailsPage.stopAgentsHeartbeat());
-
+      // The agent is still stopped by the previous test.
       it('should allow to deregister a host after clean-up confirmation', () => {
         hostDetailsPage.clickCleanUpUnhealthyHostButton();
         hostDetailsPage.cleanUpModalTitleIsDisplayed();
@@ -301,7 +300,7 @@ context('Host Details', () => {
 
     describe('Clean up', () => {
       it('should forbid host clean up', () => {
-        hostDetailsPage.stopAgentsHeartbeat();
+        hostDetailsPage.stopAgentHeartbeat();
         hostDetailsPage.apiCreateUserWithoutAbilities();
         hostDetailsPage.apiAcceptAnalyticsEula();
         hostDetailsPage.loginWithoutAbilities();
@@ -310,7 +309,7 @@ context('Host Details', () => {
       });
 
       it('should allow host clean up', () => {
-        hostDetailsPage.stopAgentsHeartbeat();
+        hostDetailsPage.stopAgentHeartbeat();
         hostDetailsPage.apiCreateUserWithHostCleanupAbilities();
         hostDetailsPage.apiAcceptAnalyticsEula();
         hostDetailsPage.loginWithAbilities();

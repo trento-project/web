@@ -673,7 +673,7 @@ export const interceptNodeExporterStatusMockedForProdInstance = () => {
 export const startAgentHeartbeat = () =>
   cy.fleet.startAgent(selectedHost.hostName);
 
-export const stopAgentsHeartbeat = () =>
+export const stopAgentHeartbeat = () =>
   cy.fleet.stopAgent(selectedHost.hostName);
 
 export const loadSaptuneScenario = (state) => {

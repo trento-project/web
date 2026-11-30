@@ -202,7 +202,6 @@ context('Hosts Overview', () => {
         hostsOverviewPage.apiRestoreCleanedUpHost();
         hostsOverviewPage.apiDeleteAllHostsTags();
         hostsOverviewPage.addTagToHost();
-        hostsOverviewPage.startAgentHeartbeat();
         hostsOverviewPage.stopAgentHeartbeat();
         hostsOverviewPage.heartbeatFailingToasterIsDisplayed();
       });
