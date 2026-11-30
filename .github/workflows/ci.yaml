@@ -35,7 +35,7 @@ env:
   # (https://github.com/trento-project/barbecue, .github/actions/start-barbecue-fleet).
   # Until barbecue has a release, the barbecue job builds the CLI and the images of
   # this commit of its branch fake-agents, named for `barbecue up --images localhost`.
-  BARBECUE_REF: "9110d96aa126ff27193caa0f3348f93646a0b72f"
+  BARBECUE_REF: "feb4c81d9ada7e8aa98df7724036e9dce8c70676"
   BARBECUE_IMAGES: localhost
   BARBECUE_IMAGES_TAG: build
   BARBECUE_PROJECT: e2e
