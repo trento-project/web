@@ -32,6 +32,8 @@ describe('SSO integration', () => {
   describe('Plain user', () => {
     beforeEach(() => {
       loginPage.ssoLoginPlainUser();
+      usersPage.visit('/profile');
+      usersPage.plainUserFullNameIsDisplayed();
       usersPage.ifAnalyticsModalIsDisplayed(
         usersPage.clickContinueWithoutAnalytics,
         false
@@ -53,6 +55,8 @@ describe('SSO integration', () => {
     });
 
     it('should be able to accept analytics eula', () => {
+      usersPage.visit('/profile');
+      usersPage.plainUserFullNameIsDisplayed();
       usersPage.ifAnalyticsModalIsDisplayed(() => {
         usersPage.visit('/profile');
         usersPage.analyticsModalIsDisplayed();
@@ -84,6 +88,8 @@ describe('SSO integration', () => {
   describe('Admin user', () => {
     beforeEach(() => {
       loginPage.ssoLoginAdminUser();
+      usersPage.visit('/profile');
+      usersPage.adminUserFullNameIsDisplayed();
       usersPage.ifAnalyticsModalIsDisplayed(
         usersPage.clickContinueWithoutAnalytics,
         false
@@ -109,6 +115,8 @@ describe('SSO integration', () => {
     });
 
     it('should not have user creation button', () => {
+      usersPage.visit();
+      usersPage.adminUsernameIsListedInUsersTable();
       usersPage.createUserButtonIsNotDisplayed();
     });
 
