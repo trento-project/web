@@ -16,22 +16,27 @@ const DEFAULT_WAIT_SECONDS = 50;
 const MARGIN_MS = 30000;
 // Relative to the Cypress project root, where the task runs the CLI.
 const CATALOG = 'barbecue/actions';
-const SET_ACTION = 'cypress-fleet-set';
 
 const EXIT_MEANINGS = {
   1: 'refused before any change',
   2: 'infrastructure error or timeout',
 };
 
-const failure = (commandLine, timeout, { exitCode, signal, stderr }) => {
+const failure = (
+  commandLine,
+  timeout,
+  { exitCode, signal, timedOut, stderr }
+) => {
   let how;
   if (exitCode !== null) {
     const meaning = EXIT_MEANINGS[exitCode];
     how = meaning
       ? `exited with ${exitCode} (${meaning})`
       : `exited with ${exitCode}`;
+  } else if (timedOut) {
+    how = `was stopped with ${signal} after the timeout of ${timeout / 1000} s`;
   } else if (signal) {
-    how = `was stopped with ${signal} after ${timeout / 1000} s`;
+    how = `was stopped by the signal ${signal}`;
   } else {
     how = 'did not run';
   }
@@ -52,8 +57,10 @@ const barbecue = (args, { wait } = {}) => {
   const commandLine = [binary, ...fullArgs].join(' ');
   const timeout = (wait ?? DEFAULT_WAIT_SECONDS) * 1000 + MARGIN_MS;
 
-  Cypress.log({ name: 'fleet', message: args.join(' ') });
   return cy
+    .then(() => {
+      Cypress.log({ name: 'fleet', message: args.join(' ') });
+    })
     .task(
       'barbecue',
       {
@@ -94,7 +101,8 @@ const hostArgs = (command, hosts) => {
 };
 
 export const fleet = {
-  // Puts the fleet back to the scenario of the stack.
+  // Puts the fleet back to the scenario of the stack. barbecue resets the own
+  // scenario only, so the command takes no scenario.
   reset: ({ wait } = {}) => barbecue(['reset', ...waitArgs(wait)], { wait }),
 
   // Runs a named action of test/e2e/barbecue/actions/ or of barbecue's
@@ -123,19 +131,9 @@ export const fleet = {
     barbecue(['agent', 'start', ...hostArgs('startAgent', hosts)]),
 
   // Sets one value of the fleet model, for a state that no action covers yet.
+  // The value is stored as it is, not as a template.
   set: (path, value, { wait } = {}) =>
-    cy
-      .task(
-        'writeFleetCatalog',
-        {
-          name: SET_ACTION,
-          content: JSON.stringify({ [SET_ACTION]: [{ set: { path, value } }] }),
-        },
-        { log: false }
-      )
-      .then((file) =>
-        barbecue(['act', SET_ACTION, '--catalog', file, ...waitArgs(wait)], {
-          wait,
-        })
-      ),
+    barbecue(['set', path, JSON.stringify(value), ...waitArgs(wait)], {
+      wait,
+    }),
 };

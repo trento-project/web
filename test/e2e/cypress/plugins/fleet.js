@@ -5,9 +5,6 @@
 // barbecue CLI runs in a task.
 
 import { execFile } from 'node:child_process';
-import { mkdtemp, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import path from 'node:path';
 
 const MAX_OUTPUT = 64 * 1024 * 1024;
 
@@ -28,12 +25,20 @@ const runBarbecue =
         },
         (error, stdout, stderr) => {
           if (!error) {
-            resolve({ exitCode: 0, signal: null, stdout, stderr });
+            resolve({
+              exitCode: 0,
+              signal: null,
+              timedOut: false,
+              stdout,
+              stderr,
+            });
             return;
           }
           resolve({
             exitCode: typeof error.code === 'number' ? error.code : null,
             signal: error.signal ?? null,
+            // execFile sets killed when it stopped the CLI itself, at the timeout.
+            timedOut: error.killed === true,
             stdout,
             stderr: stderr || error.message,
           });
@@ -41,16 +46,6 @@ const runBarbecue =
       );
     });
 
-// Writes a catalog for one `barbecue act` into a new temporary folder and
-// returns the path of the file.
-const writeFleetCatalog = async ({ name, content }) => {
-  const dir = await mkdtemp(path.join(tmpdir(), 'barbecue-catalog-'));
-  const file = path.join(dir, `${name}.yaml`);
-  await writeFile(file, content);
-  return file;
-};
-
 export default (config) => ({
   barbecue: runBarbecue(config.projectRoot),
-  writeFleetCatalog,
 });
