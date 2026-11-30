@@ -72,7 +72,7 @@ export const attachedHosts = [
   {
     Name: 'vmnwdev01',
     AgentId: '7269ee51-5007-5849-aaa7-7c4a98b0c9ce',
-    Addresses: ['10.100.1.21', '10.100.1.25'],
+    Addresses: ['172.31.0.24', '10.100.1.21', '10.100.1.25'],
     Provider: 'Azure',
     Cluster: 'netweaver_cluster',
     ClusterId: 'cde3b9cb-7921-5bbf-87f3-f3df6a139328',
@@ -81,7 +81,7 @@ export const attachedHosts = [
   {
     Name: 'vmnwdev03',
     AgentId: '9a3ec76a-dd4f-5013-9cf0-5eb4cf89898f',
-    Addresses: ['10.100.1.23', '10.100.1.27'],
+    Addresses: ['172.31.0.29', '10.100.1.23', '10.100.1.27'],
     Provider: 'Azure',
     Cluster: '',
     ClusterId: '',
@@ -90,7 +90,7 @@ export const attachedHosts = [
   {
     Name: 'vmnwdev04',
     AgentId: '1b0e9297-97dd-55d6-9874-8efde4d84c90',
-    Addresses: ['10.100.1.24', '10.100.1.28'],
+    Addresses: ['172.31.0.16', '10.100.1.24', '10.100.1.28'],
     Provider: 'Azure',
     Cluster: '',
     ClusterId: '',
@@ -99,7 +99,7 @@ export const attachedHosts = [
   {
     Name: 'vmnwdev02',
     AgentId: 'fb2c6b8a-9915-5969-a6b7-8b5a42de1971',
-    Addresses: ['10.100.1.22', '10.100.1.26'],
+    Addresses: ['172.31.0.37', '10.100.1.22', '10.100.1.26'],
     Provider: 'Azure',
     Cluster: 'netweaver_cluster',
     ClusterId: 'cde3b9cb-7921-5bbf-87f3-f3df6a139328',

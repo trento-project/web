@@ -4,14 +4,10 @@
 import * as sapSystemDetailsPage from '../pageObject/sap_system_details_po';
 
 context('SAP system details', () => {
-  before(() => sapSystemDetailsPage.preloadTestData());
+  before(() => cy.fleet.reset());
 
   describe('SAP system details page is available', () => {
     beforeEach(() => sapSystemDetailsPage.visit());
-
-    after(() => {
-      sapSystemDetailsPage.restoreDatabaseInstanceHealth();
-    });
 
     it('should have expected url', () => {
       sapSystemDetailsPage.validatePageUrl();
@@ -42,7 +38,7 @@ context('SAP system details', () => {
     it('should update system and database health icons when database health is changed', () => {
       sapSystemDetailsPage.pageTitleHealthIsCorrectlyDisplayed();
       sapSystemDetailsPage.sapSystemHasExpectedDatabaseHealth();
-      sapSystemDetailsPage.loadScenario('hana-database-detail-RED');
+      sapSystemDetailsPage.databaseInstanceReportsRedStatus();
       sapSystemDetailsPage.sapSystemHasExpectedDatabaseHealth('critical');
       sapSystemDetailsPage.pageTitleHealthIsCorrectlyDisplayed('critical');
     });
@@ -50,8 +46,6 @@ context('SAP system details', () => {
 
   describe('The system layout shows all the running instances', () => {
     beforeEach(() => sapSystemDetailsPage.visit());
-
-    after(() => sapSystemDetailsPage.restoreInstanceHealth());
 
     it('should show each hostname with the correct values', () => {
       sapSystemDetailsPage.layoutTableShowsExpectedData();
@@ -104,15 +98,10 @@ context('SAP system details', () => {
   });
 
   describe('Stale data', () => {
-    before(() => {
-      sapSystemDetailsPage.startSapSystemAgentsHeartbeat();
-      sapSystemDetailsPage.visit();
-    });
-
-    after(() => sapSystemDetailsPage.stopAgentsHeartbeat());
+    before(() => sapSystemDetailsPage.visit());
 
     it('should mark SAP system data as stale when an agent composing the system stops reporting', () => {
-      sapSystemDetailsPage.stopSapSystemAgentHeartbeat();
+      sapSystemDetailsPage.stopSapSystemAgent();
       sapSystemDetailsPage.sapSystemHealthIsMarkedAsStale();
       sapSystemDetailsPage.sapSystemStaleBannerIsDisplayed();
       sapSystemDetailsPage.sapSystemInstanceRowIsMarkedAsStale();
@@ -120,8 +109,7 @@ context('SAP system details', () => {
     });
 
     it('should mark SAP system data as sync when the agent starts reporting data again', () => {
-      sapSystemDetailsPage.startSapSystemAgentHeartbeat();
-      sapSystemDetailsPage.markSapSystemAsPresent();
+      sapSystemDetailsPage.startSapSystemAgent();
       sapSystemDetailsPage.sapSystemHealthIsMarkedInSync();
       sapSystemDetailsPage.sapSystemStaleBannerIsNotDisplayed();
       sapSystemDetailsPage.sapSystemInstanceRowIsMarkedInSync();
@@ -129,15 +117,14 @@ context('SAP system details', () => {
     });
 
     it('should mark SAP system data as stale when an agent with a database instance composing the system stops reporting', () => {
-      sapSystemDetailsPage.stopDatabaseAgentHeartbeat();
+      sapSystemDetailsPage.stopDatabaseAgent();
       sapSystemDetailsPage.sapSystemHealthIsMarkedAsStale();
       sapSystemDetailsPage.sapSystemDatabaseHealthIsMarkedAsStale();
       sapSystemDetailsPage.sapSystemStaleBannerIsDisplayed();
     });
 
     it('should mark SAP system data as sync when the agent with a database instance starts reporting data again', () => {
-      sapSystemDetailsPage.startDatabaseAgentHeartbeat();
-      sapSystemDetailsPage.markDatabaseAsPresent();
+      sapSystemDetailsPage.startDatabaseAgent();
       sapSystemDetailsPage.sapSystemHealthIsMarkedInSync();
       sapSystemDetailsPage.sapSystemDatabaseHealthIsMarkedInSync();
       sapSystemDetailsPage.sapSystemStaleBannerIsNotDisplayed();
@@ -151,7 +138,7 @@ context('SAP system details', () => {
     });
 
     describe('Application instance clean up', () => {
-      before(() => sapSystemDetailsPage.loadAbsentHostScenario());
+      before(() => sapSystemDetailsPage.markMessageServerAbsent());
 
       it('should forbid application instance cleanup', () => {
         sapSystemDetailsPage.apiCreateUserWithoutAbilities();
