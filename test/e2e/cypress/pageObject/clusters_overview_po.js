@@ -201,7 +201,11 @@ export const apiDeregisterAllClusterHosts = () =>
   basePage.stopAgentsAndDeregisterHosts(hanaCluster1.hosts);
 
 export const apiRestoreClusterHosts = () =>
-  basePage.startAgentsAndWaitForHosts(hanaCluster1.hosts);
+  basePage
+    .startAgentsAndWaitForHosts(hanaCluster1.hosts)
+    .then(() =>
+      basePage.waitForClusterListed(_clusterIdByName(hanaCluster1.name))
+    );
 
 const _apiSetTag = (clusterName, tag) => {
   const clusterID = _clusterIdByName(clusterName);

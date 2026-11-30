@@ -31,12 +31,16 @@ cluster-state:
       path: 'clusters[name={{ params.cluster }}].state'
       value: '{{ params.state }}'
 
-# SBD_DEVICE of `cluster` lists `devices`, separated by ";". The agent asks sbd only for the
-# devices of SBD_DEVICE (internal/core/cluster/sbd.go).
+# SBD_DEVICE of `cluster` lists `devices`, separated by ";", and every SBD device of the
+# model is healthy. The agent asks sbd only for the devices of SBD_DEVICE
+# (internal/core/cluster/sbd.go).
 cluster-sbd-devices:
   - set:
       path: 'clusters[name={{ params.cluster }}].sbd.config.SBD_DEVICE'
       value: '{{ params.devices }}'
+  - set:
+      path: 'clusters[name={{ params.cluster }}].sbd.devices[*].status'
+      value: healthy
 
 # The SBD device `device` of `cluster` breaks: `sbd -d <device> dump` fails, and the agent
 # reports the device as unhealthy. Only a device of SBD_DEVICE reaches web.
@@ -54,22 +58,22 @@ cluster-node-provider:
       path: 'hosts[name={{ params.host }}].cloud.provider'
       value: '{{ params.provider }}'
 
-# HANA system replication of `sid` in the angi `cluster` fails over from site `from` to site
-# `to`, in the SAPHanaSR attributes of the CIB that web reads for the angi architecture: `to`
-# is the primary (srr P, srPoll PRIM), and `from` still says P but polls SFAIL. Web shows
-# `from` as Failed and the secondary sync state as SFAIL.
+# HANA system replication of `sid` in the angi `cluster` fails over from site `source` to
+# site `target`, in the SAPHanaSR attributes of the CIB that web reads for the angi
+# architecture: `target` is the primary (srr P, srPoll PRIM), and `source` still says P but
+# polls SFAIL. Web shows `source` as Failed and the secondary sync state as SFAIL.
 cluster-angi-failover:
   - set:
       path: 'clusters[name={{ params.cluster }}].cib.configuration.crm_config.cluster_property_set[id=SAPHanaSR].nvpair[name=hana_{{ params.sid | lower }}_glob_prim].@value'
-      value: '{{ params.to }}'
+      value: '{{ params.target }}'
   - set:
-      path: 'clusters[name={{ params.cluster }}].cib.configuration.crm_config.cluster_property_set[id=SAPHanaSR].nvpair[name=hana_{{ params.sid | lower }}_site_srr_{{ params.to }}].@value'
+      path: 'clusters[name={{ params.cluster }}].cib.configuration.crm_config.cluster_property_set[id=SAPHanaSR].nvpair[name=hana_{{ params.sid | lower }}_site_srr_{{ params.target }}].@value'
       value: P
   - set:
-      path: 'clusters[name={{ params.cluster }}].cib.configuration.crm_config.cluster_property_set[id=SAPHanaSR].nvpair[name=hana_{{ params.sid | lower }}_site_srPoll_{{ params.to }}].@value'
+      path: 'clusters[name={{ params.cluster }}].cib.configuration.crm_config.cluster_property_set[id=SAPHanaSR].nvpair[name=hana_{{ params.sid | lower }}_site_srPoll_{{ params.target }}].@value'
       value: PRIM
   - set:
-      path: 'clusters[name={{ params.cluster }}].cib.configuration.crm_config.cluster_property_set[id=SAPHanaSR].nvpair[name=hana_{{ params.sid | lower }}_site_srPoll_{{ params.from }}].@value'
+      path: 'clusters[name={{ params.cluster }}].cib.configuration.crm_config.cluster_property_set[id=SAPHanaSR].nvpair[name=hana_{{ params.sid | lower }}_site_srPoll_{{ params.source }}].@value'
       value: SFAIL
 
 # The paused hosts of the base hana-scale-up-cost-opt join the fleet: their agents start, and

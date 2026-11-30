@@ -466,32 +466,55 @@ export const waitForHeartbeatsExpired = (timeout = 30000, interval = 1000) =>
     return pollUntilNoHeartbeats();
   });
 
-// cy.fleet.stopAgent and cy.fleet.startAgent do not wait for web. This waits until web
-// lists the host with the heartbeat ('passing' or 'critical').
-export const waitForHostHeartbeat = (
-  hostId,
-  heartbeat,
-  timeout = 30000,
-  interval = 1000
-) =>
+// Polls a GET endpoint of web until `isDone(body)` holds, for at most `timeout` ms.
+const pollApiUntil = (url, isDone, failure, timeout, interval = 1000) =>
   apiLogin().then(({ accessToken }) => {
     const deadline = Date.now() + timeout;
 
-    const pollUntilHeartbeat = () =>
-      apiGetHosts(accessToken).then((hosts) => {
-        const host = hosts.find(({ id }) => id === hostId);
-        if (host && host.heartbeat === heartbeat) return;
-        if (Date.now() > deadline) {
-          throw new Error(
-            `Host ${hostId} not listed with a ${heartbeat} heartbeat after ${timeout}ms`
-          );
-        }
-        // eslint-disable-next-line cypress/no-unnecessary-waiting
-        return cy.wait(interval, { log: false }).then(pollUntilHeartbeat);
-      });
+    const poll = () =>
+      cy
+        .request({ url, auth: { bearer: accessToken }, log: false })
+        .then(({ body }) => {
+          if (isDone(body)) return;
+          if (Date.now() > deadline) {
+            throw new Error(`${failure} after ${timeout}ms`);
+          }
+          // eslint-disable-next-line cypress/no-unnecessary-waiting
+          return cy.wait(interval, { log: false }).then(poll);
+        });
 
-    return pollUntilHeartbeat();
+    return poll();
   });
+
+// cy.fleet.stopAgent and cy.fleet.startAgent do not wait for web. This waits until web
+// lists the host with the heartbeat ('passing' or 'critical').
+export const waitForHostHeartbeat = (hostId, heartbeat, timeout = 30000) =>
+  pollApiUntil(
+    '/api/v1/hosts',
+    (hosts) =>
+      hosts.some((host) => host.id === hostId && host.heartbeat === heartbeat),
+    `Host ${hostId} not listed with a ${heartbeat} heartbeat`,
+    timeout
+  );
+
+// A cluster, and a host in it, come back with the next cluster discovery of a
+// host that registers again, after its heartbeat passes.
+export const waitForClusterListed = (clusterId, timeout = 30000) =>
+  pollApiUntil(
+    '/api/v2/clusters',
+    (clusters) => clusters.some(({ id }) => id === clusterId),
+    `Cluster ${clusterId} not listed`,
+    timeout
+  );
+
+export const waitForHostInCluster = (hostId, clusterId, timeout = 30000) =>
+  pollApiUntil(
+    '/api/v1/hosts',
+    (hosts) =>
+      hosts.some((host) => host.id === hostId && host.cluster_id === clusterId),
+    `Host ${hostId} not listed in cluster ${clusterId}`,
+    timeout
+  );
 
 export const stopAgentsAndWaitForCriticalHeartbeats = (hostIds) =>
   cy

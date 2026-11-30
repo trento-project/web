@@ -154,6 +154,8 @@ context('HANA cluster details', () => {
   describe('Cluster SBD should have the expected devices with the correct status', () => {
     before(() => hanaClusterDetailsPage.configureAllSbdDevices());
 
+    after(() => hanaClusterDetailsPage.restoreSbdDevices());
+
     beforeEach(() => {
       hanaClusterDetailsPage.interceptLastExecutionRequestMocked();
       hanaClusterDetailsPage.interceptCatalogRequestMocked();

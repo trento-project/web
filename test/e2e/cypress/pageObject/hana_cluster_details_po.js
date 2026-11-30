@@ -632,7 +632,14 @@ export const apiDeregisterWdfHost = () =>
   basePage.stopAgentsAndDeregisterHosts([hostToDeregister.id]);
 
 export const apiRestoreWdfHost = () =>
-  basePage.startAgentsAndWaitForHosts([hostToDeregister.id]);
+  basePage
+    .startAgentsAndWaitForHosts([hostToDeregister.id])
+    .then(() =>
+      basePage.waitForHostInCluster(
+        hostToDeregister.id,
+        availableHanaCluster.id
+      )
+    );
 
 export const apiCreateUserWithChecksExecutionAbility = () =>
   basePage.apiCreateUserWithAbilities([
@@ -668,15 +675,19 @@ export const setClusterState = (state) => {
     : cy.fleet.act('cluster-stop', { cluster });
 };
 
+const setSbdDevices = (devices) =>
+  cy.fleet.act('cluster-sbd-devices', {
+    cluster: availableHanaCluster.name,
+    devices: devices.map(({ deviceName }) => deviceName).join(';'),
+  });
+
 // SBD_DEVICE of the fleet lists only the first device, and the agent reports only the
 // devices of SBD_DEVICE.
 export const configureAllSbdDevices = () =>
-  cy.fleet.act('cluster-sbd-devices', {
-    cluster: availableHanaCluster.name,
-    devices: availableHanaCluster.sbd
-      .map(({ deviceName }) => deviceName)
-      .join(';'),
-  });
+  setSbdDevices(availableHanaCluster.sbd);
+
+export const restoreSbdDevices = () =>
+  setSbdDevices(availableHanaCluster.sbd.slice(0, 1));
 
 export const breakSbdDevice = (index) =>
   cy.fleet.act('cluster-sbd-device-unhealthy', {
@@ -701,8 +712,8 @@ export const failOverHanaAngiCluster = () => {
   return cy.fleet.act('cluster-angi-failover', {
     cluster: availableAngiCluster.name,
     sid: availableAngiCluster.sid,
-    from: primarySite.name,
-    to: secondarySite.name,
+    source: primarySite.name,
+    target: secondarySite.name,
   });
 };
 
