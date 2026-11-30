@@ -28,11 +28,12 @@ env:
   TRENTO_CODE_RELOADER: "false"
   # barbecue runs the real trento-agent on fake SAP hosts for the Cypress jobs
   # (https://github.com/trento-project/barbecue, .github/actions/start-barbecue-fleet).
-  # Until barbecue has a release, the barbecue job builds the CLI and the images of
-  # this commit of its branch fake-agents, named for `barbecue up --images localhost`.
-  BARBECUE_REF: "feb4c81d9ada7e8aa98df7724036e9dce8c70676"
-  BARBECUE_IMAGES: localhost
-  BARBECUE_IMAGES_TAG: build
+  # The release of barbecue that the start-barbecue-fleet action installs. Its
+  # images come from the registry in BARBECUE_IMAGES, with the tag of the release.
+  # To use a newer release, change BARBECUE_VERSION
+  # (https://github.com/trento-project/barbecue/releases).
+  BARBECUE_VERSION: "0.1.0-rc.1"
+  BARBECUE_IMAGES: ghcr.io/trento-project
   BARBECUE_PROJECT: e2e
 
 jobs:
@@ -135,68 +136,6 @@ jobs:
         if: steps.npm-e2e-cache.outputs.cache-hit != 'true'
         run: cd test/e2e && npm ci
 
-  barbecue:
-    name: Barbecue CLI and images
-    runs-on: ubuntu-24.04
-    timeout-minutes: 60
-    permissions:
-      contents: read
-    env:
-      # The agent RPM of the fake-host image, AGENT_VERSION of barbecue's stack/compose.rs
-      AGENT_VERSION: "3.2.0"
-    steps:
-      # One build per BARBECUE_REF: a cache hit skips the checkout and the build.
-      - name: Restore the barbecue build
-        id: cache
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v5
-        with:
-          path: barbecue-build
-          key: barbecue-${{ env.BARBECUE_REF }}-${{ env.BARBECUE_IMAGES }}-${{ env.BARBECUE_IMAGES_TAG }}
-      - name: Checkout barbecue
-        if: steps.cache.outputs.cache-hit != 'true'
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: trento-project/barbecue
-          ref: ${{ env.BARBECUE_REF }}
-          path: barbecue
-          persist-credentials: false
-      - name: Build the barbecue CLI
-        if: steps.cache.outputs.cache-hit != 'true'
-        working-directory: barbecue
-        run: |
-          rustup show active-toolchain || rustup toolchain install
-          cargo build --release --locked -p barbecue
-      # The build arguments of barbecue's own e2e and release workflows.
-      - name: Build the barbecue images
-        if: steps.cache.outputs.cache-hit != 'true'
-        working-directory: barbecue
-        run: |
-          set -euo pipefail
-          docker build --platform linux/amd64 -f images/fakehost/Dockerfile \
-            --build-arg AGENT_SOURCE=rpm --build-arg "AGENT_VERSION=$AGENT_VERSION" \
-            -t "$BARBECUE_IMAGES/barbecue-fakehost:$BARBECUE_IMAGES_TAG-agent-$AGENT_VERSION" .
-          docker build --platform linux/amd64 -f images/controller/Dockerfile \
-            -t "$BARBECUE_IMAGES/barbecue-controller:$BARBECUE_IMAGES_TAG" .
-      - name: Save the barbecue CLI and images
-        if: steps.cache.outputs.cache-hit != 'true'
-        run: |
-          set -euo pipefail
-          mkdir -p barbecue-build
-          docker save \
-            "$BARBECUE_IMAGES/barbecue-fakehost:$BARBECUE_IMAGES_TAG-agent-$AGENT_VERSION" \
-            "$BARBECUE_IMAGES/barbecue-controller:$BARBECUE_IMAGES_TAG" \
-            | gzip > barbecue-build/images.tar.gz
-          cp barbecue/target/release/barbecue barbecue-build/barbecue
-          ls -lh barbecue-build
-      - name: Upload the barbecue CLI and images
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with:
-          name: barbecue
-          path: barbecue-build
-          retention-days: 1
-          compression-level: 0
-          if-no-files-found: error
-
   generate-matrix:
     runs-on: ubuntu-24.04
     outputs:
@@ -216,14 +155,7 @@ jobs:
   test-e2e:
     name: Cypress Run
     needs:
-      [
-        setup-matrix-env,
-        elixir-deps,
-        npm-deps,
-        npm-e2e-deps,
-        generate-matrix,
-        barbecue,
-      ]
+      [setup-matrix-env, elixir-deps, npm-deps, npm-e2e-deps, generate-matrix]
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false

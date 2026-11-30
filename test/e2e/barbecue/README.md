@@ -43,6 +43,10 @@ A spec puts the fleet in a known state with a reset, then changes it with a name
 
 So `99` reaches a template as the number 99, and `09` as the text `09`. A number that must keep its leading zero, such as an instance number, is passed as a string of two digits, and a template must not calculate with it.
 
+### Version of barbecue
+
+The CI jobs install the barbecue release named by `BARBECUE_VERSION` in `.github/workflows/ci.yaml` and `.github/workflows/e2e-flaky-tests-detection.yaml`. The `.github/actions/start-barbecue-fleet` action downloads the CLI from the [GitHub release](https://github.com/trento-project/barbecue/releases), checks it against `sha256sums.txt` and runs `barbecue --version`. `barbecue up` then pulls the images of the same version from `ghcr.io/trento-project` (`BARBECUE_IMAGES`; leave `BARBECUE_IMAGES_TAG` unset). To use a newer release, change `BARBECUE_VERSION` in both workflows.
+
 ### Local runs
 
 A local run needs `BARBECUE_STATE_DIR` when the default state folder is not writable. Even then, set it to a folder outside the repository: Cypress runs from `test/e2e`, and barbecue would otherwise create `.barbecue` in the current folder. The Cypress expose value `barbecue_state_dir` does the same for the CLI that `cy.fleet` starts.

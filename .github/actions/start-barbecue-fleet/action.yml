@@ -3,11 +3,14 @@
 
 name: Start the barbecue fleet
 description: >-
-  Gets barbecue (https://github.com/trento-project/barbecue) and starts the fake SAP
+  Installs the release BARBECUE_VERSION of barbecue
+  (https://github.com/trento-project/barbecue) and starts the fake SAP
   hosts of the e2e tests against the web on http://localhost:4000. They run the real
   trento-agent and use the RabbitMQ of docker-compose.yaml. Needs the workflow env
-  BARBECUE_PROJECT, BARBECUE_IMAGES and BARBECUE_IMAGES_TAG. Sets BARBECUE_STATE_DIR
-  for the next steps.
+  BARBECUE_VERSION, BARBECUE_IMAGES (the registry of the images) and BARBECUE_PROJECT.
+  BARBECUE_IMAGES_TAG must stay unset, so the images have the tag of the release. To use a
+  newer release, change BARBECUE_VERSION in the workflows. Sets BARBECUE_STATE_DIR for
+  the next steps.
 
 outputs:
   binary:
@@ -17,24 +20,37 @@ outputs:
 runs:
   using: composite
   steps:
-    # Until barbecue has a release, the barbecue job of the workflow builds the CLI and
-    # the images from BARBECUE_REF. With a release, these two steps become one
-    # jaxxstorm/action-install-gh-release step, and `barbecue up` pulls the images.
-    - name: Download barbecue
-      uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
-      with:
-        name: barbecue
-        path: ${{ runner.temp }}/barbecue
-    - name: Load the barbecue images
+    # Installs the release BARBECUE_VERSION of the workflow env: the CLI of the GitHub
+    # release, checked against the sha256sums.txt of the same release. `barbecue up`
+    # pulls the images of that release from BARBECUE_IMAGES.
+    - name: Install barbecue
       id: cli
       shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
       run: |
         set -euo pipefail
+        asset="barbecue-x86_64-unknown-linux-gnu.tar.gz"
+        download="$RUNNER_TEMP/barbecue-download"
         dir="$RUNNER_TEMP/barbecue"
-        docker load -i "$dir/images.tar.gz"
-        chmod +x "$dir/barbecue"
+        mkdir -p "$download" "$dir"
+        gh release download "v$BARBECUE_VERSION" --repo trento-project/barbecue \
+          --pattern "$asset" --pattern sha256sums.txt --dir "$download"
+        (
+          cd "$download"
+          grep -F "  $asset" sha256sums.txt > asset.sha256
+          test "$(wc -l < asset.sha256)" -eq 1
+          sha256sum -c asset.sha256
+        )
+        tar -xzf "$download/$asset" -C "$dir" barbecue
         echo "$dir" >> "$GITHUB_PATH"
         echo "binary=$dir/barbecue" >> "$GITHUB_OUTPUT"
+        reported="$("$dir/barbecue" --version)"
+        echo "$reported"
+        case "$reported" in
+          "barbecue $BARBECUE_VERSION "*) ;;
+          *) echo "Expected barbecue $BARBECUE_VERSION, got: $reported" >&2; exit 1 ;;
+        esac
 
     # The admin password of priv/repo/seeds.exs and the RabbitMQ of docker-compose.yaml
     # (plain AMQP port), as files for barbecue. The fake hosts reach localhost through
@@ -57,4 +73,4 @@ runs:
           --admin-password-file "$secrets/admin-password" \
           --facts-service-url-file "$secrets/facts-service-url" \
           --scenario test/e2e/barbecue/scenarios/fleet \
-          --images "$BARBECUE_IMAGES" --images-tag "$BARBECUE_IMAGES_TAG"
+          --images "$BARBECUE_IMAGES"
