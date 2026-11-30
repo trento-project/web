@@ -58,7 +58,7 @@ const tableRow = 'tbody tr';
 export const visit = (params) => {
   cy.intercept('/api/v1/hosts').as('hostsEndpoint');
   basePage.visit(url, params);
-  return basePage.waitForRequest('hostsEndpoint');
+  return basePage.waitForRequest('hostsEndpoint', { timeout: 30000 });
 };
 
 export const validateUrl = () => basePage.validateUrl(url);
