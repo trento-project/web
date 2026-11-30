@@ -721,9 +721,54 @@ describe('SystemTopologyView in database mode', () => {
       '/sap_systems/nwq-id',
       '/sap_systems/s4q-id',
     ]);
-    expect(lit('Database HDQ')).toBe(true);
-    expect(lit('Host vmhdq01')).toBe(false);
     expect(zoomPath()).not.toBeInTheDocument();
+  });
+
+  it('lights the whole drawing at first, with the database panel', () => {
+    const { container } = renderDatabase();
+
+    expect(container.querySelector('.tn-body')).not.toHaveClass('tn-spotlit');
+    expect(container.querySelector('.tn-body .tn-lit')).not.toBeInTheDocument();
+    expect(panelHeading('HDQ', 'Database HDQ')).toBeInTheDocument();
+  });
+
+  it('spotlights a clicked piece, and lights everything again when going up', async () => {
+    const user = userEvent.setup();
+    const { container } = renderDatabase();
+
+    await user.click(tileButton('Host vmhdq01'));
+
+    expect(container.querySelector('.tn-body')).toHaveClass('tn-spotlit');
+    expect(lit('Host vmhdq01')).toBe(true);
+
+    await user.keyboard('{Escape}');
+
+    expect(container.querySelector('.tn-body')).not.toHaveClass('tn-spotlit');
+    expect(panelHeading('HDQ', 'Database HDQ')).toBeInTheDocument();
+  });
+
+  it('gives the header the worst health of the database pieces', () => {
+    const lists = demoTopologyLists();
+    renderDatabase({
+      lists: {
+        ...lists,
+        databaseInstances: lists.databaseInstances.map((instance) =>
+          instance.sid === 'HDQ' ? { ...instance, status: 'green' } : instance
+        ),
+        hosts: lists.hosts.map((host) =>
+          host.id === 'vmhdq01-id' ? { ...host, health: 'warning' } : host
+        ),
+        clusters: lists.clusters.map((cluster) =>
+          cluster.name === 'hana_cluster_hdq'
+            ? { ...cluster, health: 'passing' }
+            : cluster
+        ),
+      },
+    });
+
+    expect(tileButton('Database HDQ')).toHaveClass('tn-h-passing');
+    expect(tileOf('HDQ')).toHaveAccessibleName(/^HDQ, Warning\. /);
+    expect(within(tileOf('HDQ')).getByText('Warning')).toBeInTheDocument();
   });
 
   it('goes back to the database tier from a piece, with Escape or the zoom path', async () => {

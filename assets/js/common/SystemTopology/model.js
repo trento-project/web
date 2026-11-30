@@ -482,7 +482,6 @@ export const buildDatabaseView = (system, users) => {
       ...drawn,
       mode: 'database',
       sapSystem: null,
-      health: drawn.nodes['tier:db']?.health || 'unknown',
       problemKeys: system.problemKeys.filter((key) => drawn.nodes[key]),
     },
     users,

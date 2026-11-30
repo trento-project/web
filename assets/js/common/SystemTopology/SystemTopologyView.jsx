@@ -18,12 +18,10 @@ import SystemTile from './SystemTile';
 import TopologyPanel from './TopologyPanel';
 import useViewBox from './useViewBox';
 import {
-  DATABASE_HOME,
   NO_FOCUS,
   levelOf,
   nodeOf,
   problemOf,
-  sameFocus,
   spotlightOf,
   upFrom,
 } from './focus';
@@ -64,10 +62,10 @@ const viewBoxOf = (system, node) => {
   return systemBox(system);
 };
 
-const resolveFocus = (topologies, system, focus, home) => {
+const resolveFocus = (topologies, system, focus) => {
   if (focus.problemKey)
-    return problemOf(topologies, system, focus.problemKey) ? focus : home;
-  if (focus.nodeKey) return nodeOf(system, focus.nodeKey) ? focus : home;
+    return problemOf(topologies, system, focus.problemKey) ? focus : NO_FOCUS;
+  if (focus.nodeKey) return nodeOf(system, focus.nodeKey) ? focus : NO_FOCUS;
   return focus;
 };
 
@@ -145,6 +143,7 @@ const neighboursOf = (system, key) => {
 };
 
 function Crumbs({ system, node, problem, onUp }) {
+  if (!node && !problem) return null;
   const separator = <span className="text-gray-400">/</span>;
   return (
     <nav
@@ -185,12 +184,12 @@ function SystemTopologyView({
     () => viewOf(topologies, systemID, databaseID, sapSystemIDs),
     [topologies, systemID, databaseID, sapSystemIDs]
   );
-  const home = databaseID ? DATABASE_HOME : NO_FOCUS;
   const navigate = useNavigate();
   const glyphPrefix = `tn-g-${useId().replace(/[^\w-]/g, '')}`;
-  const [focusState, setFocus] = useState(() =>
-    initialNodeKey ? { nodeKey: initialNodeKey, problemKey: null } : home
-  );
+  const [focusState, setFocus] = useState(() => ({
+    nodeKey: initialNodeKey,
+    problemKey: null,
+  }));
   const [preview, setPreview] = useState(null);
   const rootRef = useRef(null);
   const canvasRef = useRef(null);
@@ -200,7 +199,7 @@ function SystemTopologyView({
   const refocusRef = useRef(false);
 
   const focus = system
-    ? resolveFocus(topologies, system, focusState, home)
+    ? resolveFocus(topologies, system, focusState)
     : focusState;
   if (focus !== focusState) setFocus(focus);
 
@@ -219,9 +218,8 @@ function SystemTopologyView({
   );
   useViewBox(svgRef, box);
 
-  const go = (wanted) => {
-    const next = wanted.nodeKey || wanted.problemKey ? wanted : home;
-    if (sameFocus(next, focus)) return;
+  const go = (next) => {
+    if (next === focus) return;
     refocusRef.current = true;
     setPreview(null);
     setFocus(next);
@@ -344,14 +342,12 @@ function SystemTopologyView({
           className="relative grow-[999] min-w-0"
           style={{ flexBasis: canvasBasis }}
         >
-          {!sameFocus(focus, home) && (
-            <Crumbs
-              system={system}
-              node={node}
-              problem={problem}
-              onUp={() => go(upFrom(focus))}
-            />
-          )}
+          <Crumbs
+            system={system}
+            node={node}
+            problem={problem}
+            onUp={() => go(upFrom(focus))}
+          />
           <div className="overflow-x-auto p-2">
             <svg
               ref={svgRef}

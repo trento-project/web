@@ -651,6 +651,14 @@ function TopologyPanel({ topologies, system, focus, onFocus, onPreview }) {
     content = (
       <ProblemPanel problem={problem} system={system} topologies={topologies} />
     );
+  } else if (!node && system.mode === 'database') {
+    content = (
+      <TierPanel
+        system={system}
+        node={system.nodes['tier:db']}
+        topologies={topologies}
+      />
+    );
   } else if (!node) {
     content = <SystemPanel system={system} topologies={topologies} />;
   } else if (node.kind === 'piece') {

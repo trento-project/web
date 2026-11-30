@@ -366,7 +366,7 @@ describe('buildTopologies', () => {
       });
     });
 
-    it('takes the health of the database tier', () => {
+    it('takes the worst health of its pieces', () => {
       const { byID } = build((lists) => ({
         ...lists,
         hosts: lists.hosts.map((host) =>
@@ -375,8 +375,8 @@ describe('buildTopologies', () => {
       }));
       const sick = buildDatabaseView(byID['nwq-id'], [byID['nwq-id']]);
 
-      expect(sick.nodes['host:vmhdq01-id'].health).toBe('critical');
-      expect(sick.health).toBe('warning');
+      expect(sick.nodes['tier:db'].health).toBe('warning');
+      expect(sick.health).toBe('critical');
     });
 
     it('aligns the database side to the left of the drawing', () => {
