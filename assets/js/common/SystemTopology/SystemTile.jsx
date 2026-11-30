@@ -370,6 +370,7 @@ function SystemTile({ system, issue, focusNode = null, spotlight = null }) {
                 })}
                 data-goto={other.id}
                 role="link"
+                tabIndex={0}
                 aria-label={`Go to ${other.sid}`}
               >
                 <rect x={x} y="50.3" width={width} height="6.6" rx="3.3" />

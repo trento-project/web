@@ -1,0 +1,527 @@
+// SPDX-FileCopyrightText: SUSE LLC
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+import React from 'react';
+import { act, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import '@testing-library/jest-dom';
+
+import { renderWithRouter, withState } from '@lib/test-utils';
+import { hostFactory } from '@lib/test-utils/factories/hosts';
+import {
+  sapSystemFactory,
+  sapSystemApplicationInstanceFactory,
+} from '@lib/test-utils/factories/sapSystems';
+
+import { buildTopologies } from './model';
+import { demoTopologyLists } from './demoTopology';
+import SystemTopology, { SystemTopologyView } from '.';
+
+const topologies = buildTopologies(demoTopologyLists());
+
+const view = (systemID, { initialNodeKey, lists } = {}) => (
+  <SystemTopologyView
+    topologies={lists ? buildTopologies(lists) : topologies}
+    systemID={systemID}
+    initialNodeKey={initialNodeKey}
+  />
+);
+
+const renderView = (systemID, { route = '/', ...options } = {}) =>
+  renderWithRouter(view(systemID, options), { route });
+
+const panelOf = (sid) =>
+  screen.getByRole('complementary', { name: `${sid} details` });
+const tileOf = (sid) =>
+  screen.getByRole('group', { name: new RegExp(`^${sid}, `) });
+const panelHeading = (sid, name) =>
+  within(panelOf(sid)).getByRole('heading', { name, level: 2 });
+const panelButton = (sid, name) =>
+  within(panelOf(sid)).getByRole('button', { name });
+const linksOf = (element) =>
+  within(element)
+    .queryAllByRole('link')
+    .map((link) => link.getAttribute('href'));
+
+describe('SystemTopologyView', () => {
+  it('lists every host of the SAP system from the hosts piece', async () => {
+    const user = userEvent.setup();
+    renderView('nwp-id');
+
+    await user.click(panelButton('NWP', /^Hosts/));
+
+    expect(panelHeading('NWP', 'Hosts of NWP')).toBeInTheDocument();
+    expect(
+      within(panelOf('NWP'))
+        .getAllByRole('button', { name: /^vm/ })
+        .map((row) => row.textContent.split(' ')[0].replace(/All.*$/, ''))
+    ).toEqual([
+      'vmnwp01',
+      'vmnwp02',
+      'vmnwpapp01',
+      'vmnwpapp02',
+      'vmhdp01',
+      'vmhdp02',
+    ]);
+    expect(
+      screen.getByRole('navigation', { name: 'Zoom path' })
+    ).toHaveTextContent('NWP/Hosts');
+  });
+
+  describe('a database shared by three SAP systems', () => {
+    const withS4X = () => {
+      const lists = demoTopologyLists();
+      return {
+        ...lists,
+        sapSystems: [
+          ...lists.sapSystems,
+          sapSystemFactory.build({
+            id: 's4x-id',
+            sid: 'S4X',
+            database_id: 'hdq-id',
+            database_sid: 'HDQ',
+            tags: [{ value: 'Quality' }],
+          }),
+        ],
+        applicationInstances: [
+          ...lists.applicationInstances,
+          sapSystemApplicationInstanceFactory.build({
+            sap_system_id: 's4x-id',
+            sid: 'S4X',
+            instance_number: '00',
+            features: 'ABAP|GATEWAY|ICMAN|IGS',
+            host_id: 'vms4xapp01-id',
+            status: 'green',
+          }),
+        ],
+        hosts: [
+          ...lists.hosts,
+          hostFactory.build({
+            id: 'vms4xapp01-id',
+            hostname: 'vms4xapp01',
+            health: 'passing',
+            heartbeat: 'passing',
+            cluster_id: null,
+          }),
+        ],
+      };
+    };
+
+    it('links a SAP system to every other one sharing its database', async () => {
+      const user = userEvent.setup();
+      renderView('nwq-id', { lists: withS4X() });
+
+      expect(
+        within(tileOf('NWQ'))
+          .getAllByRole('link', { name: /^Go to / })
+          .map((link) => link.getAttribute('aria-label'))
+      ).toEqual(['Go to S4Q', 'Go to S4X']);
+
+      await user.click(
+        within(tileOf('NWQ')).getByRole('link', { name: 'Go to S4Q' })
+      );
+
+      expect(window.location.pathname).toBe('/sap_systems/s4q-id');
+    });
+
+    it('opens another SAP system from its chip with the keyboard', async () => {
+      const user = userEvent.setup();
+      renderView('nwq-id', { lists: withS4X() });
+      const chip = within(tileOf('NWQ')).getByRole('link', {
+        name: 'Go to S4X',
+      });
+
+      act(() => chip.focus());
+
+      expect(chip).toHaveFocus();
+
+      await user.keyboard('{Enter}');
+
+      expect(window.location.pathname).toBe('/sap_systems/s4x-id');
+    });
+
+    it('lists the other SAP systems in the panel of the shared database', () => {
+      renderView('s4q-id', { lists: withS4X(), initialNodeKey: 'tier:db' });
+
+      expect(
+        within(panelOf('S4Q'))
+          .getAllByRole('link', { name: /^(NWQ|S4X)/ })
+          .map((link) => link.getAttribute('href'))
+      ).toEqual(['/sap_systems/nwq-id', '/sap_systems/s4x-id']);
+    });
+
+    it('names all of them on the database piece', () => {
+      renderView('s4q-id', { lists: withS4X() });
+
+      expect(panelButton('S4Q', /^Database HDQ/)).toHaveTextContent(
+        'Shared with NWQ and S4X'
+      );
+    });
+  });
+
+  describe('spotlight on the pieces of a SAP system', () => {
+    const lit = (name) =>
+      within(tileOf('NWP'))
+        .getByRole('button', { name })
+        .classList.contains('tn-lit');
+
+    it('previews the focus of a piece while hovering it, without selecting it', async () => {
+      const user = userEvent.setup();
+      renderView('nwp-id');
+
+      await user.hover(panelButton('NWP', /^Hosts/));
+
+      expect(lit('Host vmnwp01')).toBe(true);
+      expect(lit('Instance ASCS 00 on vmnwp01')).toBe(false);
+      expect(panelHeading('NWP', 'NWP')).toBeInTheDocument();
+
+      const instances = panelButton('NWP', /^Application instances/);
+      await user.hover(instances);
+
+      expect(lit('Instance ASCS 00 on vmnwp01')).toBe(true);
+      expect(lit('Host vmnwp01')).toBe(false);
+
+      await user.unhover(instances);
+
+      expect(lit('Instance ASCS 00 on vmnwp01')).toBe(false);
+      expect(lit('Host vmnwp01')).toBe(false);
+    });
+
+    it('goes back to the focus of the selected piece when the hover ends', async () => {
+      const user = userEvent.setup();
+      renderView('nwp-id', { initialNodeKey: 'hosts' });
+
+      const host = panelButton('NWP', /^vmnwp02/);
+      await user.hover(host);
+
+      expect(lit('Host vmnwp02')).toBe(true);
+      expect(lit('Host vmnwp01')).toBe(false);
+
+      await user.unhover(host);
+
+      expect(lit('Host vmnwp01')).toBe(true);
+      expect(lit('Host vmnwp02')).toBe(true);
+    });
+
+    it('keeps the hosts in focus when the hosts piece is selected', async () => {
+      const user = userEvent.setup();
+      renderView('nwp-id');
+
+      await user.click(panelButton('NWP', /^Hosts/));
+
+      expect(lit('Host vmnwp01')).toBe(true);
+      expect(lit('Host vmhdp02')).toBe(true);
+      expect(lit('Instance ASCS 00 on vmnwp01')).toBe(false);
+    });
+
+    it('keeps the application tier and its instances in focus', async () => {
+      const user = userEvent.setup();
+      renderView('nwp-id');
+
+      await user.click(panelButton('NWP', /^Application instances/));
+
+      expect(lit('Application')).toBe(true);
+      expect(lit('Instance ERS 10 on vmnwp02')).toBe(true);
+      expect(lit('Instance HDB00 on vmhdp01')).toBe(false);
+      expect(lit('Host vmnwp02')).toBe(false);
+    });
+
+    it('keeps a cluster with its hosts in focus, at the zoom of the SAP system', async () => {
+      const user = userEvent.setup();
+      const { container } = renderView('nwp-id');
+
+      await user.click(panelButton('NWP', /^Application cluster/));
+
+      expect(panelHeading('NWP', 'nwp_cluster')).toBeInTheDocument();
+      expect(lit('Cluster nwp_cluster')).toBe(true);
+      expect(lit('Host vmnwp02')).toBe(true);
+      expect(lit('Instance ERS 10 on vmnwp02')).toBe(true);
+      expect(lit('Host vmnwpapp01')).toBe(false);
+      expect(container.querySelector('.tn-l2.tn-on')).not.toBeInTheDocument();
+    });
+
+    it('keeps a selected instance in focus with its tier and host', async () => {
+      const user = userEvent.setup();
+      renderView('nwp-id');
+
+      await user.click(
+        within(tileOf('NWP')).getByRole('button', {
+          name: 'Instance ERS 10 on vmnwp02',
+        })
+      );
+
+      expect(lit('Instance ERS 10 on vmnwp02')).toBe(true);
+      expect(lit('Application')).toBe(true);
+      expect(lit('Host vmnwp02')).toBe(true);
+      expect(lit('Instance ASCS 00 on vmnwp01')).toBe(false);
+    });
+  });
+
+  it('zooms into a host of the SAP system, and out again with Escape', async () => {
+    const user = userEvent.setup();
+    const { container } = renderView('bwp-id');
+
+    await user.click(
+      within(tileOf('BWP')).getByRole('button', { name: 'Host vmhbwp01' })
+    );
+
+    expect(panelHeading('BWP', 'vmhbwp01')).toBeInTheDocument();
+    expect(
+      within(panelOf('BWP')).getByText('saptune not compliant')
+    ).toBeInTheDocument();
+    expect(container.querySelectorAll('.tn-l2.tn-on')).toHaveLength(1);
+
+    await user.keyboard('{Escape}');
+
+    expect(panelHeading('BWP', 'BWP')).toBeInTheDocument();
+    expect(container.querySelector('.tn-l2.tn-on')).not.toBeInTheDocument();
+  });
+
+  it('highlights a hovered piece with its links and tells what it is', async () => {
+    const user = userEvent.setup();
+    const { container } = renderView('nwp-id');
+    const ers = within(tileOf('NWP')).getByRole('button', {
+      name: 'Instance ERS 10 on vmnwp02',
+    });
+
+    await user.hover(ers);
+
+    expect(container.querySelector('.tn-body')).toHaveClass('tn-hovering');
+    expect(ers).toHaveClass('tn-hl');
+    expect(
+      within(tileOf('NWP')).getByRole('button', { name: 'Host vmnwp02' })
+    ).toHaveClass('tn-hl');
+    expect(
+      within(tileOf('NWP')).getByRole('button', { name: 'Host vmnwp01' })
+    ).not.toHaveClass('tn-hl');
+    expect(
+      container.querySelector('[data-edge="tier:app>app:nwp-id:vmnwp02-id:10"]')
+    ).toHaveClass('tn-hl');
+    expect(screen.getByRole('tooltip')).toHaveTextContent(
+      'ERS instance, status RED on vmnwp02'
+    );
+
+    await user.unhover(ers);
+
+    expect(container.querySelector('.tn-body')).not.toHaveClass('tn-hovering');
+    expect(container.querySelector('.tn-hl')).not.toBeInTheDocument();
+    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+  });
+
+  it('goes back to the SAP system with Escape after a click in the panel', async () => {
+    const user = userEvent.setup();
+    renderView('nwp-id');
+
+    await user.click(panelButton('NWP', /^Hosts/));
+
+    expect(panelHeading('NWP', 'Hosts of NWP')).toBeInTheDocument();
+
+    await user.keyboard('{Escape}');
+
+    expect(panelHeading('NWP', 'NWP')).toBeInTheDocument();
+  });
+
+  it('starts with the given node in focus', () => {
+    renderView('nwp-id', { initialNodeKey: 'tier:db' });
+
+    expect(
+      within(tileOf('NWP'))
+        .getByRole('button', { name: 'Database HDP' })
+        .classList.contains('tn-lit')
+    ).toBe(true);
+    expect(panelHeading('NWP', 'Database HDP')).toBeInTheDocument();
+  });
+
+  it('focuses a problem from the To fix list', async () => {
+    const user = userEvent.setup();
+    renderView('nwp-id');
+
+    const [first] = within(panelOf('NWP')).getAllByRole('button', {
+      name: /, (critical|warning), hits /,
+    });
+    await user.click(first);
+
+    expect(panelHeading('NWP', 'NWP ERS 10')).toBeInTheDocument();
+    expect(
+      within(panelOf('NWP')).getByRole('heading', { name: 'How to fix' })
+    ).toBeInTheDocument();
+    expect(
+      within(panelOf('NWP')).getByRole('heading', { name: 'SAP systems hit' })
+    ).toBeInTheDocument();
+    expect(
+      within(panelOf('NWP')).getByText(
+        'sapcontrol -nr 10 -function GetProcessList'
+      )
+    ).toBeInTheDocument();
+  });
+
+  it('links the related entities to their detail pages', async () => {
+    const user = userEvent.setup();
+    const { unmount } = renderView('nwp-id');
+    const up = () =>
+      user.click(
+        within(screen.getByRole('navigation', { name: 'Zoom path' })).getByRole(
+          'button',
+          { name: 'NWP' }
+        )
+      );
+
+    expect(linksOf(panelOf('NWP'))).toContain('/sap_systems/nwp-id');
+
+    await user.click(panelButton('NWP', /^Database HDP/));
+
+    expect(linksOf(panelOf('NWP'))).toContain('/databases/hdp-id');
+
+    await up();
+    await user.click(panelButton('NWP', /^Application cluster/));
+
+    expect(linksOf(panelOf('NWP'))).toContain('/clusters/nwp_cluster-id');
+
+    await user.click(panelButton('NWP', /^vmnwp01/));
+
+    expect(linksOf(panelOf('NWP'))).toContain('/hosts/vmnwp01-id');
+
+    unmount();
+    renderView('nwq-id', { initialNodeKey: 'tier:db' });
+
+    expect(linksOf(panelOf('NWQ'))).toContain('/sap_systems/s4q-id');
+  });
+
+  it('hides the link to the page already open', async () => {
+    const user = userEvent.setup();
+    const { container } = renderView('nwp-id', {
+      route: '/databases/hdp-id',
+      initialNodeKey: 'tier:db',
+    });
+
+    expect(panelHeading('NWP', 'Database HDP')).toBeInTheDocument();
+    expect(linksOf(container)).not.toContain('/databases/hdp-id');
+
+    await user.click(panelButton('NWP', /^HDB00 on vmhdp01/));
+
+    expect(panelHeading('NWP', 'HDB00')).toBeInTheDocument();
+    expect(linksOf(container)).not.toContain('/databases/hdp-id');
+  });
+
+  it('keeps the focus when the lists update', async () => {
+    const user = userEvent.setup();
+    const { rerender } = renderView('nwp-id');
+
+    await user.click(
+      within(tileOf('NWP')).getByRole('button', { name: 'Host vmnwpapp01' })
+    );
+    rerender(view('nwp-id', { lists: demoTopologyLists() }));
+
+    expect(panelHeading('NWP', 'vmnwpapp01')).toBeInTheDocument();
+  });
+
+  it('falls back to the system focus when the focused node is gone', async () => {
+    const user = userEvent.setup();
+    const lists = demoTopologyLists();
+    const { rerender } = renderView('nwp-id');
+
+    await user.click(
+      within(tileOf('NWP')).getByRole('button', { name: 'Host vmnwpapp01' })
+    );
+    rerender(
+      view('nwp-id', {
+        lists: {
+          ...lists,
+          hosts: lists.hosts.filter(({ id }) => id !== 'vmnwpapp01-id'),
+        },
+      })
+    );
+
+    expect(panelHeading('NWP', 'NWP')).toBeInTheDocument();
+
+    rerender(view('nwp-id', { lists }));
+
+    expect(panelHeading('NWP', 'NWP')).toBeInTheDocument();
+  });
+
+  it('falls back to the system focus when the focused problem is gone', async () => {
+    const user = userEvent.setup();
+    const lists = demoTopologyLists();
+    const { rerender } = renderView('nwp-id');
+
+    await user.click(panelButton('NWP', /^NWP ERS 10, critical/));
+
+    expect(panelHeading('NWP', 'NWP ERS 10')).toBeInTheDocument();
+
+    rerender(
+      view('nwp-id', {
+        lists: {
+          ...lists,
+          applicationInstances: lists.applicationInstances.map((instance) =>
+            instance.sid === 'NWP' && instance.instance_number === '10'
+              ? { ...instance, status: 'green' }
+              : instance
+          ),
+        },
+      })
+    );
+
+    expect(panelHeading('NWP', 'NWP')).toBeInTheDocument();
+  });
+
+  it('keeps two topologies apart', async () => {
+    const user = userEvent.setup();
+    renderWithRouter(
+      <>
+        {view('nwp-id')}
+        {view('nwq-id')}
+      </>
+    );
+    const nwpHost = within(tileOf('NWP')).getByRole('button', {
+      name: 'Host vmnwp01',
+    });
+
+    await user.click(nwpHost);
+    await user.click(
+      within(tileOf('NWQ')).getByRole('button', { name: 'Host vmnwqcs01' })
+    );
+
+    expect(panelHeading('NWP', 'vmnwp01')).toBeInTheDocument();
+    expect(panelHeading('NWQ', 'vmnwqcs01')).toBeInTheDocument();
+
+    await user.click(nwpHost);
+    await user.keyboard('{Escape}');
+
+    expect(panelHeading('NWP', 'NWP')).toBeInTheDocument();
+    expect(panelHeading('NWQ', 'vmnwqcs01')).toBeInTheDocument();
+  });
+});
+
+describe('SystemTopology', () => {
+  const lists = demoTopologyLists();
+  const state = {
+    sapSystemsList: {
+      sapSystems: lists.sapSystems,
+      applicationInstances: lists.applicationInstances,
+    },
+    databasesList: { databaseInstances: lists.databaseInstances },
+    hostsList: { hosts: lists.hosts },
+    clustersList: { clusters: lists.clusters },
+  };
+
+  it('shows the topology of the SAP system from the store', () => {
+    const [statefulTopology] = withState(
+      <SystemTopology sapSystemID="nwq-id" initialNodeKey="tier:db" />,
+      state
+    );
+    renderWithRouter(statefulTopology);
+
+    expect(tileOf('NWQ')).toBeInTheDocument();
+    expect(panelHeading('NWQ', 'Database HDQ')).toBeInTheDocument();
+  });
+
+  it('shows nothing for an unknown SAP system', () => {
+    const [statefulTopology] = withState(
+      <SystemTopology sapSystemID="unknown-id" />,
+      state
+    );
+    const { container } = renderWithRouter(statefulTopology);
+
+    expect(container).toBeEmptyDOMElement();
+  });
+});

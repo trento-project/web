@@ -1,0 +1,366 @@
+// SPDX-FileCopyrightText: SUSE LLC
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+import React, {
+  useEffect,
+  useEffectEvent,
+  useImperativeHandle,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import { useNavigate } from 'react-router';
+
+import { hostCardBox } from './Cards';
+import { GlyphDefs, HtmlGlyph } from './Glyph';
+import SystemTile from './SystemTile';
+import TopologyPanel from './TopologyPanel';
+import useViewBox from './useViewBox';
+import {
+  NO_FOCUS,
+  levelOf,
+  nodeOf,
+  problemOf,
+  spotlightOf,
+  upFrom,
+} from './focus';
+import {
+  HEALTH_LABELS,
+  hostIssue,
+  issuesOf,
+  nodeLabel,
+  pieceDescription,
+  pieceTitle,
+} from './labels';
+
+const VIEW_HEIGHT = 200;
+const MIN_SCALE = 1.4;
+const MAX_SCALE = 2;
+const TOOLTIP_WIDTH = 290;
+
+const systemBox = (system) => ({
+  x: -12,
+  y: -6,
+  w: system.width + 24,
+  h: VIEW_HEIGHT,
+});
+
+const pad = (box, factor) => ({
+  x: box.x - (box.w * (factor - 1)) / 2,
+  y: box.y - (box.h * (factor - 1)) / 2,
+  w: box.w * factor,
+  h: box.h * factor,
+});
+
+const viewBoxOf = (system, node) => {
+  if (node?.kind === 'host') return pad(hostCardBox(node), 1.3);
+  if (node?.kind === 'cluster') return pad(node, 1.12);
+  return systemBox(system);
+};
+
+const resolveFocus = (topologies, system, focus) => {
+  if (focus.problemKey)
+    return problemOf(topologies, system, focus.problemKey) ? focus : NO_FOCUS;
+  if (focus.nodeKey) return nodeOf(system, focus.nodeKey) ? focus : NO_FOCUS;
+  return focus;
+};
+
+const keyOf = (focus) => focus?.nodeKey || focus?.problemKey || null;
+
+function Tooltip({ ref }) {
+  const [tip, setTip] = useState(null);
+  useImperativeHandle(
+    ref,
+    () => ({ show: setTip, hide: () => setTip(null) }),
+    []
+  );
+  if (!tip) return null;
+  return (
+    <div
+      role="tooltip"
+      className="absolute pointer-events-none z-10 bg-pine-green text-white rounded-lg px-3 py-2 text-xs leading-relaxed max-w-[280px]"
+      style={{ left: tip.x, top: tip.y }}
+    >
+      {tip.content}
+    </div>
+  );
+}
+
+const tooltipFor = (system, key) => {
+  const node = system.nodes[key];
+  if (!node) return null;
+  const sub =
+    node.kind === 'tier'
+      ? `${Object.values(system.nodes).filter(({ kind }) => kind === node.tier).length} instances`
+      : pieceDescription(node);
+  return (
+    <>
+      <b className="text-sm">{nodeLabel(node, system)}</b>
+      <span className="flex items-center gap-1">
+        <HtmlGlyph health={node.health} className="w-3 h-3" />
+        {HEALTH_LABELS[node.health]}
+      </span>
+      <span className="block">
+        {node.kind === 'host' ? hostIssue(node) : sub}
+      </span>
+    </>
+  );
+};
+
+const neighboursOf = (system, key) => {
+  const keys = new Set([key]);
+  const edges = system.edges.filter(
+    ({ from, to }) => from === key || to === key
+  );
+  const node = system.nodes[key];
+  if (node?.kind === 'cluster') {
+    node.hostIDs.forEach((id) => {
+      keys.add(`host:${id}`);
+      edges.push(...system.edges.filter(({ to }) => to === `host:${id}`));
+    });
+  }
+  edges.forEach(({ from, to }) => {
+    keys.add(from);
+    keys.add(to);
+  });
+  return { keys, edgeKeys: new Set(edges.map((edge) => edge.key)) };
+};
+
+function Crumbs({ system, node, problem, onUp }) {
+  const separator = <span className="text-gray-400">/</span>;
+  return (
+    <nav
+      aria-label="Zoom path"
+      className="flex items-center gap-2 px-4 pt-3 text-sm"
+    >
+      {node || problem ? (
+        <button
+          type="button"
+          onClick={onUp}
+          className="font-bold text-jungle-green-500"
+        >
+          {system.sid}
+        </button>
+      ) : (
+        <b>{system.sid}</b>
+      )}
+      {problem && (
+        <>
+          {separator}
+          <b>{pieceTitle(problem.node)}</b>
+        </>
+      )}
+      {node && (
+        <>
+          {separator}
+          <b>{nodeLabel(node, system)}</b>
+        </>
+      )}
+    </nav>
+  );
+}
+
+function SystemTopologyView({ topologies, systemID, initialNodeKey = null }) {
+  const system = topologies.byID[systemID];
+  const navigate = useNavigate();
+  const [focusState, setFocus] = useState(() => ({
+    nodeKey: initialNodeKey,
+    problemKey: null,
+  }));
+  const [preview, setPreview] = useState(null);
+  const rootRef = useRef(null);
+  const canvasRef = useRef(null);
+  const svgRef = useRef(null);
+  const tipRef = useRef(null);
+  const highlightedRef = useRef(null);
+  const refocusRef = useRef(false);
+
+  const focus = system
+    ? resolveFocus(topologies, system, focusState)
+    : focusState;
+  if (focus !== focusState) setFocus(focus);
+
+  const node = useMemo(
+    () => (system ? nodeOf(system, focus.nodeKey) : null),
+    [system, focus.nodeKey]
+  );
+  const problem =
+    system && focus.problemKey
+      ? problemOf(topologies, system, focus.problemKey)
+      : null;
+  const level = levelOf(node);
+  const box = useMemo(
+    () => (system ? viewBoxOf(system, node) : null),
+    [system, node]
+  );
+  useViewBox(svgRef, box);
+
+  const go = (next) => {
+    if (next === focus) return;
+    refocusRef.current = true;
+    setPreview(null);
+    setFocus(next);
+  };
+
+  const moveFocusUp = useEffectEvent(() => go(upFrom(focus)));
+  const shown = Boolean(system);
+
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return undefined;
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') moveFocusUp();
+    };
+    root.addEventListener('keydown', onKeyDown);
+    return () => root.removeEventListener('keydown', onKeyDown);
+  }, [shown]);
+
+  useEffect(() => {
+    if (!refocusRef.current) return;
+    refocusRef.current = false;
+    const active = document.activeElement;
+    if (!active || active === document.body) {
+      rootRef.current?.focus({ preventScroll: true });
+    }
+  }, [focusState]);
+
+  if (!system) return null;
+
+  const activate = (element) => {
+    const chip = element.closest('[data-goto]');
+    if (chip) {
+      navigate(`/sap_systems/${chip.getAttribute('data-goto')}`);
+      return;
+    }
+    if (element.closest('.tn-l2.tn-on')) return;
+    const nodeElement = element.closest('[data-key]');
+    go(
+      nodeElement
+        ? { nodeKey: nodeElement.getAttribute('data-key'), problemKey: null }
+        : NO_FOCUS
+    );
+  };
+
+  const clearHighlight = () => {
+    const body = highlightedRef.current;
+    if (!body) return;
+    body.classList.remove('tn-hovering');
+    body
+      .querySelectorAll('.tn-hl')
+      .forEach((element) => element.classList.remove('tn-hl'));
+    highlightedRef.current = null;
+  };
+
+  const highlight = (key) => {
+    const body = svgRef.current.querySelector('.tn-body');
+    const { keys, edgeKeys } = neighboursOf(system, key);
+    body.classList.add('tn-hovering');
+    body.querySelectorAll('[data-key]').forEach((element) => {
+      if (keys.has(element.getAttribute('data-key')))
+        element.classList.add('tn-hl');
+    });
+    body.querySelectorAll('[data-edge]').forEach((element) => {
+      if (edgeKeys.has(element.getAttribute('data-edge')))
+        element.classList.add('tn-hl');
+    });
+    highlightedRef.current = body;
+  };
+
+  const onMouseMove = (event) => {
+    const nodeElement = event.target.closest('[data-key]');
+    const key =
+      nodeElement && !event.target.closest('.tn-l2')
+        ? nodeElement.getAttribute('data-key')
+        : null;
+    const content = key && tooltipFor(system, key);
+    if (content) {
+      const bounds = canvasRef.current.getBoundingClientRect();
+      tipRef.current?.show({
+        content,
+        x: Math.max(
+          0,
+          Math.min(
+            event.clientX - bounds.left + 14,
+            bounds.width - TOOLTIP_WIDTH
+          )
+        ),
+        y: event.clientY - bounds.top + 16,
+      });
+    } else {
+      tipRef.current?.hide();
+    }
+
+    clearHighlight();
+    if (level === 1 && key) highlight(key);
+  };
+
+  const onMouseLeave = () => {
+    tipRef.current?.hide();
+    clearHighlight();
+  };
+
+  const spotNode =
+    nodeOf(system, keyOf(preview)) || nodeOf(system, keyOf(focus));
+  const base = systemBox(system);
+
+  return (
+    <div
+      ref={rootRef}
+      role="group"
+      aria-label={`${system.sid} topology`}
+      tabIndex={-1}
+      className="tn-topology flex flex-wrap bg-white rounded-lg outline-none"
+    >
+      <div
+        ref={canvasRef}
+        className="relative grow-[999] basis-[480px] min-w-0"
+      >
+        <Crumbs
+          system={system}
+          node={node}
+          problem={problem}
+          onUp={() => go(upFrom(focus))}
+        />
+        <div className="overflow-x-auto p-2">
+          <svg
+            ref={svgRef}
+            className="block mx-auto"
+            style={{
+              width: '100%',
+              minWidth: base.w * MIN_SCALE,
+              maxWidth: base.w * MAX_SCALE,
+              aspectRatio: `${base.w} / ${base.h}`,
+            }}
+            onClick={(event) => activate(event.target)}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                activate(event.target);
+              }
+            }}
+            onMouseMove={onMouseMove}
+            onMouseLeave={onMouseLeave}
+          >
+            <GlyphDefs />
+            <SystemTile
+              system={system}
+              issue={issuesOf(topologies).get(system.id)}
+              focusNode={level === 2 ? node.key : null}
+              spotlight={spotNode && new Set(spotlightOf(system, spotNode))}
+            />
+          </svg>
+        </div>
+        <Tooltip ref={tipRef} />
+      </div>
+      <TopologyPanel
+        topologies={topologies}
+        system={system}
+        focus={focus}
+        onFocus={go}
+        onPreview={setPreview}
+      />
+    </div>
+  );
+}
+
+export default SystemTopologyView;
