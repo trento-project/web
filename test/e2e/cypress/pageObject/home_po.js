@@ -69,20 +69,22 @@ export const nwpHostsHealthIsMarkedAsStale = () =>
   nwpSystemHealthIconIsMarkedStale(/^hosts health/i);
 
 // API
-export const apiDeregisterSapSystemNwpHost = () =>
-  basePage.apiDeregisterHost(sapSystemNwp.hosts[4]);
 
-export const startNwpSystemAgentsHeartbeat = () =>
-  basePage.startAgentsHeartbeat(sapSystemNwp.hosts);
+// Every host of NWP stops, as each running agent reports the system again.
+// Then web deregisters the host of the HANA primary.
+export const apiDeregisterSapSystemNwpHost = () => {
+  basePage.stopAgentsAndWaitForCriticalHeartbeats(sapSystemNwp.hosts);
+  return basePage.stopAgentsAndDeregisterHosts([sapSystemNwp.hosts[4]]);
+};
 
-export const stopNwpApplicationInstanceAgentHeartbeat = () =>
-  basePage.stopAgentsHeartbeat([sapSystemNwp.hosts[2]]);
+export const startNwpSystemAgents = () =>
+  cy.wrap(sapSystemNwp.hosts).each((hostId) => cy.fleet.startAgent(hostId));
 
-export const stopNwpClusteredApplicationInstanceAgentHeartbeat = () =>
-  basePage.stopAgentsHeartbeat([sapSystemNwp.hosts[0]]);
+export const stopNwpApplicationInstanceAgent = () =>
+  cy.fleet.stopAgent(sapSystemNwp.hosts[2]);
 
-export const stopNwpClusteredDatabaseInstanceAgentHeartbeat = () =>
-  basePage.stopAgentsHeartbeat([sapSystemNwp.hosts[4]]);
+export const stopNwpClusteredApplicationInstanceAgent = () =>
+  cy.fleet.stopAgent(sapSystemNwp.hosts[0]);
 
-export const restoreNwpSystemData = () =>
-  basePage.loadScenario('sapsystem-NWP-restore');
+export const stopNwpClusteredDatabaseInstanceAgent = () =>
+  cy.fleet.stopAgent(sapSystemNwp.hosts[4]);
