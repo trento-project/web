@@ -3,6 +3,7 @@
 
 import SystemTopology from './SystemTopology';
 import SystemTopologyView from './SystemTopologyView';
+import SystemTopologyPicker from './SystemTopologyPicker';
 
-export { SystemTopologyView };
+export { SystemTopologyView, SystemTopologyPicker };
 export default SystemTopology;
