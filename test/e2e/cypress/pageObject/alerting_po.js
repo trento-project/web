@@ -17,9 +17,26 @@ const alertingDevEnvSettings = {
   recipientEmail: 'admin@trento-project.io',
 };
 
-const testHost = {
-  id: '9cd46919-5f19-59aa-993e-cf3736c71053',
-  hostname: 'vmhdbprd01',
+const testHost = { hostname: 'vmhdbprd01' };
+
+// In the fleet, SAPHanaSR on the secondary node of hana_cluster_1 reports a
+// failed replication, so the cluster is critical.
+const testClusterNode = {
+  cluster: 'hana_cluster_1',
+  node: 'vmhdbdev01',
+  sid: 'HDD',
+};
+
+const testSapSystemInstance = {
+  host: 'vmnwdev04',
+  sid: 'NWD',
+  instance: 'D02',
+};
+
+const testDatabaseInstance = {
+  host: 'vmhdbdev02',
+  sid: 'HDD',
+  instance: 'HDB10',
 };
 
 // Selectors
@@ -78,24 +95,41 @@ export const emailIsNotReceived = (type) =>
 export const heartbeatFailedEmailIsReceived = () =>
   emailIsReceived(`Host ${testHost.hostname} stopped reporting`);
 
-export const triggerHeartbeatFailedAlertingEmail = () => {
-  basePage.startAgentsHeartbeat([testHost.id]);
-  return basePage.stopAgentsHeartbeat();
-};
+export const triggerHeartbeatFailedAlertingEmail = () =>
+  cy.fleet.stopAgent(testHost.hostname);
 
 export const triggerHostAlertingEmail = () =>
-  basePage.loadScenario('host-vmhdbprd01-saptune-not-compliant');
+  cy.fleet.act('hosts-saptune-netweaver', {
+    host: testHost.hostname,
+    tuning_state: 'not compliant',
+  });
 
+// The replication of the cluster recovers, so the cluster health passes. Then
+// it fails again, and the cluster health goes critical.
 export const triggerClusterAlertingEmail = () => {
-  basePage.loadScenario('cluster-unnamed');
-  return basePage.loadScenario('cluster-1-SOK');
+  cy.fleet.act('alerting-hana-sr-health', {
+    ...testClusterNode,
+    sr_health_state: 4,
+    sync_state: 'SOK',
+  });
+  return cy.fleet.act('alerting-hana-sr-health', {
+    ...testClusterNode,
+    sr_health_state: 1,
+    sync_state: 'SOK',
+  });
 };
 
 export const triggerSapSystemAlertingEmail = () =>
-  basePage.loadScenario('sap-system-detail-RED');
+  cy.fleet.act('sap-instance-status', {
+    ...testSapSystemInstance,
+    status: 'RED',
+  });
 
 export const triggerDatabaseAlertingEmail = () =>
-  basePage.loadScenario('hana-database-detail-RED');
+  cy.fleet.act('sap-instance-status', {
+    ...testDatabaseInstance,
+    status: 'RED',
+  });
 
 export const triggerTestEmail = () =>
   cy.get(testEmailButton).should('be.enabled').click();

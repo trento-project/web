@@ -10,7 +10,7 @@ context('Email Alerting feature', () => {
       this.skip();
     }
     alertingPage.clearSMLMSettings();
-    alertingPage.preloadTestData();
+    cy.fleet.reset();
     alertingPage.deleteAllEmailsFromMailpit();
     alertingPage.setDefaultAlertingSettings();
   });
