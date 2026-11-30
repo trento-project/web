@@ -280,7 +280,7 @@ jobs:
       - name: Mix setup
         run: mix setup
       - name: Run trento detached
-        run: mix phx.server &
+        run: mix phx.server > "$RUNNER_TEMP/web.log" 2>&1 &
       - name: Start the barbecue fleet
         id: barbecue
         uses: ./.github/actions/start-barbecue-fleet
@@ -304,6 +304,27 @@ jobs:
           command: npx cypress run --browser ${{ steps.setup-chrome.outputs.chrome-path }} --reporter junit --reporter-options mochaFile=/tmp/trento-e2e-junit-[hash]-${{ env.ENV_TS }}.xml --spec ${{ github.event.inputs.spec_pattern || '**/*.cy.js' }} --expose barbecue_binary=${{ steps.barbecue.outputs.binary }},barbecue_project=${{ env.BARBECUE_PROJECT }},barbecue_state_dir=${{ env.BARBECUE_STATE_DIR }}
           working-directory: test/e2e
           wait-on-timeout: 30
+      # Why web stopped, if it did: its log, the runner state and counts of near-misses.
+      - name: Collect the web diagnostics
+        if: always()
+        env:
+          JOB_STATUS: ${{ job.status }}
+        run: |
+          {
+            echo "## free -m"; free -m || true
+            echo "## ss -ltnp sport = :4000"; ss -ltnp 'sport = :4000' || true
+            echo "## pgrep -af beam.smp"; pgrep -af beam.smp || true
+            echo "## docker stats"; docker stats --no-stream || true
+            echo "## dmesg oom"; sudo dmesg | grep -i -E 'oom|killed process' || true
+          } > "$RUNNER_TEMP/runner-state.txt" 2>&1
+          touch "$RUNNER_TEMP/web.log"
+          for pattern in 'exited: shutdown' 'terminating' 'DBConnection'; do
+            echo "web.log, lines matching '$pattern': $(grep -c -- "$pattern" "$RUNNER_TEMP/web.log" || true)"
+          done
+          if [ "$JOB_STATUS" != success ]; then
+            echo "Last 40 lines of web.log:"
+            tail -n 40 "$RUNNER_TEMP/web.log"
+          fi
       - name: Stop the barbecue fleet
         if: always()
         run: barbecue down --project "$BARBECUE_PROJECT" || true
@@ -320,6 +341,16 @@ jobs:
         with:
           name: e2e-screenshots-${{ matrix.container }}
           path: test/e2e/cypress/screenshots/**/*.png
+          retention-days: 7
+      - name: Upload the web diagnostics
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: failure()
+        with:
+          name: e2e-web-diagnostics-${{ matrix.container }}
+          path: |
+            ${{ runner.temp }}/web.log
+            ${{ runner.temp }}/runner-state.txt
+          if-no-files-found: ignore
           retention-days: 7
 
   flaky-tests-analysis:
