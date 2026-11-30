@@ -183,6 +183,7 @@ context('SAP Systems Overview', () => {
 
   describe('Move application instance', () => {
     beforeEach(() => {
+      cy.fleet.reset();
       sapSystemsOverviewPage.systemNwdIsVisible();
       sapSystemsOverviewPage.expandSystemToRemove();
     });
@@ -236,11 +237,8 @@ context('SAP Systems Overview', () => {
   });
 
   describe('Instance deregistration', () => {
-    // The first test restores the instance that it marks absent, so only the
-    // second one needs the state of the first one.
-    before(() => cy.fleet.reset());
-
     beforeEach(() => {
+      cy.fleet.reset();
       sapSystemsOverviewPage.sapSystemNwdIsDisplayed();
       sapSystemsOverviewPage.expandNwdSapSystem();
     });
