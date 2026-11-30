@@ -131,6 +131,15 @@ describe('buildTopologies', () => {
         ]);
       });
 
+      it('opens the SAP system of each box', () => {
+        const { band } = build(withS4X).byID['nwq-id'];
+
+        expect(band.boxes.map(({ to }) => to)).toEqual([
+          '/sap_systems/s4q-id',
+          '/sap_systems/s4x-id',
+        ]);
+      });
+
       it('leaves the tenant out when the other SAP system has none', () => {
         const { band } = build(withS4X).byID['nwq-id'];
 
@@ -228,6 +237,18 @@ describe('buildTopologies', () => {
         ['tier:app>app:nwp-id:vmnwp02-id:10', 'critical'],
       ]);
       expect(nwp.health).toBe('critical');
+    });
+
+    it('keeps the lists it was built from, for the cluster view', () => {
+      const lists = demoTopologyLists();
+      const topologies = buildTopologies(lists);
+
+      expect(topologies.lists).toEqual({
+        hosts: lists.hosts,
+        clusters: lists.clusters,
+        applicationInstances: lists.applicationInstances,
+        databaseInstances: lists.databaseInstances,
+      });
     });
 
     it('has neither maintenance health nor windows', () => {

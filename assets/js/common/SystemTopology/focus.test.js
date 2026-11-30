@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import { buildDatabaseView, buildTopologies } from './model';
+import { buildClusterView } from './clusterView';
 import { demoTopologyLists } from './demoTopology';
 import {
   HOSTS_NODE,
@@ -112,6 +113,31 @@ describe('levelOf', () => {
     expect(levelOf(HOSTS_NODE)).toBe(1);
     expect(levelOf(nodeOf(system, 'piece:cluster:nwp_cluster-id'))).toBe(1);
     expect(levelOf(system.nodes['app:nwp-id:vmnwp02-id:10'])).toBe(1);
+  });
+});
+
+describe('in the cluster view', () => {
+  const lists = demoTopologyLists();
+  const topologies = buildTopologies(lists);
+  const view = buildClusterView(
+    lists.clusters.find(({ id }) => id === 'nwp_cluster-id'),
+    topologies
+  );
+
+  it('stays at the level of the whole drawing for a host', () => {
+    expect(levelOf(view.nodes['host:vmnwp01-id'], view)).toBe(1);
+  });
+
+  it('takes the cluster itself for no focus', () => {
+    expect(nodeOf(view, 'cluster:nwp_cluster-id')).toBeNull();
+    expect(nodeOf(view, 'host:vmnwp01-id')).toBe(view.nodes['host:vmnwp01-id']);
+  });
+
+  it('finds a problem of the cluster pieces', () => {
+    expect(
+      problemOf(topologies, view, 'app:nwp-id:vmnwp02-id:10')
+    ).toMatchObject({ key: 'app:nwp-id:vmnwp02-id:10' });
+    expect(problemOf(topologies, view, 'db:hdq-id:vmhdq02-id:00')).toBeNull();
   });
 });
 

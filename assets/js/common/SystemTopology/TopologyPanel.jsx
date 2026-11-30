@@ -172,7 +172,7 @@ function DetailsSection({ link }) {
 const chainFor = (system, key) => {
   const node = system.nodes[key];
   if (node.kind === 'app' || node.kind === 'db')
-    return [node, system.nodes[`tier:${node.tier}`]];
+    return [node, system.nodes[`tier:${node.tier}`]].filter(Boolean);
   if (node.kind === 'host')
     return [
       node,
@@ -429,18 +429,32 @@ function HostPanel({ system, node, topologies }) {
   );
 }
 
-function ClusterPanel({ system, node, topologies }) {
+function ClusterPanel({ system, node, topologies, health = node.health }) {
   const stopped = stoppedResources(node.cluster);
   const resources = node.cluster.details?.resources || [];
+  const protects = system.mode === 'cluster' ? system.band : null;
   return (
     <>
       <Header
-        health={node.health}
+        health={health}
         title={node.cluster.name}
         sub={`${getClusterTypeLabel(node.cluster.type)} cluster`}
-        state={node.health}
+        state={health}
       />
       <CauseOf topologies={topologies} system={system} nodeKey={node.key} />
+      {protects && (
+        <Section title={protects.title}>
+          {protects.boxes.map((box) => (
+            <Row
+              key={box.id}
+              to={box.to}
+              health={box.health}
+              title={box.sid}
+              sub={box.sub}
+            />
+          ))}
+        </Section>
+      )}
       <Section>
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
           <dt className="text-gray-500">Nodes</dt>
@@ -650,6 +664,15 @@ function TopologyPanel({ topologies, system, focus, onFocus, onPreview }) {
   if (problem) {
     content = (
       <ProblemPanel problem={problem} system={system} topologies={topologies} />
+    );
+  } else if (!node && system.mode === 'cluster') {
+    content = (
+      <ClusterPanel
+        system={system}
+        node={system.nodes[system.rootKey]}
+        topologies={topologies}
+        health={system.health}
+      />
     );
   } else if (!node && system.mode === 'database') {
     content = (

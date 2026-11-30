@@ -14,7 +14,7 @@ import {
 } from '@lib/test-utils/factories/sapSystems';
 
 import { buildTopologies } from './model';
-import { demoTopologyLists } from './demoTopology';
+import { demoMultiSidLists, demoTopologyLists } from './demoTopology';
 import SystemTopology, { SystemTopologyView } from '.';
 
 const topologies = buildTopologies(demoTopologyLists());
@@ -922,6 +922,375 @@ describe('SystemTopologyView in database mode', () => {
 
   it('draws nothing without SAP systems using the database', () => {
     const { container } = renderDatabase({ sapSystemIDs: [] });
+
+    expect(container).toBeEmptyDOMElement();
+  });
+});
+
+describe('SystemTopologyView in cluster mode', () => {
+  const clusterView = ({
+    lists,
+    clusterID = 'nwp_cluster-id',
+    ...props
+  } = {}) => (
+    <SystemTopologyView
+      topologies={lists ? buildTopologies(lists) : topologies}
+      clusterID={clusterID}
+      {...props}
+    />
+  );
+  const renderCluster = ({ route = '/', ...props } = {}) =>
+    renderWithRouter(clusterView(props), { route });
+  const tileButton = (name, sid = 'nwp_cluster') =>
+    within(tileOf(sid)).getByRole('button', { name });
+  const tileLink = (name, sid = 'nwp_cluster') =>
+    within(tileOf(sid)).getByRole('link', { name });
+  const lit = (name) => tileButton(name).classList.contains('tn-lit');
+  const zoomPath = () =>
+    screen.queryByRole('navigation', { name: 'Zoom path' });
+  const withNwpCluster = (lists, change) => ({
+    ...lists,
+    clusters: lists.clusters.map((cluster) =>
+      cluster.id === 'nwp_cluster-id' ? change(cluster) : cluster
+    ),
+  });
+
+  beforeEach(() => {
+    window.matchMedia = (query) => ({ matches: query.includes('reduce') });
+  });
+
+  afterEach(() => {
+    delete window.matchMedia;
+  });
+
+  it('draws the cluster with its nodes, named after the cluster', () => {
+    renderCluster();
+
+    expect(
+      screen.getByRole('group', { name: 'nwp_cluster topology' })
+    ).toBeInTheDocument();
+    expect(tileOf('nwp_cluster')).toHaveAccessibleName(
+      /^nwp_cluster, Critical\. /
+    );
+    [
+      'Instance ASCS 00 on vmnwp01',
+      'Instance ERS 10 on vmnwp02',
+      'Host vmnwp01',
+      'Host vmnwp02',
+    ].forEach((name) => expect(tileButton(name)).toBeInTheDocument());
+    expect(
+      within(tileOf('nwp_cluster')).getByText('ASCS/ERS')
+    ).toBeInTheDocument();
+    expect(
+      within(tileOf('nwp_cluster')).getByText('Azure, 2 nodes, 9 resources')
+    ).toBeInTheDocument();
+  });
+
+  it('shows the role, the status, the addresses and the resources of each node', () => {
+    renderCluster();
+    const host = within(tileButton('Host vmnwp02'));
+
+    expect(tileButton('Instance ASCS 00 on vmnwp01')).toHaveTextContent(
+      'ASCS 00MESSAGESERVER, ENQUE'
+    );
+    [
+      'Online',
+      '10.80.1.22',
+      '10.80.1.26',
+      '/usr/sap/NWP/ERS10',
+      'Resources',
+      'SAPInstance',
+    ].forEach((text) => expect(host.getByText(text)).toBeInTheDocument());
+    expect(host.getByText('Stopped')).toHaveClass('tn-bad');
+  });
+
+  it('opens the SAP system it protects from its box', async () => {
+    const user = userEvent.setup();
+    renderCluster();
+
+    expect(
+      within(tileOf('nwp_cluster')).getByText(
+        'SAP system this cluster protects'
+      )
+    ).toBeInTheDocument();
+
+    await user.click(tileLink('Go to NWP'));
+
+    expect(window.location.pathname).toBe('/sap_systems/nwp-id');
+  });
+
+  it('opens the page of a host from its name with the keyboard', async () => {
+    const user = userEvent.setup();
+    renderCluster();
+    const name = tileLink('Go to vmnwp02');
+
+    act(() => name.focus());
+    await user.keyboard('{Enter}');
+
+    expect(window.location.pathname).toBe('/hosts/vmnwp02-id');
+  });
+
+  it('opens the database a HANA cluster protects, and draws the replication between its sites', async () => {
+    const user = userEvent.setup();
+    renderCluster({ clusterID: 'hana_cluster_hdp-id' });
+    const tile = within(tileOf('hana_cluster_hdp'));
+
+    expect(tile.getByText('HANA Scale Up Perf. Opt.')).toBeInTheDocument();
+    expect(
+      tileButton('Instance HDB00 on vmhdp01', 'hana_cluster_hdp')
+    ).toHaveTextContent('Site NBGPrimary');
+    expect(
+      tileButton('Instance HDB00 on vmhdp02', 'hana_cluster_hdp')
+    ).toHaveTextContent('Site WDFSecondary');
+    expect(tile.getByText('sync, logreplay')).toBeInTheDocument();
+    expect(tile.getByText('SOK')).toBeInTheDocument();
+    expect(
+      tile.getByText('Database this cluster protects')
+    ).toBeInTheDocument();
+
+    await user.click(tileLink('Go to HDP', 'hana_cluster_hdp'));
+
+    expect(window.location.pathname).toBe('/databases/hdp-id');
+  });
+
+  it('opens the panel on the cluster', () => {
+    renderCluster({ route: '/clusters/nwp_cluster-id' });
+
+    expect(panelHeading('nwp_cluster', 'nwp_cluster')).toBeInTheDocument();
+    expect(
+      within(panelOf('nwp_cluster')).getByText('ASCS/ERS cluster')
+    ).toBeInTheDocument();
+    expect(
+      within(panelOf('nwp_cluster')).getByRole('heading', {
+        name: 'SAP system',
+      })
+    ).toBeInTheDocument();
+    expect(linksOf(panelOf('nwp_cluster'))).toEqual(['/sap_systems/nwp-id']);
+    expect(panelButton('nwp_cluster', /^vmnwp02/)).toBeInTheDocument();
+    expect(zoomPath()).not.toBeInTheDocument();
+  });
+
+  it('lights the whole drawing at first', () => {
+    const { container } = renderCluster();
+
+    expect(container.querySelector('.tn-body')).not.toHaveClass('tn-spotlit');
+    expect(container.querySelector('.tn-body .tn-lit')).not.toBeInTheDocument();
+  });
+
+  it('shows the health of the cluster itself in the frame header and the panel header, and a failing piece by its path', () => {
+    const lists = demoTopologyLists();
+    renderCluster({
+      lists: {
+        ...withNwpCluster(lists, (cluster) => ({
+          ...cluster,
+          health: 'passing',
+        })),
+        applicationInstances: lists.applicationInstances.map((instance) => ({
+          ...instance,
+          status: 'green',
+        })),
+        hosts: lists.hosts.map((host) =>
+          host.id === 'vmnwp01-id' ? { ...host, health: 'warning' } : host
+        ),
+      },
+    });
+    const header = panelHeading('nwp_cluster', 'nwp_cluster').closest('.flex');
+
+    expect(tileOf('nwp_cluster')).toHaveAccessibleName(
+      /^nwp_cluster, Passing\. /
+    );
+    expect(
+      tileOf('nwp_cluster').querySelector('.tn-cframe use').getAttribute('href')
+    ).toMatch(/-passing$/);
+    expect(
+      within(tileOf('nwp_cluster')).queryByText('Passing')
+    ).not.toBeInTheDocument();
+    expect(within(header).getByText('Passing')).toBeInTheDocument();
+    expect(tileButton('Host vmnwp01')).toHaveClass('tn-h-warning');
+    expect(
+      tileOf('nwp_cluster').querySelector(
+        '[data-edge="app:nwp-id:vmnwp01-id:00>host:vmnwp01-id"]'
+      )
+    ).toHaveClass('tn-cause', 'tn-c-warning');
+  });
+
+  it('opens the panel of a clicked host and spotlights it in place, then goes back with Escape', async () => {
+    const user = userEvent.setup();
+    const { container } = renderCluster();
+    const svg = tileOf('nwp_cluster').closest('svg');
+    const wholeDrawing = svg.getAttribute('viewBox');
+
+    await user.click(tileButton('Host vmnwp02'));
+
+    expect(panelHeading('nwp_cluster', 'vmnwp02')).toBeInTheDocument();
+    expect(container.querySelector('.tn-body')).toHaveClass('tn-spotlit');
+    expect(lit('Host vmnwp02')).toBe(true);
+    expect(lit('Host vmnwp01')).toBe(false);
+    expect(svg.getAttribute('viewBox')).toBe(wholeDrawing);
+    expect(container.querySelector('.tn-l2')).not.toBeInTheDocument();
+    expect(zoomPath()).toHaveTextContent('nwp_cluster/vmnwp02');
+
+    await user.keyboard('{Escape}');
+
+    expect(panelHeading('nwp_cluster', 'nwp_cluster')).toBeInTheDocument();
+    expect(container.querySelector('.tn-body')).not.toHaveClass('tn-spotlit');
+  });
+
+  it('opens the panel of a role bar, and its probable cause', async () => {
+    const user = userEvent.setup();
+    renderCluster();
+
+    await user.click(tileButton('Instance ERS 10 on vmnwp02'));
+
+    expect(panelHeading('nwp_cluster', 'ERS 10')).toBeInTheDocument();
+    expect(lit('Host vmnwp02')).toBe(true);
+
+    await user.click(
+      panelButton('nwp_cluster', 'NWP ERS 10, critical, hits NWP')
+    );
+
+    expect(panelHeading('nwp_cluster', 'NWP ERS 10')).toBeInTheDocument();
+    expect(
+      within(panelOf('nwp_cluster')).getByText(
+        'sapcontrol -nr 10 -function GetProcessList'
+      )
+    ).toBeInTheDocument();
+  });
+
+  it('shows the probable cause of the cluster from its panel', async () => {
+    const user = userEvent.setup();
+    renderCluster();
+
+    await user.click(
+      panelButton('nwp_cluster', 'nwp_cluster, critical, hits NWP')
+    );
+
+    expect(
+      within(panelOf('nwp_cluster')).getByText(
+        'crm resource cleanup rsc_sap_NWP_ERS10'
+      )
+    ).toBeInTheDocument();
+
+    await user.click(panelButton('nwp_cluster', 'Back to nwp_cluster'));
+
+    expect(
+      within(panelOf('nwp_cluster')).getByText('ASCS/ERS cluster')
+    ).toBeInTheDocument();
+  });
+
+  it('goes back to the cluster from the cluster row of a host panel', async () => {
+    const user = userEvent.setup();
+    renderCluster();
+
+    await user.click(tileButton('Host vmnwp01'));
+    await user.click(panelButton('nwp_cluster', /^nwp_cluster/));
+
+    expect(
+      within(panelOf('nwp_cluster')).getByText('ASCS/ERS cluster')
+    ).toBeInTheDocument();
+    expect(zoomPath()).not.toBeInTheDocument();
+  });
+
+  it('previews a host hovered in the panel', async () => {
+    const user = userEvent.setup();
+    renderCluster();
+
+    await user.hover(panelButton('nwp_cluster', /^vmnwp02/));
+
+    expect(lit('Host vmnwp02')).toBe(true);
+    expect(lit('Host vmnwp01')).toBe(false);
+  });
+
+  it('highlights a hovered piece with its links and tells what it is', async () => {
+    const user = userEvent.setup();
+    renderCluster();
+
+    await user.hover(tileButton('Instance ERS 10 on vmnwp02'));
+
+    expect(tileButton('Host vmnwp02')).toHaveClass('tn-hl');
+    expect(tileLink('Go to vmnwp02')).toHaveClass('tn-hl');
+    expect(tileLink('Go to vmnwp01')).not.toHaveClass('tn-hl');
+    expect(screen.getByRole('tooltip')).toHaveTextContent(
+      'ERS instance, status RED on vmnwp02'
+    );
+  });
+
+  it('hides the link to the page already open', async () => {
+    const user = userEvent.setup();
+    const { container } = renderCluster({ route: '/clusters/nwp_cluster-id' });
+
+    expect(linksOf(container)).not.toContain('/clusters/nwp_cluster-id');
+
+    await user.click(tileButton('Host vmnwp01'));
+
+    expect(linksOf(panelOf('nwp_cluster'))).toContain('/hosts/vmnwp01-id');
+  });
+
+  it.each([
+    ['nwp_cluster-id', 'SAP system'],
+    ['hana_cluster_hdp-id', 'database'],
+  ])(
+    'explains the glyphs, the names and the failure path under the drawing of %s',
+    (clusterID, target) => {
+      renderCluster({ clusterID });
+
+      expect(
+        within(screen.getByRole('list', { name: 'Legend' }))
+          .getAllByRole('listitem')
+          .map(({ textContent }) => textContent)
+      ).toEqual([
+        'Passing',
+        'Warning',
+        'Critical',
+        'Green name opens its page',
+        `Path from a failing piece to its ${target}`,
+      ]);
+    }
+  );
+
+  it('shows the whole drawing', () => {
+    renderCluster();
+
+    const background = tileOf('nwp_cluster').querySelector('.tn-tile-bg');
+    const [x, y, width, height] = tileOf('nwp_cluster')
+      .closest('svg')
+      .getAttribute('viewBox')
+      .split(' ')
+      .map(Number);
+
+    expect(x).toBeLessThanOrEqual(0);
+    expect(y).toBeLessThanOrEqual(0);
+    expect(x + width).toBeGreaterThanOrEqual(
+      Number(background.getAttribute('width'))
+    );
+    expect(y + height).toBeGreaterThanOrEqual(
+      Number(background.getAttribute('height'))
+    );
+  });
+
+  it('draws a box for every SAP system of a multi-SID cluster, and the roles of each SID on its nodes', () => {
+    renderCluster({ lists: demoMultiSidLists() });
+
+    expect(
+      within(tileOf('nwp_cluster'))
+        .getAllByRole('link', { name: /^Go to [A-Z0-9]{3}$/ })
+        .map((link) => link.getAttribute('aria-label'))
+    ).toEqual(['Go to NWP', 'Go to NWQ']);
+    expect(tileButton('Instance ASCS 20 on vmnwp02')).toHaveTextContent(
+      'NWQ ASCS 20'
+    );
+    expect(tileButton('Instance ERS 30 on vmnwp01')).toHaveTextContent(
+      'NWQ ERS 30'
+    );
+  });
+
+  it('draws nothing for a cluster without details', () => {
+    const { container } = renderCluster({
+      lists: withNwpCluster(demoTopologyLists(), (cluster) => ({
+        ...cluster,
+        details: null,
+      })),
+    });
 
     expect(container).toBeEmptyDOMElement();
   });

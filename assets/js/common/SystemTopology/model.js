@@ -22,7 +22,7 @@ export const worst = (...healths) =>
 export const needsFixing = (health) =>
   health === 'critical' || health === 'warning';
 
-const STATUS_HEALTH = {
+export const STATUS_HEALTH = {
   green: 'passing',
   yellow: 'warning',
   red: 'critical',
@@ -46,7 +46,7 @@ const COLUMN = 62;
 const FRAME_BELOW = 15;
 const PAD_BOTTOM = 13;
 const BAND = { height: 44, label: 9, top: 12, gap: 6, clearance: 8 };
-const NEIGHBOUR = { w: 72, h: 22 };
+export const NEIGHBOUR = { w: 72, h: 22 };
 const SYSTEM_LAYOUT = {
   minWidth: TILE_MIN_WIDTH,
   column: COLUMN,
@@ -409,6 +409,7 @@ const withBand = (view, neighbours, label) => {
     instances: Object.values(other.nodes).filter(({ kind }) => kind === 'app')
       .length,
     tenant: other.sapSystem?.tenant || null,
+    to: `/sap_systems/${other.id}`,
     x: x0 + index * (NEIGHBOUR.w + BAND.gap),
     y,
     w: NEIGHBOUR.w,
@@ -553,5 +554,10 @@ export const buildTopologies = ({
     );
   });
 
-  return { systems, byID: keyBy(systems, 'id'), problems };
+  return {
+    systems,
+    byID: keyBy(systems, 'id'),
+    problems,
+    lists: { hosts, clusters, applicationInstances, databaseInstances },
+  };
 };

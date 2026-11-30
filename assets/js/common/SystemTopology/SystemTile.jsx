@@ -15,12 +15,12 @@ import {
   plural,
 } from './labels';
 
-const fit = (text = '', max = 99) =>
+export const fit = (text = '', max = 99) =>
   text.length > max ? `${text.slice(0, Math.max(max - 1, 1))}…` : text;
 
 const NO_SPOTLIGHT = new Set();
 
-const room = (width, charWidth) => Math.floor((width - 13) / charWidth);
+export const room = (width, charWidth) => Math.floor((width - 13) / charWidth);
 
 const ariaLabel = (node, system) => {
   switch (node.kind) {
@@ -262,7 +262,7 @@ function ClusterFrame({ node, isRoot, lit }) {
   );
 }
 
-function NeighbourBand({ band, lit }) {
+export function NeighbourBand({ band, lit }) {
   return (
     <g>
       <text className="tn-band-label" x={band.x} y={band.y} textAnchor="middle">
@@ -271,7 +271,10 @@ function NeighbourBand({ band, lit }) {
       {band.wires.map((wire) => (
         <line
           key={wire.key}
-          className={classNames('tn-nbr-wire', { 'tn-lit': lit })}
+          className={classNames('tn-nbr-wire', {
+            [`tn-cause tn-c-${wire.cause}`]: wire.cause,
+            'tn-lit': lit,
+          })}
           x1={wire.x1}
           y1={wire.y1}
           x2={wire.x2}
@@ -282,12 +285,17 @@ function NeighbourBand({ band, lit }) {
         <g
           key={box.id}
           className={classNames('tn-nbr', `tn-h-${box.health}`, {
+            'tn-nbr-static': !box.to,
             'tn-lit': lit,
           })}
-          data-goto={box.id}
-          role="link"
-          tabIndex={0}
-          aria-label={`Go to ${box.sid}`}
+          {...(box.to
+            ? {
+                'data-goto': box.to,
+                role: 'link',
+                tabIndex: 0,
+                'aria-label': `Go to ${box.sid}`,
+              }
+            : {})}
         >
           <rect
             className="tn-nb"
@@ -302,7 +310,7 @@ function NeighbourBand({ band, lit }) {
             {fit(box.sid, room(box.w, 3.6))}
           </text>
           <text className="tn-nsub" x={box.x + 4} y={box.y + 17.4}>
-            {fit(neighbourSub(box), Math.floor((box.w - 8) / 2.1))}
+            {fit(box.sub ?? neighbourSub(box), Math.floor((box.w - 8) / 2.1))}
           </text>
         </g>
       ))}

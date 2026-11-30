@@ -90,7 +90,7 @@ describe('SystemTile', () => {
 
       const box = screen.getByRole('link', { name: 'Go to S4Q' });
 
-      expect(box).toHaveAttribute('data-goto', 's4q-id');
+      expect(box).toHaveAttribute('data-goto', '/sap_systems/s4q-id');
       expect(box).toHaveAttribute('tabindex', '0');
       expect(box).toHaveTextContent('S4Q');
       expect(box).toHaveTextContent('2 instances, tenant HDQ');

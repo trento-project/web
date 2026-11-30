@@ -7,7 +7,7 @@ export const HOSTS_NODE = Object.freeze({ key: 'hosts', kind: 'hosts' });
 const PIECE_PREFIX = 'piece:';
 
 export const nodeOf = (system, nodeKey) => {
-  if (!nodeKey) return null;
+  if (!nodeKey || nodeKey === system.rootKey) return null;
   if (nodeKey === HOSTS_NODE.key) return HOSTS_NODE;
   if (nodeKey.startsWith(PIECE_PREFIX)) {
     const target = system.nodes[nodeKey.slice(PIECE_PREFIX.length)];
@@ -53,8 +53,11 @@ export const spotlightOf = (system, node) => {
   }
 };
 
-export const levelOf = (node) =>
-  node?.kind === 'host' || node?.kind === 'cluster' ? 2 : 1;
+export const levelOf = (node, system) =>
+  system?.mode !== 'cluster' &&
+  (node?.kind === 'host' || node?.kind === 'cluster')
+    ? 2
+    : 1;
 
 export const upFrom = (focus) =>
   focus.nodeKey || focus.problemKey ? NO_FOCUS : focus;

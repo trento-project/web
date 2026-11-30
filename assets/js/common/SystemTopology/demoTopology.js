@@ -27,6 +27,9 @@ const host = (hostname, params = {}) =>
     ...params,
   });
 
+const clusterHost = (hostname, clusterID, addresses) =>
+  host(hostname, { cluster_id: clusterID, ip_addresses: addresses });
+
 const appInstance = (sid, nr, features, hostname, status = 'green') =>
   sapSystemApplicationInstanceFactory.build({
     sap_system_id: `${sid.toLowerCase()}-id`,
@@ -85,8 +88,11 @@ const resource = (id, type, node, role = 'Started', params = {}) =>
 const ascsErsResources = (sid, ascs, ers, node1, node2, stoppedErs) => [
   resource('stonith-sbd', 'stonith:external/sbd', node1),
   resource(`rsc_ip_${sid}_ASCS${ascs}`, 'ocf::heartbeat:IPaddr2', node1),
+  resource(`rsc_fs_${sid}_ASCS${ascs}`, 'ocf::heartbeat:Filesystem', node1),
   resource(`rsc_sap_${sid}_ASCS${ascs}`, 'ocf::heartbeat:SAPInstance', node1),
+  resource(`rsc_socat_${sid}_ASCS${ascs}`, 'ocf::heartbeat:azure-lb', node1),
   resource(`rsc_ip_${sid}_ERS${ers}`, 'ocf::heartbeat:IPaddr2', node2),
+  resource(`rsc_fs_${sid}_ERS${ers}`, 'ocf::heartbeat:Filesystem', node2),
   resource(
     `rsc_sap_${sid}_ERS${ers}`,
     'ocf::heartbeat:SAPInstance',
@@ -94,23 +100,109 @@ const ascsErsResources = (sid, ascs, ers, node1, node2, stoppedErs) => [
     stoppedErs ? 'Stopped' : 'Started',
     stoppedErs ? { fail_count: 1000000 } : {}
   ),
+  resource(`rsc_socat_${sid}_ERS${ers}`, 'ocf::heartbeat:azure-lb', node2),
 ];
 
 const hanaResources = (sid, node1, node2) => [
   resource('stonith-sbd', 'stonith:external/sbd', node1),
-  resource(`rsc_ip_${sid}_HDB00`, 'ocf::heartbeat:IPaddr2', node1),
   resource(`rsc_SAPHana_${sid}_HDB00`, 'ocf::suse:SAPHana', node1, 'Master'),
   resource(`rsc_SAPHana_${sid}_HDB00`, 'ocf::suse:SAPHana', node2, 'Slave'),
+  resource(
+    `rsc_SAPHanaTopology_${sid}_HDB00`,
+    'ocf::suse:SAPHanaTopology',
+    node1
+  ),
+  resource(
+    `rsc_SAPHanaTopology_${sid}_HDB00`,
+    'ocf::suse:SAPHanaTopology',
+    node2
+  ),
+  resource(`rsc_ip_${sid}_HDB00`, 'ocf::heartbeat:IPaddr2', node1),
+  resource(`rsc_socat_${sid}_HDB00`, 'ocf::heartbeat:azure-lb', node1),
 ];
 
-const cluster = (name, type, health, resources) =>
-  clusterFactory.build({
+const ascsErsNode = (name, role, virtualIP, filesystem) => ({
+  name,
+  status: 'Online',
+  roles: [role],
+  virtual_ips: [virtualIP],
+  filesystems: [filesystem],
+  attributes: {},
+});
+
+const ascsErsSystem = (sid, [ascs, ers], [node1, node2], [vip1, vip2]) => ({
+  sid,
+  distributed: true,
+  filesystem_resource_based: true,
+  nodes: [
+    ascsErsNode(node1, 'ascs', vip1, `/usr/sap/${sid}/ASCS${ascs}`),
+    ascsErsNode(node2, 'ers', vip2, `/usr/sap/${sid}/ERS${ers}`),
+  ],
+});
+
+const ascsErsDetails = (sapSystems, resources) => ({
+  fencing_type: 'external/sbd',
+  maintenance_mode: false,
+  sbd_devices: [],
+  stopped_resources: [],
+  sap_systems: sapSystems,
+  resources,
+});
+
+const hanaNode = (name, site, hanaStatus, virtualIP) => ({
+  name,
+  site,
+  hana_status: hanaStatus,
+  status: 'Online',
+  virtual_ip: virtualIP,
+  indexserver_actual_role: 'master',
+  nameserver_actual_role: 'master',
+  is_majority_maker: false,
+  attributes: {},
+});
+
+const hanaDetails = (
+  [node1, node2],
+  [site1, site2],
+  virtualIP,
+  resources,
+  syncState = 'SOK'
+) => {
+  const srHealth = syncState === 'SOK' ? '4' : '1';
+  return {
+    architecture_type: 'classic',
+    hana_scenario: 'performance_optimized',
+    fencing_type: 'external/sbd',
+    maintenance_mode: false,
+    system_replication_mode: 'sync',
+    system_replication_operation_mode: 'logreplay',
+    secondary_sync_state: syncState,
+    sr_health_state: srHealth,
+    sites: [
+      { name: site1, state: 'Primary', sr_health_state: '4' },
+      { name: site2, state: 'Secondary', sr_health_state: srHealth },
+    ],
+    nodes: [
+      hanaNode(node1, site1, 'Primary', virtualIP),
+      hanaNode(node2, site2, 'Secondary', null),
+    ],
+    sbd_devices: [],
+    stopped_resources: [],
+    resources,
+  };
+};
+
+const cluster = (name, type, health, details) => ({
+  ...clusterFactory.build({
     id: `${name}-id`,
     name,
     type,
     health,
-    details: { resources },
-  });
+    provider: 'azure',
+    sap_instances: [],
+  }),
+  details,
+});
 
 // A landscape of seven SAP systems with failing, warning and passing pieces
 export const demoTopologyLists = () => ({
@@ -156,29 +248,33 @@ export const demoTopologyLists = () => ({
     dbInstance('HSD', 'vmhs4d01', {}, 'gray'),
   ],
   hosts: [
-    host('vmnwp01', { cluster_id: 'nwp_cluster-id' }),
-    host('vmnwp02', { cluster_id: 'nwp_cluster-id' }),
+    clusterHost('vmnwp01', 'nwp_cluster-id', ['10.80.1.21', '10.80.1.25']),
+    clusterHost('vmnwp02', 'nwp_cluster-id', ['10.80.1.22', '10.80.1.26']),
     host('vmnwpapp01'),
     host('vmnwpapp02'),
-    host('vmhdp01', { cluster_id: 'hana_cluster_hdp-id' }),
-    host('vmhdp02', { cluster_id: 'hana_cluster_hdp-id' }),
-    host('vms4pcs01', { cluster_id: 's4p_cluster-id' }),
-    host('vms4pcs02', { cluster_id: 's4p_cluster-id' }),
+    clusterHost('vmhdp01', 'hana_cluster_hdp-id', ['10.80.1.11', '10.80.1.13']),
+    clusterHost('vmhdp02', 'hana_cluster_hdp-id', ['10.80.1.12']),
+    clusterHost('vms4pcs01', 's4p_cluster-id', ['10.80.2.21', '10.80.2.25']),
+    clusterHost('vms4pcs02', 's4p_cluster-id', ['10.80.2.22', '10.80.2.26']),
     host('vms4papp01'),
-    host('vmhs4p01', { cluster_id: 'hana_cluster_hs4-id' }),
-    host('vmhs4p02', { cluster_id: 'hana_cluster_hs4-id' }),
+    clusterHost('vmhs4p01', 'hana_cluster_hs4-id', [
+      '10.80.2.11',
+      '10.80.2.13',
+    ]),
+    clusterHost('vmhs4p02', 'hana_cluster_hs4-id', ['10.80.2.12']),
     host('vmbwpapp01'),
     host('vmhbwp01', {
       cluster_id: 'hana_cluster_hbw-id',
+      ip_addresses: ['10.80.3.11', '10.80.3.13'],
       health: 'warning',
       saptune_status: { tuning_state: 'not compliant' },
     }),
-    host('vmhbwp02', { cluster_id: 'hana_cluster_hbw-id' }),
-    host('vmnwqcs01', { cluster_id: 'nwq_cluster-id' }),
-    host('vmnwqcs02', { cluster_id: 'nwq_cluster-id' }),
+    clusterHost('vmhbwp02', 'hana_cluster_hbw-id', ['10.80.3.12']),
+    clusterHost('vmnwqcs01', 'nwq_cluster-id', ['10.80.4.21', '10.80.4.25']),
+    clusterHost('vmnwqcs02', 'nwq_cluster-id', ['10.80.4.22', '10.80.4.26']),
     host('vmnwqapp01'),
-    host('vmhdq01', { cluster_id: 'hana_cluster_hdq-id' }),
-    host('vmhdq02', { cluster_id: 'hana_cluster_hdq-id' }),
+    clusterHost('vmhdq01', 'hana_cluster_hdq-id', ['10.80.4.11', '10.80.4.13']),
+    clusterHost('vmhdq02', 'hana_cluster_hdq-id', ['10.80.4.12']),
     host('vms4qapp01'),
     host('vmnwd01'),
     host('vms4d01', { health: 'critical', heartbeat: 'critical' }),
@@ -189,43 +285,162 @@ export const demoTopologyLists = () => ({
       'nwp_cluster',
       'ascs_ers',
       'critical',
-      ascsErsResources('NWP', '00', '10', 'vmnwp01', 'vmnwp02', true)
+      ascsErsDetails(
+        [
+          ascsErsSystem(
+            'NWP',
+            ['00', '10'],
+            ['vmnwp01', 'vmnwp02'],
+            ['10.80.1.25', '10.80.1.26']
+          ),
+        ],
+        ascsErsResources('NWP', '00', '10', 'vmnwp01', 'vmnwp02', true)
+      )
     ),
     cluster(
       'hana_cluster_hdp',
       'hana_scale_up',
       'passing',
-      hanaResources('HDP', 'vmhdp01', 'vmhdp02')
+      hanaDetails(
+        ['vmhdp01', 'vmhdp02'],
+        ['NBG', 'WDF'],
+        '10.80.1.13',
+        hanaResources('HDP', 'vmhdp01', 'vmhdp02')
+      )
     ),
     cluster(
       's4p_cluster',
       'ascs_ers',
       'passing',
-      ascsErsResources('S4P', '01', '11', 'vms4pcs01', 'vms4pcs02')
+      ascsErsDetails(
+        [
+          ascsErsSystem(
+            'S4P',
+            ['01', '11'],
+            ['vms4pcs01', 'vms4pcs02'],
+            ['10.80.2.25', '10.80.2.26']
+          ),
+        ],
+        ascsErsResources('S4P', '01', '11', 'vms4pcs01', 'vms4pcs02')
+      )
     ),
     cluster(
       'hana_cluster_hs4',
       'hana_scale_up',
       'passing',
-      hanaResources('HS4', 'vmhs4p01', 'vmhs4p02')
+      hanaDetails(
+        ['vmhs4p01', 'vmhs4p02'],
+        ['FRA1', 'FRA2'],
+        '10.80.2.13',
+        hanaResources('HS4', 'vmhs4p01', 'vmhs4p02')
+      )
     ),
     cluster(
       'hana_cluster_hbw',
       'hana_scale_up',
       'passing',
-      hanaResources('HBW', 'vmhbwp01', 'vmhbwp02')
+      hanaDetails(
+        ['vmhbwp01', 'vmhbwp02'],
+        ['LAB1', 'LAB2'],
+        '10.80.3.13',
+        hanaResources('HBW', 'vmhbwp01', 'vmhbwp02')
+      )
     ),
     cluster(
       'nwq_cluster',
       'ascs_ers',
       'passing',
-      ascsErsResources('NWQ', '00', '10', 'vmnwqcs01', 'vmnwqcs02')
+      ascsErsDetails(
+        [
+          ascsErsSystem(
+            'NWQ',
+            ['00', '10'],
+            ['vmnwqcs01', 'vmnwqcs02'],
+            ['10.80.4.25', '10.80.4.26']
+          ),
+        ],
+        ascsErsResources('NWQ', '00', '10', 'vmnwqcs01', 'vmnwqcs02')
+      )
     ),
     cluster(
       'hana_cluster_hdq',
       'hana_scale_up',
       'warning',
-      hanaResources('HDQ', 'vmhdq01', 'vmhdq02')
+      hanaDetails(
+        ['vmhdq01', 'vmhdq02'],
+        ['NBG', 'WDF'],
+        '10.80.4.13',
+        hanaResources('HDQ', 'vmhdq01', 'vmhdq02'),
+        'SFAIL'
+      )
     ),
   ],
 });
+
+const MOVED_TO_NWP_CLUSTER = {
+  '00': { hostname: 'vmnwp02', nr: '20', address: '10.80.1.27' },
+  10: { hostname: 'vmnwp01', nr: '30', address: '10.80.1.28' },
+};
+
+// The NWP cluster holding the ASCS and ERS of NWQ too, as a multi-SID cluster
+export const demoMultiSidLists = () => {
+  const lists = demoTopologyLists();
+  const nwqResources = ascsErsResources(
+    'NWQ',
+    '20',
+    '30',
+    'vmnwp02',
+    'vmnwp01'
+  ).filter(({ type }) => !type.startsWith('stonith'));
+  const movedTo = (instance) =>
+    instance.sid === 'NWQ' && MOVED_TO_NWP_CLUSTER[instance.instance_number];
+  const extraAddress = (hostname) =>
+    Object.values(MOVED_TO_NWP_CLUSTER).find(
+      (moved) => moved.hostname === hostname
+    )?.address;
+
+  return {
+    ...lists,
+    applicationInstances: lists.applicationInstances.map((instance) => {
+      const moved = movedTo(instance);
+      return moved
+        ? {
+            ...instance,
+            host_id: `${moved.hostname}-id`,
+            instance_number: moved.nr,
+          }
+        : instance;
+    }),
+    hosts: lists.hosts
+      .filter(({ cluster_id: id }) => id !== 'nwq_cluster-id')
+      .map((each) =>
+        extraAddress(each.hostname)
+          ? {
+              ...each,
+              ip_addresses: [...each.ip_addresses, extraAddress(each.hostname)],
+            }
+          : each
+      ),
+    clusters: lists.clusters
+      .filter(({ id }) => id !== 'nwq_cluster-id')
+      .map((each) =>
+        each.id === 'nwp_cluster-id'
+          ? {
+              ...each,
+              details: ascsErsDetails(
+                [
+                  ...each.details.sap_systems,
+                  ascsErsSystem(
+                    'NWQ',
+                    ['20', '30'],
+                    ['vmnwp02', 'vmnwp01'],
+                    ['10.80.1.27', '10.80.1.28']
+                  ),
+                ],
+                [...each.details.resources, ...nwqResources]
+              ),
+            }
+          : each
+      ),
+  };
+};

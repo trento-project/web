@@ -219,6 +219,172 @@
     filter 0.25s;
 }
 
+.tn-nbr.tn-nbr-static {
+  cursor: default;
+}
+.tn-nbr.tn-nbr-static .tn-nlab {
+  fill: #1f2a27;
+}
+.tn-nbr.tn-nbr-static:hover .tn-nb {
+  fill: #fcfdfc;
+  stroke: #8a99a3;
+  stroke-dasharray: 2.4 1.6;
+}
+.tn-nbr.tn-nbr-static:hover .tn-nlab {
+  text-decoration: none;
+}
+.tn-nbr-wire.tn-cause {
+  stroke-width: 1.1;
+  stroke-dasharray: 3 2.2;
+  animation: tn-flow 1s linear infinite;
+}
+.tn-nbr-wire.tn-c-critical {
+  stroke: #ef4444;
+}
+.tn-nbr-wire.tn-c-warning {
+  stroke: #eab308;
+}
+
+.tn-cframe .tn-fr {
+  fill: rgba(12, 50, 44, 0.025);
+  stroke: #b9c4bf;
+  stroke-width: 0.8;
+  stroke-dasharray: 3 2;
+}
+.tn-cframe.tn-h-warning .tn-fr {
+  stroke: #eab308;
+}
+.tn-cframe.tn-h-critical .tn-fr {
+  stroke: #ef4444;
+}
+.tn-cf-name {
+  font-size: 7.8px;
+  font-weight: 700;
+  fill: #1f2a27;
+}
+.tn-cf-type {
+  font-size: 5.6px;
+  fill: #4b5563;
+}
+.tn-cf-sum {
+  font-size: 5px;
+  fill: #6b7280;
+}
+.tn-blab {
+  font-size: 6px;
+  font-weight: 700;
+  fill: #1f2a27;
+}
+.tn-bsub {
+  font-size: 4.8px;
+  fill: #6b7280;
+}
+.tn-node.tn-ccard .tn-nb {
+  stroke-width: 0.8;
+}
+.tn-cname {
+  font-size: 6.6px;
+}
+.tn-crow-l,
+.tn-crow-v {
+  font-size: 5.2px;
+  fill: #6b7280;
+}
+.tn-crow-v {
+  fill: #1f2a27;
+}
+.tn-csep {
+  stroke: #e7ecea;
+  stroke-width: 0.6;
+}
+.tn-cres-h {
+  font-size: 5px;
+  font-weight: 700;
+  fill: #1f2a27;
+}
+.tn-cres,
+.tn-cres-s {
+  font-size: 5px;
+  fill: #1f2a27;
+}
+.tn-cres-s {
+  fill: #6b7280;
+}
+.tn-cres-s.tn-bad,
+.tn-pill-t.tn-bad {
+  fill: #b91c1c;
+}
+.tn-cres-s.tn-warn {
+  fill: #92400e;
+}
+.tn-pill {
+  fill: #f3f4f6;
+}
+.tn-pill.tn-bad {
+  fill: #fee2e2;
+}
+.tn-pill-t {
+  font-size: 4.6px;
+  fill: #4b5563;
+}
+.tn-goto {
+  cursor: pointer;
+  outline: none;
+  transition:
+    opacity 0.25s,
+    filter 0.25s;
+}
+.tn-goto .tn-nlab {
+  fill: #0e7e3c;
+}
+.tn-goto:hover .tn-nlab,
+.tn-goto:focus-visible .tn-nlab {
+  text-decoration: underline;
+}
+.tn-body.tn-spotlit .tn-goto:not(.tn-lit) {
+  opacity: 0.2;
+  filter: blur(0.6px) grayscale(0.7);
+}
+.tn-body.tn-hovering .tn-goto:not(.tn-hl) {
+  opacity: 0.28;
+}
+.tn-sr line {
+  stroke-width: 1;
+}
+.tn-sr polygon {
+  stroke: none;
+  fill: #c3ccc8;
+}
+.tn-sr text {
+  stroke: none;
+  font-size: 4.8px;
+  fill: #4b5563;
+}
+.tn-sr .tn-sr-lab {
+  font-weight: 700;
+}
+.tn-sr.tn-sr-passing {
+  stroke: #30ba78;
+}
+.tn-sr.tn-sr-passing polygon {
+  fill: #30ba78;
+}
+.tn-sr.tn-sr-warning {
+  stroke: #eab308;
+}
+.tn-sr.tn-sr-warning polygon {
+  fill: #eab308;
+}
+.tn-sr.tn-sr-critical {
+  stroke: #ef4444;
+}
+.tn-sr.tn-sr-critical polygon {
+  fill: #ef4444;
+}
+.tn-sr.tn-sr-critical .tn-sr-sub {
+  fill: #b91c1c;
+}
+
 .tn-card {
   fill: #fff;
   stroke-width: 3;
@@ -284,6 +450,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .tn-edge.tn-cause,
+  .tn-nbr-wire.tn-cause,
   .tn-legend-flow {
     animation: none;
   }

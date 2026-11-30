@@ -11,8 +11,11 @@ import React, {
   useState,
 } from 'react';
 import { useNavigate } from 'react-router';
+import { ASCS_ERS } from '@lib/model/clusters';
 
 import { hostCardBox } from './Cards';
+import ClusterTile from './ClusterTile';
+import { buildClusterView } from './clusterView';
 import { GlyphDefs, GlyphPrefixContext, HtmlGlyph } from './Glyph';
 import SystemTile from './SystemTile';
 import TopologyPanel from './TopologyPanel';
@@ -57,9 +60,9 @@ const pad = (box, factor) => ({
 });
 
 const viewBoxOf = (system, node) => {
-  if (node?.kind === 'host') return pad(hostCardBox(node), 1.3);
-  if (node?.kind === 'cluster') return pad(node, 1.12);
-  return systemBox(system);
+  if (levelOf(node, system) === 1) return systemBox(system);
+  if (node.kind === 'host') return pad(hostCardBox(node), 1.3);
+  return pad(node, 1.12);
 };
 
 const resolveFocus = (topologies, system, focus) => {
@@ -69,7 +72,12 @@ const resolveFocus = (topologies, system, focus) => {
   return focus;
 };
 
-const viewOf = (topologies, systemID, databaseID, sapSystemIDs) => {
+const viewOf = (topologies, systemID, databaseID, sapSystemIDs, clusterID) => {
+  if (clusterID)
+    return buildClusterView(
+      topologies.lists.clusters.find(({ id }) => id === clusterID),
+      topologies
+    );
   if (!databaseID) return topologies.byID[systemID];
   const users = sapSystemIDs
     .map((id) => topologies.byID[id])
@@ -144,7 +152,10 @@ const neighboursOf = (system, key) => {
 
 const LEGEND_HEALTHS = ['passing', 'warning', 'critical'];
 
-function Legend() {
+function Legend({ system }) {
+  const clusterMode = system.mode === 'cluster';
+  const target =
+    clusterMode && system.cluster.type !== ASCS_ERS ? 'database' : 'SAP system';
   return (
     <ul
       aria-label="Legend"
@@ -156,11 +167,17 @@ function Legend() {
           {HEALTH_LABELS[health]}
         </li>
       ))}
+      {clusterMode && (
+        <li className="flex items-center gap-1.5">
+          <b className="font-semibold text-jungle-green-500">Green name</b>{' '}
+          opens its page
+        </li>
+      )}
       <li className="flex items-center gap-1.5">
         <svg width="28" height="8" aria-hidden="true">
           <line className="tn-legend-flow" x1="0" y1="4" x2="28" y2="4" />
         </svg>
-        Path from a failing piece to its SAP system
+        {`Path from a failing piece to its ${target}`}
       </li>
     </ul>
   );
@@ -202,11 +219,12 @@ function SystemTopologyView({
   systemID,
   databaseID = null,
   sapSystemIDs = NO_IDS,
+  clusterID = null,
   initialNodeKey = null,
 }) {
   const system = useMemo(
-    () => viewOf(topologies, systemID, databaseID, sapSystemIDs),
-    [topologies, systemID, databaseID, sapSystemIDs]
+    () => viewOf(topologies, systemID, databaseID, sapSystemIDs, clusterID),
+    [topologies, systemID, databaseID, sapSystemIDs, clusterID]
   );
   const navigate = useNavigate();
   const glyphPrefix = `tn-g-${useId().replace(/[^\w-]/g, '')}`;
@@ -235,7 +253,7 @@ function SystemTopologyView({
     system && focus.problemKey
       ? problemOf(topologies, system, focus.problemKey)
       : null;
-  const level = levelOf(node);
+  const level = levelOf(node, system);
   const box = useMemo(
     () => (system ? viewBoxOf(system, node) : null),
     [system, node]
@@ -276,7 +294,7 @@ function SystemTopologyView({
   const activate = (element) => {
     const chip = element.closest('[data-goto]');
     if (chip) {
-      navigate(`/sap_systems/${chip.getAttribute('data-goto')}`);
+      navigate(chip.getAttribute('data-goto'));
       return;
     }
     if (element.closest('.tn-l2.tn-on')) return;
@@ -302,9 +320,10 @@ function SystemTopologyView({
     const body = svgRef.current.querySelector('.tn-body');
     const { keys, edgeKeys } = neighboursOf(system, key);
     body.classList.add('tn-hovering');
-    body.querySelectorAll('[data-key]').forEach((element) => {
-      if (keys.has(element.getAttribute('data-key')))
-        element.classList.add('tn-hl');
+    body.querySelectorAll('[data-key], [data-for]').forEach((element) => {
+      const elementKey =
+        element.getAttribute('data-key') || element.getAttribute('data-for');
+      if (keys.has(elementKey)) element.classList.add('tn-hl');
     });
     body.querySelectorAll('[data-edge]').forEach((element) => {
       if (edgeKeys.has(element.getAttribute('data-edge')))
@@ -349,6 +368,7 @@ function SystemTopologyView({
   const spotNode =
     nodeOf(system, keyOf(preview)) || nodeOf(system, keyOf(focus));
   const base = systemBox(system);
+  const Tile = system.mode === 'cluster' ? ClusterTile : SystemTile;
   const canvasBasis = base.w * MIN_SCALE + 2 * SCROLLER_PADDING;
 
   return (
@@ -393,7 +413,7 @@ function SystemTopologyView({
               onMouseLeave={onMouseLeave}
             >
               <GlyphDefs />
-              <SystemTile
+              <Tile
                 system={system}
                 issue={issueFor(system, topologies.problems)}
                 focusNode={level === 2 ? node.key : null}
@@ -401,7 +421,7 @@ function SystemTopologyView({
               />
             </svg>
           </div>
-          <Legend />
+          <Legend system={system} />
           <Tooltip ref={tipRef} />
         </div>
         <TopologyPanel

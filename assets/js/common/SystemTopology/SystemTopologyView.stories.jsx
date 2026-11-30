@@ -6,7 +6,7 @@ import { MemoryRouter } from 'react-router';
 import { userEvent, within } from 'storybook/test';
 
 import { buildTopologies } from './model';
-import { demoTopologyLists } from './demoTopology';
+import { demoMultiSidLists, demoTopologyLists } from './demoTopology';
 import SystemTopologyView from './SystemTopologyView';
 
 const topologies = buildTopologies(demoTopologyLists());
@@ -49,6 +49,11 @@ export default {
         'Identifiers of the SAP systems using the database, in the order of their boxes',
       control: { type: 'object' },
     },
+    clusterID: {
+      description:
+        'Identifier of a cluster to draw it with its nodes and what it protects, instead of one SAP system',
+      control: { type: 'text' },
+    },
   },
   args: {
     topologies,
@@ -75,6 +80,25 @@ export const DatabaseView = {
   args: {
     databaseID: 'hdq-id',
     sapSystemIDs: ['nwq-id', 's4q-id'],
+  },
+};
+
+export const HanaClusterView = {
+  args: {
+    clusterID: 'hana_cluster_hdp-id',
+  },
+};
+
+export const AscsErsClusterView = {
+  args: {
+    clusterID: 'nwp_cluster-id',
+  },
+};
+
+export const MultiSidClusterView = {
+  args: {
+    topologies: buildTopologies(demoMultiSidLists()),
+    clusterID: 'nwp_cluster-id',
   },
 };
 
