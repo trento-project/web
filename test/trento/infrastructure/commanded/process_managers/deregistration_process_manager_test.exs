@@ -777,6 +777,17 @@ defmodule Trento.Infrastructure.Commanded.ProcessManagers.DeregistrationProcessM
     end
   end
 
+  describe "error handling" do
+    test "should skip the pending commands when the cluster is not registered" do
+      assert {:skip, :continue_pending} ==
+               DeregistrationProcessManager.error(
+                 {:error, :cluster_not_registered},
+                 %MarkClusterHostStale{cluster_id: UUID.uuid4(), host_id: UUID.uuid4()},
+                 %{}
+               )
+    end
+  end
+
   defp reduce_events(events, initial_state) do
     Enum.reduce(events, {[], initial_state}, fn event, {commands, state} ->
       new_commands = DeregistrationProcessManager.handle(state, event)
