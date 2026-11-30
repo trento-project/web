@@ -81,6 +81,8 @@ context('Databases Overview', () => {
 
   describe('Deregistration', () => {
     beforeEach(() => {
+      // Starting the agent again is harmless, and a retried test needs the row.
+      databasesOverviewPage.restoreHdqDatabasePrimaryInstance();
       databasesOverviewPage.visit();
       databasesOverviewPage.expandHdqDatabaseRow();
     });
@@ -91,8 +93,6 @@ context('Databases Overview', () => {
     });
 
     describe('After restoring the primary instance', () => {
-      before(() => databasesOverviewPage.restoreHdqDatabasePrimaryInstance());
-
       it(`should display DB ${databasesOverviewPage.hdqDatabase.sid} again after restoring the primary instance`, () => {
         databasesOverviewPage.hdqDatabaseIsDisplayed();
       });
