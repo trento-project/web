@@ -4,12 +4,18 @@
 import React from 'react';
 import { useSelector } from 'react-redux';
 
-import { getSystemTopologies } from '@state/selectors/systemTopology';
+import {
+  getSystemTopologies,
+  isSystemTopologyLoading,
+} from '@state/selectors/systemTopology';
 
 import SystemTopologyView from './SystemTopologyView';
+import TopologyLoader from './TopologyLoader';
 
 function ClusterTopology({ clusterID }) {
   const topologies = useSelector(getSystemTopologies);
+  const loading = useSelector(isSystemTopologyLoading);
+  if (loading) return <TopologyLoader />;
   return (
     <SystemTopologyView
       key={clusterID}

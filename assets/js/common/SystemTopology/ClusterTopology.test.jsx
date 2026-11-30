@@ -59,6 +59,27 @@ describe('ClusterTopology', () => {
     ).toBeInTheDocument();
   });
 
+  it('shows a loader instead of the cluster while the lists load', () => {
+    const lists = demoTopologyLists();
+    const [ui] = withState(
+      <ClusterTopology clusterID="hana_cluster_hdp-id" />,
+      {
+        ...stateOf(lists),
+        clustersList: { clusters: lists.clusters, loading: true },
+      }
+    );
+    renderWithRouter(ui);
+
+    expect(screen.getByText('Loading topology...')).toBeInTheDocument();
+    expect(screen.queryByRole('group')).not.toBeInTheDocument();
+  });
+
+  it('shows no loader once the lists have loaded', () => {
+    renderCluster('hana_cluster_hdp-id');
+
+    expect(screen.queryByText('Loading topology...')).not.toBeInTheDocument();
+  });
+
   it('draws nothing for an unknown cluster', () => {
     const { container } = renderCluster('unknown-id');
 

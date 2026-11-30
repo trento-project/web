@@ -3,7 +3,11 @@
 
 import { demoTopologyLists } from '@common/SystemTopology/demoTopology';
 
-import { getDatabaseSapSystemIDs, getSystemTopologies } from './systemTopology';
+import {
+  getDatabaseSapSystemIDs,
+  getSystemTopologies,
+  isSystemTopologyLoading,
+} from './systemTopology';
 
 const stateOf = ({
   sapSystems,
@@ -20,6 +24,24 @@ const stateOf = ({
 
 describe('system topology selectors', () => {
   const state = stateOf(demoTopologyLists());
+
+  describe('isSystemTopologyLoading', () => {
+    it.each(['sapSystemsList', 'databasesList', 'hostsList', 'clustersList'])(
+      'is loading while %s loads',
+      (list) => {
+        expect(
+          isSystemTopologyLoading({
+            ...state,
+            [list]: { ...state[list], loading: true },
+          })
+        ).toBe(true);
+      }
+    );
+
+    it('is not loading once every list has loaded', () => {
+      expect(isSystemTopologyLoading(state)).toBe(false);
+    });
+  });
 
   describe('getSystemTopologies', () => {
     it('builds the topology of every SAP system', () => {

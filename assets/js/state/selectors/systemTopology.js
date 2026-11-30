@@ -6,6 +6,16 @@ import { sortBy } from 'lodash';
 
 import { RANK, buildTopologies } from '@common/SystemTopology/model';
 
+export const isSystemTopologyLoading = createSelector(
+  [
+    (state) => state.sapSystemsList.loading,
+    (state) => state.databasesList.loading,
+    (state) => state.hostsList.loading,
+    (state) => state.clustersList.loading,
+  ],
+  (...loading) => loading.some(Boolean)
+);
+
 export const getSystemTopologies = createSelector(
   [
     (state) => state.sapSystemsList.sapSystems,

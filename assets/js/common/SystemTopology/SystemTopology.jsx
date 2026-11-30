@@ -4,12 +4,18 @@
 import React from 'react';
 import { useSelector } from 'react-redux';
 
-import { getSystemTopologies } from '@state/selectors/systemTopology';
+import {
+  getSystemTopologies,
+  isSystemTopologyLoading,
+} from '@state/selectors/systemTopology';
 
 import SystemTopologyView from './SystemTopologyView';
+import TopologyLoader from './TopologyLoader';
 
 function SystemTopology({ sapSystemID, initialNodeKey = null }) {
   const topologies = useSelector(getSystemTopologies);
+  const loading = useSelector(isSystemTopologyLoading);
+  if (loading) return <TopologyLoader />;
   if (!topologies.byID[sapSystemID]) return null;
   return (
     <SystemTopologyView

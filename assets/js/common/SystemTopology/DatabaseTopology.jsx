@@ -7,9 +7,11 @@ import { shallowEqual, useSelector } from 'react-redux';
 import {
   getDatabaseSapSystemIDs,
   getSystemTopologies,
+  isSystemTopologyLoading,
 } from '@state/selectors/systemTopology';
 
 import SystemTopologyView from './SystemTopologyView';
+import TopologyLoader from './TopologyLoader';
 
 function DatabaseTopology({ databaseID }) {
   const topologies = useSelector(getSystemTopologies);
@@ -17,6 +19,9 @@ function DatabaseTopology({ databaseID }) {
     (state) => getDatabaseSapSystemIDs(state, databaseID),
     shallowEqual
   );
+  const loading = useSelector(isSystemTopologyLoading);
+
+  if (loading) return <TopologyLoader />;
 
   if (sapSystemIDs.length === 0)
     return <p>No SAP system uses this database.</p>;

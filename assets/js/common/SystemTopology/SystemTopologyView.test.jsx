@@ -1319,6 +1319,28 @@ describe('SystemTopology', () => {
     expect(panelHeading('NWQ', 'Database HDQ')).toBeInTheDocument();
   });
 
+  it('shows a loader instead of the topology while the lists load', () => {
+    const [statefulTopology] = withState(
+      <SystemTopology sapSystemID="nwq-id" />,
+      { ...state, hostsList: { ...state.hostsList, loading: true } }
+    );
+    renderWithRouter(statefulTopology);
+
+    expect(screen.getByText('Loading topology...')).toBeInTheDocument();
+    expect(screen.queryByRole('group')).not.toBeInTheDocument();
+  });
+
+  it('shows no loader once the lists have loaded', () => {
+    const [statefulTopology] = withState(
+      <SystemTopology sapSystemID="nwq-id" />,
+      state
+    );
+    renderWithRouter(statefulTopology);
+
+    expect(screen.queryByText('Loading topology...')).not.toBeInTheDocument();
+    expect(tileOf('NWQ')).toBeInTheDocument();
+  });
+
   it('shows nothing for an unknown SAP system', () => {
     const [statefulTopology] = withState(
       <SystemTopology sapSystemID="unknown-id" />,

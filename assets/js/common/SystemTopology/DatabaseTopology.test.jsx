@@ -60,6 +60,29 @@ describe('DatabaseTopology', () => {
     expect(boxesOf('HDQ')).toEqual(['Go to S4Q', 'Go to NWQ']);
   });
 
+  it('shows a loader, and no empty message, while the lists load', () => {
+    const lists = demoTopologyLists();
+    const [ui] = withState(<DatabaseTopology databaseID="lonely-id" />, {
+      ...stateOf(lists),
+      databasesList: { databaseInstances: [], loading: true },
+    });
+    renderWithRouter(ui);
+
+    expect(screen.getByText('Loading topology...')).toBeInTheDocument();
+    expect(
+      screen.queryByText('No SAP system uses this database.')
+    ).not.toBeInTheDocument();
+  });
+
+  it('draws the database, without a loader, once the lists have loaded', () => {
+    renderDatabase('hdq-id');
+
+    expect(screen.queryByText('Loading topology...')).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('group', { name: 'HDQ topology' })
+    ).toBeInTheDocument();
+  });
+
   it('says so when no SAP system uses the database', () => {
     renderDatabase('lonely-id');
 
