@@ -28,6 +28,9 @@ env:
   NODEJS_BC: "20.20.0"
   OPENAPI_DIFF_VERSION: "2.1.7" # https://github.com/OpenAPITools/openapi-diff/releases
   PHOTOFINISH_VERSION: "v1.4.2" # https://github.com/trento-project/photofinish/releases
+  # The Cypress jobs run web in dev mode. The dev code reloader serializes every
+  # request, so the agents' discovery posts would queue the UI's API calls.
+  TRENTO_CODE_RELOADER: "false"
   # barbecue runs the real trento-agent on fake SAP hosts for the Cypress jobs
   # (https://github.com/trento-project/barbecue, .github/actions/start-barbecue-fleet).
   # Until barbecue has a release, the barbecue job builds the CLI and the images of
