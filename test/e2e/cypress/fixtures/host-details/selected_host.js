@@ -8,7 +8,7 @@ export const selectedHost = {
   health: 'passing',
   clusterName: 'hana_cluster_3',
   clusterId: 'f39424aa-3dc0-5810-b6c9-b4327c7ea64e',
-  ipAddresses: '10.80.1.11/24, 10.80.1.13/24',
+  ipAddresses: '172.31.0.30/24, 10.80.1.11/24, 10.80.1.13/24',
   arch: 'x86_64',
   azureCloudDetails: {
     provider: 'Azure',
