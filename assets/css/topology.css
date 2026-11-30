@@ -1,0 +1,271 @@
+/*
+ * SPDX-FileCopyrightText: SUSE LLC
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+.tn-tile text {
+  font-family: inherit;
+}
+
+.tn-l2,
+.tn-body {
+  transition: opacity 0.35s;
+}
+
+.tn-tile-bg {
+  fill: #fff;
+  stroke: #dde3e0;
+  stroke-width: 1;
+}
+.tn-sid1 {
+  font-size: 11px;
+  font-weight: 700;
+  fill: #1f2a27;
+}
+.tn-prod1 {
+  font-size: 5.6px;
+  fill: #6b7280;
+}
+.tn-hl1 {
+  font-size: 6px;
+  fill: #4b5563;
+  font-weight: 700;
+}
+.tn-sep {
+  stroke: #e7ecea;
+  stroke-width: 1;
+}
+.tn-l2 {
+  opacity: 0;
+  pointer-events: none;
+}
+.tn-l2.tn-on {
+  opacity: 1;
+  pointer-events: auto;
+  cursor: default;
+}
+
+.tn-edge {
+  stroke: #c3ccc8;
+  stroke-width: 1;
+  fill: none;
+}
+.tn-edge.tn-sr {
+  stroke-width: 1.4;
+}
+.tn-edge.tn-cause {
+  stroke-width: 1.7;
+  stroke-dasharray: 3 2.2;
+  animation: tn-flow 1s linear infinite;
+}
+.tn-edge.tn-c-critical {
+  stroke: #ef4444;
+}
+.tn-edge.tn-c-warning {
+  stroke: #eab308;
+}
+@keyframes tn-flow {
+  to {
+    stroke-dashoffset: 10.4;
+  }
+}
+
+.tn-frame .tn-fr {
+  fill: rgba(12, 50, 44, 0.025);
+  stroke: #b9c4bf;
+  stroke-width: 0.8;
+  stroke-dasharray: 3 2;
+}
+.tn-frame.tn-h-warning .tn-fr {
+  stroke: #eab308;
+}
+.tn-frame.tn-h-critical .tn-fr {
+  stroke: #ef4444;
+}
+.tn-frame.tn-root .tn-fr {
+  stroke-width: 1.6;
+  stroke-dasharray: none;
+}
+.tn-flab {
+  font-size: 5.2px;
+  fill: #4b5563;
+  font-weight: 700;
+}
+
+.tn-node .tn-nb {
+  fill: #fff;
+  stroke: #98ddbc;
+  stroke-width: 1;
+}
+.tn-node.tn-h-warning .tn-nb {
+  stroke: #eab308;
+}
+.tn-node.tn-h-critical .tn-nb {
+  stroke: #ef4444;
+}
+.tn-node.tn-h-unknown .tn-nb {
+  stroke: #cbd5e1;
+}
+.tn-node.tn-tier .tn-nb {
+  fill: #f2f5f4;
+  stroke: none;
+}
+.tn-node.tn-tier.tn-h-warning .tn-nb {
+  stroke: #eab308;
+  stroke-width: 1;
+}
+.tn-node.tn-tier.tn-h-critical .tn-nb {
+  stroke: #ef4444;
+  stroke-width: 1;
+}
+.tn-halo {
+  fill: none;
+  stroke-width: 2.6;
+  opacity: 0.35;
+}
+.tn-root.tn-h-critical .tn-halo {
+  stroke: #ef4444;
+}
+.tn-root.tn-h-warning .tn-halo {
+  stroke: #eab308;
+}
+.tn-nlab,
+.tn-tlab {
+  font-size: 6.2px;
+  font-weight: 700;
+  fill: #1f2a27;
+}
+.tn-nsub {
+  font-size: 4.1px;
+  fill: #6b7280;
+}
+.tn-tsub {
+  font-size: 4.6px;
+  fill: #6b7280;
+}
+.tn-nsub.tn-bad {
+  fill: #b91c1c;
+}
+.tn-nsub.tn-warn {
+  fill: #92400e;
+}
+.tn-node,
+.tn-frame,
+.tn-edge {
+  outline: none;
+  transition:
+    opacity 0.25s,
+    filter 0.25s;
+}
+.tn-node:focus-visible .tn-nb,
+.tn-frame:focus-visible .tn-fr {
+  stroke: #2453ff;
+  stroke-width: 2;
+}
+.tn-body.tn-spotlit .tn-node:not(.tn-lit),
+.tn-body.tn-spotlit .tn-edge:not(.tn-lit),
+.tn-body.tn-spotlit .tn-frame:not(.tn-lit),
+.tn-body.tn-spotlit .tn-chiplink:not(.tn-lit) {
+  opacity: 0.2;
+  filter: blur(0.6px) grayscale(0.7);
+}
+.tn-shared-label {
+  font-size: 4.2px;
+  fill: #6b7280;
+}
+.tn-body.tn-hovering .tn-node:not(.tn-hl),
+.tn-body.tn-hovering .tn-edge:not(.tn-hl),
+.tn-body.tn-hovering .tn-frame:not(.tn-hl) {
+  opacity: 0.28;
+}
+
+.tn-chiplink {
+  cursor: pointer;
+}
+.tn-chiplink rect {
+  fill: #fff;
+  stroke: #eab308;
+  stroke-width: 0.6;
+}
+.tn-chiplink:hover rect {
+  fill: #fef9c3;
+}
+.tn-chiplink text {
+  font-size: 4.2px;
+  fill: #92400e;
+  font-weight: 700;
+}
+
+.tn-card {
+  fill: #fff;
+  stroke-width: 3;
+}
+.tn-card.tn-h-passing {
+  stroke: #98ddbc;
+}
+.tn-card.tn-h-warning {
+  stroke: #eab308;
+}
+.tn-card.tn-h-critical {
+  stroke: #ef4444;
+}
+.tn-card.tn-h-unknown {
+  stroke: #cbd5e1;
+}
+.tn-c-title {
+  font-size: 26px;
+  font-weight: 700;
+  fill: #1f2a27;
+}
+.tn-c-sub {
+  font-size: 14px;
+  fill: #6b7280;
+}
+.tn-c-lab {
+  font-size: 15px;
+  font-weight: 700;
+  fill: #1f2a27;
+}
+.tn-c-val {
+  font-size: 13.5px;
+  fill: #4b5563;
+}
+.tn-c-val.tn-sm {
+  font-size: 11.5px;
+  fill: #6b7280;
+}
+.tn-c-res {
+  font-size: 14px;
+  fill: #1f2a27;
+}
+.tn-c-sep {
+  stroke: #e7ecea;
+  stroke-width: 1.2;
+}
+.tn-c-col {
+  fill: #f7f9f8;
+  stroke: #e2e8e5;
+}
+
+.tn-legend-flow {
+  stroke: #ef4444;
+  stroke-width: 2;
+  stroke-dasharray: 4 3;
+  animation: tn-legend 1s linear infinite;
+}
+@keyframes tn-legend {
+  to {
+    stroke-dashoffset: 14;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tn-edge.tn-cause,
+  .tn-legend-flow {
+    animation: none;
+  }
+  .tn-l2,
+  .tn-body {
+    transition: none;
+  }
+}
