@@ -1687,3 +1687,58 @@ describe('GenericSystemDetails', () => {
     );
   });
 });
+
+describe('GenericSystemDetails topology', () => {
+  const renderDetails = (props = {}) =>
+    renderWithRouter(
+      <GenericSystemDetails
+        title="SAP System Details"
+        system={sapSystemFactory.build({
+          instances: sapSystemApplicationInstanceFactory.buildList(2),
+          hosts: hostFactory.buildList(2),
+        })}
+        type={APPLICATION_TYPE}
+        {...props}
+      />
+    );
+
+  it('shows the topology section above the layout', () => {
+    renderDetails({ topology: <div>topology content</div> });
+
+    const topology = screen.getByRole('heading', { name: 'Topology' });
+    const layout = screen.getByRole('heading', { name: 'Layout' });
+
+    expect(screen.getByText('topology content')).toBeInTheDocument();
+    expect(
+      topology.compareDocumentPosition(layout) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+  });
+
+  it('clips the topology to the rounded corners of its card', () => {
+    renderDetails({ topology: <div>topology content</div> });
+
+    expect(screen.getByText('topology content').parentElement).toHaveClass(
+      'rounded-lg',
+      'overflow-hidden'
+    );
+  });
+
+  it('draws the topology section as a card like the other sections', () => {
+    renderDetails({ topology: <div>topology content</div> });
+
+    expect(screen.getByText('topology content').parentElement).toHaveClass(
+      'bg-white',
+      'shadow',
+      'rounded-lg'
+    );
+  });
+
+  it('has no topology section without the prop', () => {
+    renderDetails();
+
+    expect(
+      screen.queryByRole('heading', { name: 'Topology' })
+    ).not.toBeInTheDocument();
+  });
+});
