@@ -287,12 +287,15 @@ defmodule Trento.SapSystems.Projections.SapSystemProjector do
       stale_at: stale_at
     },
     fn multi ->
-      changeset =
-        SapSystemReadModel
-        |> Repo.get!(sap_system_id)
-        |> SapSystemReadModel.changeset(%{stale_at: stale_at})
+      case Repo.get(SapSystemReadModel, sap_system_id) do
+        nil ->
+          multi
 
-      Ecto.Multi.update(multi, :sap_system, changeset)
+        sap_system ->
+          changeset = SapSystemReadModel.changeset(sap_system, %{stale_at: stale_at})
+
+          Ecto.Multi.update(multi, :sap_system, changeset)
+      end
     end
   )
 
@@ -301,12 +304,15 @@ defmodule Trento.SapSystems.Projections.SapSystemProjector do
       sap_system_id: sap_system_id
     },
     fn multi ->
-      changeset =
-        SapSystemReadModel
-        |> Repo.get!(sap_system_id)
-        |> SapSystemReadModel.changeset(%{stale_at: nil})
+      case Repo.get(SapSystemReadModel, sap_system_id) do
+        nil ->
+          multi
 
-      Ecto.Multi.update(multi, :sap_system, changeset)
+        sap_system ->
+          changeset = SapSystemReadModel.changeset(sap_system, %{stale_at: nil})
+
+          Ecto.Multi.update(multi, :sap_system, changeset)
+      end
     end
   )
 

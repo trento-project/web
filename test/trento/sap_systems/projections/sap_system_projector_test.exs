@@ -626,6 +626,31 @@ defmodule Trento.SapSystems.Projections.SapSystemProjectorTest do
     )
   end
 
+  test "should ignore SapSystemDataMarkedStale when the SAP system has no read model" do
+    sap_system_id = UUID.uuid4()
+
+    event = %SapSystemDataMarkedStale{
+      sap_system_id: sap_system_id,
+      stale_at: DateTime.utc_now()
+    }
+
+    ProjectorTestHelper.project(SapSystemProjector, event, "sap_system_projector")
+
+    assert nil == Repo.get(SapSystemReadModel, sap_system_id)
+    refute_broadcast "sap_system_stale_changed", _, 100
+  end
+
+  test "should ignore SapSystemDataMarkedInSync when the SAP system has no read model" do
+    sap_system_id = UUID.uuid4()
+
+    event = %SapSystemDataMarkedInSync{sap_system_id: sap_system_id}
+
+    ProjectorTestHelper.project(SapSystemProjector, event, "sap_system_projector")
+
+    assert nil == Repo.get(SapSystemReadModel, sap_system_id)
+    refute_broadcast "sap_system_stale_changed", _, 100
+  end
+
   describe "health details" do
     test "should update health details database_health and broadcast when SapSystemDatabaseHealthChanged event changes database_health" do
       %{id: sap_system_id} =
