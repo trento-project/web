@@ -321,6 +321,7 @@ jobs:
           for pattern in 'exited: shutdown' 'terminating' 'DBConnection'; do
             echo "web.log, lines matching '$pattern': $(grep -c -- "$pattern" "$RUNNER_TEMP/web.log" || true)"
           done
+          sed -i -E 's/eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/<jwt>/g' "$RUNNER_TEMP/web.log" || true
           if [ "$JOB_STATUS" != success ]; then
             echo "Last 40 lines of web.log:"
             tail -n 40 "$RUNNER_TEMP/web.log"
@@ -344,7 +345,7 @@ jobs:
           retention-days: 7
       - name: Upload the web diagnostics
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        if: failure()
+        if: failure() || cancelled()
         with:
           name: e2e-web-diagnostics-${{ matrix.container }}
           path: |
