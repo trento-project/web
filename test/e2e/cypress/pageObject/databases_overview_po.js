@@ -26,6 +26,12 @@ const nwqSystem = {
   ascsInstance: {
     id: '25677e37-fd33-5005-896c-9275b1284534',
   },
+  hostIds: [
+    '25677e37-fd33-5005-896c-9275b1284534', // vmnwqas01
+    '3711ea88-9ccc-5b07-8f9d-042be449d72b', // vmnwqas02
+    '098fc159-3ed6-58e7-91be-38fda8a833ea', // vmnwqas03
+    '81e9b629-c1e7-538f-bff1-47d3a6580522', // vmnwqas04
+  ],
 };
 
 const hddDatabase = {
@@ -35,6 +41,7 @@ const hddDatabase = {
     row: 0,
   },
   agentId: '13e8c25c-3180-5a9a-95c8-51ec38e50cfc',
+  primaryHost: 'vmhdbdev01',
 };
 
 // Selectors
@@ -178,51 +185,37 @@ export const clickCleanUpButton = () => {
 export const clickModalCleanUpButton = () => cy.get(cleanUpButtonModal).click();
 
 // API Interactions
-export const preloadTestData = () =>
-  basePage.preloadTestData({ isDataLoadedFunc: isTestDataLoaded });
+const hdqDatabaseHostIds = hdqDatabase.instances.map(({ id }) => id);
 
-const isTestDataLoaded = () =>
-  basePage.apiLogin().then(({ accessToken }) =>
-    cy
-      .request({
-        url: '/api/v1/sap_systems',
-        method: 'GET',
-        auth: {
-          bearer: accessToken,
-        },
-      })
-      .then(({ body }) => body.length !== 0)
-  );
+// Both hosts of the database stop first, as each running agent reports the
+// database again. Then web deregisters the primary.
+export const deregisterHdqDatabasePrimaryInstance = () => {
+  basePage.stopAgentsAndWaitForCriticalHeartbeats(hdqDatabaseHostIds);
+  return basePage.stopAgentsAndDeregisterHosts([hdqDatabase.instances[0].id]);
+};
 
-export const deregisterHdqDatabasePrimaryInstance = () =>
-  basePage.apiDeregisterHost(hdqDatabase.instances[0].id);
+// Every host of the SAP system stops first, as each running agent reports the
+// system again. Then web deregisters the host of the ASCS instance.
+export const deregisterNwqSystemAscsInstance = () => {
+  basePage.stopAgentsAndWaitForCriticalHeartbeats(nwqSystem.hostIds);
+  return basePage.stopAgentsAndDeregisterHosts([nwqSystem.ascsInstance.id]);
+};
 
-export const deregisterNwqSystemAscsInstance = () =>
-  basePage.apiDeregisterHost(nwqSystem.ascsInstance.id);
-
+// The agents of the database run, so its hosts are back in web.
 export const restoreHdqDatabasePrimaryInstance = () =>
-  basePage.loadScenario(`host-${hdqDatabase.instances[0].name}-restore`);
+  basePage.startAgentsAndWaitForHosts(hdqDatabaseHostIds);
 
 export const markHddDatabaseAsAbsent = () =>
-  basePage.loadScenario(
-    `sap-systems-overview-${hddDatabase.sid}-${hddDatabase.instance.instanceNumber}-absent`
-  );
+  cy.fleet.act('sap-instances-absent', { host: hddDatabase.primaryHost });
 
 export const markHddDatabaseAsPresent = () =>
-  basePage.loadScenario(
-    `sap-systems-overview-${hddDatabase.sid}-${hddDatabase.instance.instanceNumber}-present`
-  );
+  cy.fleet.act('sap-instances-present', { host: hddDatabase.primaryHost });
 
-export const startHddDatabaseAgentHeartbeat = () =>
-  basePage.startAgentsHeartbeat([hddDatabase.agentId]);
+export const startHddDatabaseAgent = () =>
+  cy.fleet.startAgent(hddDatabase.agentId);
 
-export const startAllDatabasesAgentsHeartbeat = () =>
-  apiGetDatabaseAgentIds().then((agentIds) =>
-    basePage.startAgentsHeartbeat(agentIds)
-  );
-
-export const stopHddDatabaseAgentHeartbeat = () =>
-  basePage.stopAgentsHeartbeat([hddDatabase.agentId]);
+export const stopHddDatabaseAgent = () =>
+  cy.fleet.stopAgent(hddDatabase.agentId);
 
 export const apiCreateUserWithDatabaseTagsAbilities = () =>
   basePage.apiCreateUserWithAbilities([
@@ -245,15 +238,6 @@ const apiGetDatabases = () =>
       },
     });
   });
-
-const apiGetDatabaseAgentIds = () =>
-  apiGetDatabases().then(({ body }) => [
-    ...new Set(
-      body.flatMap((database) =>
-        database.database_instances.map((instance) => instance.host_id)
-      )
-    ),
-  ]);
 
 export const apiRemoveAllDatabaseTags = () =>
   apiGetDatabases()

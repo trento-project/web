@@ -5,7 +5,7 @@ import * as databasesOverviewPage from '../pageObject/databases_overview_po';
 
 context('Databases Overview', () => {
   before(() => {
-    databasesOverviewPage.preloadTestData();
+    cy.fleet.reset();
     databasesOverviewPage.visit();
     databasesOverviewPage.validateUrl('/databases');
   });
@@ -115,8 +115,6 @@ context('Databases Overview', () => {
   describe('Instance deregistration', () => {
     before(() => databasesOverviewPage.expandHddDatabaseRow());
 
-    after(() => databasesOverviewPage.markHddDatabaseAsPresent());
-
     beforeEach(() => databasesOverviewPage.markHddDatabaseAsAbsent());
 
     it('should mark an instance as absent and restore it as present on received respective discovery messages', () => {
@@ -134,22 +132,19 @@ context('Databases Overview', () => {
 
   describe('Stale data', () => {
     before(() => {
-      databasesOverviewPage.startAllDatabasesAgentsHeartbeat();
+      cy.fleet.reset();
       databasesOverviewPage.visit();
       databasesOverviewPage.expandHddDatabaseRow();
     });
 
-    after(() => databasesOverviewPage.stopAgentsHeartbeat());
-
     it('should mark database data as stale when an agent composing the database stops reporting', () => {
-      databasesOverviewPage.stopHddDatabaseAgentHeartbeat();
+      databasesOverviewPage.stopHddDatabaseAgent();
       databasesOverviewPage.hddDatabaseDataIsMarkedAsStale();
       databasesOverviewPage.hddDatabaseInstanceRowIsMarkedAsStale();
     });
 
     it('should mark database data as sync when the agent starts reporting data again', () => {
-      databasesOverviewPage.startHddDatabaseAgentHeartbeat();
-      databasesOverviewPage.markHddDatabaseAsPresent();
+      databasesOverviewPage.startHddDatabaseAgent();
       databasesOverviewPage.hddDatabaseDataIsMarkedInSync();
       databasesOverviewPage.hddDatabaseInstanceRowIsMarkedInSync();
     });
@@ -187,10 +182,7 @@ context('Databases Overview', () => {
     });
 
     describe('Database instance clean up', () => {
-      before(() => {
-        databasesOverviewPage.markHddDatabaseAsPresent();
-        databasesOverviewPage.markHddDatabaseAsAbsent();
-      });
+      before(() => databasesOverviewPage.markHddDatabaseAsAbsent());
 
       it('should forbid database instance cleanup', () => {
         databasesOverviewPage.apiCreateUserWithoutAbilities();
