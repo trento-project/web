@@ -4,7 +4,7 @@
 
 This folder holds what barbecue needs from web:
 
-- `scenarios/<base>/scenario.yaml`: the landscapes that a spec loads as a whole fleet. Each file was generated from the payloads in `test/fixtures/scenarios/` with `barbecue import --photofinish`. Do not edit them by hand: import again.
+- `scenarios/<base>/scenario.yaml`: the landscapes that a spec loads as a whole fleet. Each file was generated from the matching payloads in `test/fixtures/scenarios/` (kept for the demo) with `barbecue import --photofinish`. Do not edit them by hand: import again. Photofinish now feeds only the demo and PR environments; the e2e suite uses barbecue.
   - `healthy-27-node-SAP-cluster`
   - `hana-scale-up-cost-opt`
   - `hana-scale-up-angi`

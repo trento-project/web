@@ -151,8 +151,7 @@ sap-system-java-start:
 # between the sites `primary_site` and `secondary_site`. SAPControl reports it GRAY.
 # hdbnsutil answers as a stopped instance does: offline, its role toward the other site
 # unknown, no site mappings, modes or tiers. systemReplicationStatus.py reports only the
-# local site id 0 (web 3.2.0 fixtures
-# test/fixtures/scenarios/hana-database-details/*_stopped.json).
+# local site id 0 (as in the web 3.2.0 `*_stopped.json` fixtures, since removed).
 sap-hana-instance-stopped:
   - set:
       path: 'hosts[name={{ params.host }}].sap.systems[sid={{ params.sid }}].instances[name={{ params.instance }}].system_instances[currentInstance=true].dispstatus'
