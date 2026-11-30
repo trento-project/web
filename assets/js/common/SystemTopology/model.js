@@ -29,7 +29,7 @@ const STATUS_HEALTH = {
   gray: 'unknown',
 };
 
-export const TILE_HEIGHT = 250;
+export const TILE_HEIGHT = 196;
 export const TILE_MIN_WIDTH = 400;
 export const ROW_Y = {
   sep: 48,

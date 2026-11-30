@@ -131,23 +131,20 @@ const neighboursOf = (system, key) => {
 };
 
 function Crumbs({ system, node, problem, onUp }) {
+  if (!node && !problem) return null;
   const separator = <span className="text-gray-400">/</span>;
   return (
     <nav
       aria-label="Zoom path"
       className="flex items-center gap-2 px-4 pt-3 text-sm"
     >
-      {node || problem ? (
-        <button
-          type="button"
-          onClick={onUp}
-          className="font-bold text-jungle-green-500"
-        >
-          {system.sid}
-        </button>
-      ) : (
-        <b>{system.sid}</b>
-      )}
+      <button
+        type="button"
+        onClick={onUp}
+        className="font-bold text-jungle-green-500"
+      >
+        {system.sid}
+      </button>
       {problem && (
         <>
           {separator}
@@ -333,7 +330,7 @@ function SystemTopologyView({ topologies, systemID, initialNodeKey = null }) {
           <div className="overflow-x-auto p-2">
             <svg
               ref={svgRef}
-              className="block mx-auto"
+              className="tn-canvas block mx-auto rounded-md"
               style={{
                 width: '100%',
                 minWidth: base.w * MIN_SCALE,
@@ -351,6 +348,14 @@ function SystemTopologyView({ topologies, systemID, initialNodeKey = null }) {
               onMouseLeave={onMouseLeave}
             >
               <GlyphDefs />
+              <rect
+                className="tn-grid"
+                x="-6000"
+                y="-6000"
+                width="14000"
+                height="14000"
+                fill={`url(#${glyphPrefix}-dots)`}
+              />
               <SystemTile
                 system={system}
                 issue={issuesOf(topologies).get(system.id)}

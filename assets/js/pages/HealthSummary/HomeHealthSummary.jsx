@@ -22,7 +22,11 @@ const HEALTH_PARAM = 'health';
 const buildHealthSummaryTableConfig = (renderSystemTopology) => ({
   collapsibleDetailRenderer: renderSystemTopology
     ? (row, { rowExpanded }) => (
-        <div className="w-0 min-w-full">
+        <div
+          className={classNames('w-0 min-w-full', {
+            'border-b border-gray-200': rowExpanded,
+          })}
+        >
           {rowExpanded && renderSystemTopology(row.id)}
         </div>
       )

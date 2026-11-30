@@ -3,6 +3,9 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+.tn-canvas {
+  background: #f4f6f5;
+}
 .tn-tile text {
   font-family: inherit;
 }
@@ -13,7 +16,7 @@
 }
 
 .tn-tile-bg {
-  fill: #fff;
+  fill: none;
   stroke: #dde3e0;
   stroke-width: 1;
 }

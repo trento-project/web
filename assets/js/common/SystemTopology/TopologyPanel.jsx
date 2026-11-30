@@ -3,6 +3,7 @@
 
 import React, { createContext, use, useMemo } from 'react';
 import { Link, useLocation } from 'react-router';
+import classNames from 'classnames';
 import { getClusterTypeLabel } from '@lib/model/clusters';
 
 import { HtmlGlyph } from './Glyph';
@@ -36,9 +37,14 @@ const useShownLink = (link) => {
   return link && link.to !== here ? link : null;
 };
 
-function Section({ title, children }) {
+function Section({ title, className, children }) {
   return (
-    <div className="px-5 py-4 border-b border-gray-200 last:border-b-0">
+    <div
+      className={classNames(
+        'px-5 py-4 border-b border-gray-200 last:border-b-0',
+        className
+      )}
+    >
       {title && (
         <h3 className="text-sm font-bold text-gray-600 mb-2">{title}</h3>
       )}
@@ -156,7 +162,7 @@ function DetailsLink({ link }) {
 function DetailsSection({ link }) {
   const shown = useShownLink(link);
   return shown ? (
-    <Section>
+    <Section className="sticky bottom-0 -mt-px border-t bg-white">
       <DetailsLink link={shown} />
     </Section>
   ) : null;
@@ -646,10 +652,10 @@ function TopologyPanel({ topologies, system, focus, onFocus, onPreview }) {
     <PanelContext value={context}>
       <aside
         aria-label={`${system.sid} details`}
-        className="grow basis-[340px] border-gray-200 bg-white [border-left-width:clamp(0px,(100cqw_-_var(--tn-canvas-basis)_-_340px)*999,1px)] [border-top-width:clamp(0px,(var(--tn-canvas-basis)_+_340px_-_100cqw)*999,1px)]"
+        className="relative grow basis-[340px] border-gray-200 bg-white [border-left-width:clamp(0px,(100cqw_-_var(--tn-canvas-basis)_-_340px)*999,1px)] [border-top-width:clamp(0px,(var(--tn-canvas-basis)_+_340px_-_100cqw)*999,1px)] [min-height:clamp(0px,(var(--tn-canvas-basis)_+_340px_-_100cqw)*999,24rem)]"
         onMouseLeave={() => onPreview(null)}
       >
-        {content}
+        <div className="absolute inset-0 overflow-y-auto">{content}</div>
       </aside>
     </PanelContext>
   );

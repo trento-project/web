@@ -521,6 +521,77 @@ describe('SystemTopologyView', () => {
     });
   });
 
+  it('shows no zoom path without a focus', async () => {
+    const user = userEvent.setup();
+    renderView('nwp-id');
+
+    expect(
+      screen.queryByRole('navigation', { name: 'Zoom path' })
+    ).not.toBeInTheDocument();
+
+    await user.click(panelButton('NWP', /^Hosts/));
+
+    expect(
+      screen.getByRole('navigation', { name: 'Zoom path' })
+    ).toHaveTextContent('NWP/Hosts');
+  });
+
+  it('fits the tile to its content', () => {
+    renderView('nwp-id');
+
+    const bottom = Math.max(
+      ...Object.values(topologies.byID['nwp-id'].nodes).map(
+        ({ y, h }) => y + h
+      )
+    );
+    const height = Number(
+      tileOf('NWP').querySelector('.tn-tile-bg').getAttribute('height')
+    );
+
+    expect(height - bottom).toBeGreaterThanOrEqual(8);
+    expect(height - bottom).toBeLessThanOrEqual(16);
+  });
+
+  it('keeps the details button in view while the panel scrolls', () => {
+    renderView('nwp-id');
+
+    const section = within(panelOf('NWP'))
+      .getByRole('link', { name: 'Open SAP system details' })
+      .closest('div.px-5');
+
+    expect(section).toHaveClass('sticky', 'bottom-0', 'bg-white');
+  });
+
+  it('scrolls the panel instead of growing the row', () => {
+    renderView('nwp-id');
+
+    const scroller = panelOf('NWP').firstElementChild;
+
+    expect(panelOf('NWP')).toHaveClass('relative');
+    expect(scroller).toHaveClass('absolute', 'inset-0', 'overflow-y-auto');
+    expect(scroller).toContainElement(panelHeading('NWP', 'NWP'));
+  });
+
+  it('draws the tile on a dotted canvas', () => {
+    renderView('nwp-id');
+
+    const tile = tileOf('NWP');
+    const svg = tile.closest('svg');
+    const grid = svg.querySelector('rect.tn-grid');
+
+    expect(svg).toHaveClass('tn-canvas');
+    expect(grid).not.toBeNull();
+
+    const [, patternID] = grid.getAttribute('fill').match(/^url\(#(.+)\)$/);
+    const pattern = document.getElementById(patternID);
+
+    expect(pattern.tagName.toLowerCase()).toBe('pattern');
+    expect(svg).toContainElement(pattern);
+    expect(
+      grid.compareDocumentPosition(tile) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+  });
+
   it('shows the whole tile of the SAP system', () => {
     renderView('nwp-id');
 

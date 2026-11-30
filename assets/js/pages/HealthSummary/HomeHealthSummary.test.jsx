@@ -222,6 +222,19 @@ describe('HomeHealthSummary component', () => {
       );
     });
 
+    it('separates an expanded row from the next one', async () => {
+      const user = userEvent.setup();
+      renderWithTopology();
+      const [{ id }] = homeHealthSummaryData;
+
+      await user.click(screen.getAllByLabelText('collapsible-icon-cell')[0]);
+
+      expect(screen.getByTestId(`topology-${id}`).parentElement).toHaveClass(
+        'border-b',
+        'border-gray-200'
+      );
+    });
+
     it('shows the expand arrow on collapsed rows', () => {
       renderWithTopology();
 
