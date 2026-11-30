@@ -45,7 +45,7 @@ So `99` reaches a template as the number 99, and `09` as the text `09`. A number
 
 ### Version of barbecue
 
-The CI jobs install the barbecue release named by `BARBECUE_VERSION` in `.github/workflows/ci.yaml` and `.github/workflows/e2e-flaky-tests-detection.yaml`. The `.github/actions/start-barbecue-fleet` action downloads the CLI from the [GitHub release](https://github.com/trento-project/barbecue/releases), checks it against `sha256sums.txt` and runs `barbecue --version`. `barbecue up` then pulls the images of the same version from `ghcr.io/trento-project` (`BARBECUE_IMAGES`; leave `BARBECUE_IMAGES_TAG` unset). To use a newer release, change `BARBECUE_VERSION` in both workflows.
+The CI jobs install the barbecue release named by `BARBECUE_VERSION` in `.github/workflows/ci.yaml` and `.github/workflows/e2e-flaky-tests-detection.yaml`. The `.github/actions/start-barbecue-fleet` action downloads the CLI from the [GitHub release](https://github.com/trento-project/barbecue/releases), checks it against the pinned `BARBECUE_SHA256` and runs `barbecue --version`. `barbecue up` then pulls the images of the same version from `ghcr.io/trento-project` (`BARBECUE_IMAGES`; leave `BARBECUE_IMAGES_TAG` unset). The action pulls the two images by the pinned `BARBECUE_CONTROLLER_DIGEST` and `BARBECUE_FAKEHOST_DIGEST` and tags them with the names barbecue expects, so the mutable tags are never resolved. To use a newer release, change `BARBECUE_VERSION` and the three pins in both workflows: the checksum is in the `sha256sums.txt` of the release, the digests are those of the image indexes on `ghcr.io/trento-project`.
 
 ### Local runs
 

@@ -31,8 +31,17 @@ env:
   # The release of barbecue that the start-barbecue-fleet action installs. Its
   # images come from the registry in BARBECUE_IMAGES, with the tag of the release.
   # To use a newer release, change BARBECUE_VERSION
-  # (https://github.com/trento-project/barbecue/releases).
+  # (https://github.com/trento-project/barbecue/releases) and the three pins below
+  # with it. The action checks the content against them, not only the name:
+  # BARBECUE_SHA256 is the line of barbecue-x86_64-unknown-linux-gnu.tar.gz in the
+  # sha256sums.txt of the release. The two digests are the digests of the image index
+  # on ghcr.io/trento-project for barbecue-controller:<version> and
+  # barbecue-fakehost:<version>-agent-<agent version> (package pages or
+  # `docker buildx imagetools inspect <image>`).
   BARBECUE_VERSION: "0.1.0-rc.1"
+  BARBECUE_SHA256: "7dd23824982af01923c49a28826bf318529c351486e1dbcea56c59d2c9476fd5"
+  BARBECUE_CONTROLLER_DIGEST: "sha256:70640cc791ced43878da14bbf3cc2a2c118d80d15fc2773835677f4b7294e99a"
+  BARBECUE_FAKEHOST_DIGEST: "sha256:8373cc271d303985793d71dc926a8e94be6e7ce88be9ba154db6146878a979fc"
   BARBECUE_IMAGES: ghcr.io/trento-project
   BARBECUE_PROJECT: e2e
 
