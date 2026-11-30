@@ -33,4 +33,16 @@ A spec puts the fleet in a known state with a reset, then changes it with a name
 - `sap-`: `sap.yaml`, the SAP system and database specs.
 - `alerting-`: `alerting.yaml`, the alerting spec.
 
-For a local run, set `BARBECUE_STATE_DIR` to a folder outside the repository. Cypress runs from `test/e2e`, and barbecue would otherwise create `.barbecue` in the current folder.
+### Parameter types
+
+`cy.fleet.act` passes each parameter as `--param name=value`, and barbecue types the value:
+
+- `true` and `false` become booleans.
+- An integer without a leading zero, a `+` or a `-0` becomes a number, for example `99`.
+- Everything else is text, for example `09`, `D02` or `not compliant`.
+
+So `99` reaches a template as the number 99, and `09` as the text `09`. A number that must keep its leading zero, such as an instance number, is passed as a string of two digits, and a template must not calculate with it.
+
+### Local runs
+
+A local run needs `BARBECUE_STATE_DIR` when the default state folder is not writable. Even then, set it to a folder outside the repository: Cypress runs from `test/e2e`, and barbecue would otherwise create `.barbecue` in the current folder. The Cypress expose value `barbecue_state_dir` does the same for the CLI that `cy.fleet` starts.
