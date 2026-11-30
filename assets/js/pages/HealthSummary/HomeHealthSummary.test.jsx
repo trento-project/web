@@ -184,6 +184,72 @@ describe('HomeHealthSummary component', () => {
     });
   });
 
+  describe('expandable rows', () => {
+    const renderWithTopology = () => {
+      const renderSystemTopology = jest.fn((id) => (
+        <div data-testid={`topology-${id}`} />
+      ));
+      renderWithRouter(
+        <HomeHealthSummary
+          sapSystemsHealth={homeHealthSummaryData}
+          loading={false}
+          renderSystemTopology={renderSystemTopology}
+        />
+      );
+      return renderSystemTopology;
+    };
+
+    it('expands a row into the topology of its SAP system', async () => {
+      const user = userEvent.setup();
+      renderWithTopology();
+      const [{ id }] = homeHealthSummaryData;
+
+      await user.click(screen.getAllByLabelText('collapsible-icon-cell')[0]);
+
+      expect(screen.getByTestId(`topology-${id}`)).toBeInTheDocument();
+    });
+
+    it('keeps a wide topology from widening the table', async () => {
+      const user = userEvent.setup();
+      renderWithTopology();
+      const [{ id }] = homeHealthSummaryData;
+
+      await user.click(screen.getAllByLabelText('collapsible-icon-cell')[0]);
+
+      expect(screen.getByTestId(`topology-${id}`).parentElement).toHaveClass(
+        'w-0',
+        'min-w-full'
+      );
+    });
+
+    it('shows the expand arrow on collapsed rows', () => {
+      renderWithTopology();
+
+      screen
+        .getAllByLabelText('collapsible-icon-cell')
+        .forEach((cell) => expect(cell.querySelector('svg')).not.toBeNull());
+    });
+
+    it('renders no topology for collapsed rows', () => {
+      const renderSystemTopology = renderWithTopology();
+
+      expect(renderSystemTopology).not.toHaveBeenCalled();
+    });
+
+    it('keeps the rows plain without the prop', () => {
+      renderWithRouter(
+        <HomeHealthSummary
+          sapSystemsHealth={homeHealthSummaryData}
+          loading={false}
+        />
+      );
+
+      expect(
+        screen.queryByLabelText('collapsible-icon-cell')
+      ).not.toBeInTheDocument();
+    });
+  });
+
   describe('health box filter behaviour', () => {
     it('should put the filters values in the query string when health filters are selected', async () => {
       const user = userEvent.setup();
