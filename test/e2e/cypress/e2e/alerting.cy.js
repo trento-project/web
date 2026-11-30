@@ -18,22 +18,22 @@ context('Email Alerting feature', () => {
   describe('Receive alerting emails when specific actions trigger them', () => {
     it('Receive email when host health goes critical', () => {
       alertingPage.triggerHostAlertingEmail();
-      alertingPage.ex;
+      alertingPage.emailIsReceived(alertingPage.hostSubject);
     });
 
     it('Receive email when cluster health goes critical', () => {
       alertingPage.triggerClusterAlertingEmail();
-      alertingPage.ex;
+      alertingPage.emailIsReceived(alertingPage.clusterSubject);
     });
 
     it('Receive email when SAP System health goes critical', () => {
       alertingPage.triggerSapSystemAlertingEmail();
-      alertingPage.ex;
+      alertingPage.emailIsReceived(alertingPage.sapSystemSubject);
     });
 
     it('Receive email when Database health goes critical', () => {
       alertingPage.triggerDatabaseAlertingEmail();
-      alertingPage.ex;
+      alertingPage.emailIsReceived(alertingPage.databaseSubject);
     });
 
     it('Receive email when the host heartbeat fails', () => {
@@ -66,7 +66,7 @@ context('Email Alerting feature', () => {
       alertingPage.visit('/settings');
       alertingPage.triggerTestEmail();
       alertingPage.testEmailSentToasterIsDisplayed();
-      alertingPage.ex;
+      alertingPage.emailIsReceived(alertingPage.testEmailSubject);
     });
   });
 
