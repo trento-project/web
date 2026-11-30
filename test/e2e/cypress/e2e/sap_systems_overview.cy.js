@@ -148,8 +148,9 @@ context('SAP Systems Overview', () => {
   });
 
   describe('Health and statuses are updated', () => {
-    beforeEach(() => cy.fleet.reset());
-
+    // A SAP system shows the worst health of its instances, and each status
+    // test changes a different instance. In this order each status still wins
+    // over the ones before it, so the tests need no reset between them.
     ['GREEN', 'YELLOW', 'RED', 'GRAY'].forEach((status, index) => {
       it(`should have expected health in SAP system and instance when a ${status} status is received`, () => {
         sapSystemsOverviewPage.expandNwdSapSystem();
@@ -161,10 +162,15 @@ context('SAP Systems Overview', () => {
       });
     });
 
-    it('should have RED health in SAP system when HANA instance with RED status is received', () => {
-      sapSystemsOverviewPage.expandNwdSapSystem();
-      sapSystemsOverviewPage.hddPrimaryReportsRedStatus();
-      sapSystemsOverviewPage.sapSystemHealthChangesToRedAsExpected();
+    describe('HANA instance', () => {
+      // The GRAY instance of the previous test would make the system health unknown.
+      before(() => cy.fleet.reset());
+
+      it('should have RED health in SAP system when HANA instance with RED status is received', () => {
+        sapSystemsOverviewPage.expandNwdSapSystem();
+        sapSystemsOverviewPage.hddPrimaryReportsRedStatus();
+        sapSystemsOverviewPage.sapSystemHealthChangesToRedAsExpected();
+      });
     });
   });
 
@@ -177,7 +183,6 @@ context('SAP Systems Overview', () => {
 
   describe('Move application instance', () => {
     beforeEach(() => {
-      cy.fleet.reset();
       sapSystemsOverviewPage.systemNwdIsVisible();
       sapSystemsOverviewPage.expandSystemToRemove();
     });
@@ -231,8 +236,11 @@ context('SAP Systems Overview', () => {
   });
 
   describe('Instance deregistration', () => {
+    // The first test restores the instance that it marks absent, so only the
+    // second one needs the state of the first one.
+    before(() => cy.fleet.reset());
+
     beforeEach(() => {
-      cy.fleet.reset();
       sapSystemsOverviewPage.sapSystemNwdIsDisplayed();
       sapSystemsOverviewPage.expandNwdSapSystem();
     });
@@ -262,10 +270,7 @@ context('SAP Systems Overview', () => {
   });
 
   describe('Stale data', () => {
-    before(() => {
-      cy.fleet.reset();
-      sapSystemsOverviewPage.visit();
-    });
+    before(() => cy.fleet.reset());
 
     beforeEach(() => sapSystemsOverviewPage.expandNwdSapSystem());
 
@@ -295,8 +300,6 @@ context('SAP Systems Overview', () => {
   });
 
   describe('Forbidden actions', () => {
-    before(() => cy.fleet.reset());
-
     beforeEach(() => {
       sapSystemsOverviewPage.apiRemoveAllSapSystemsTags();
       sapSystemsOverviewPage.apiSetTagNwdSystem();

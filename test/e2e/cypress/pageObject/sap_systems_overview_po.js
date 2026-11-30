@@ -28,15 +28,8 @@ const sapSystemNwd = {
     sid: 'HDD',
     agentId: '13e8c25c-3180-5a9a-95c8-51ec38e50cfc',
     instance: {
-      instanceNumber: '10',
       row: 0,
     },
-  },
-  messageserverInstance: {
-    instanceNumber: '00',
-  },
-  appInstance: {
-    instanceNumber: '01',
   },
   applicationInstances: [
     {
@@ -48,42 +41,20 @@ const sapSystemNwd = {
       id: '1b0e9297-97dd-55d6-9874-8efde4d84c90',
     },
   ],
-  hostIds: [
-    '7269ee51-5007-5849-aaa7-7c4a98b0c9ce', // vmnwdev01
-    'fb2c6b8a-9915-5969-a6b7-8b5a42de1971', // vmnwdev02
-    '9a3ec76a-dd4f-5013-9cf0-5eb4cf89898f', // vmnwdev03
-    '1b0e9297-97dd-55d6-9874-8efde4d84c90', // vmnwdev04
-  ],
 };
 
 const sapSystemNwp = {
   sid: 'NWP',
   hanaPrimary: {
-    name: 'vmhdbprd01',
-    id: '9cd46919-5f19-59aa-993e-cf3736c71053',
+    id: '9cd46919-5f19-59aa-993e-cf3736c71053', // vmhdbprd01
   },
-  hostIds: [
-    '116d49bd-85e1-5e59-b820-83f66db8800c', // vmnwprd01
-    '4b30a6af-4b52-5bda-bccb-f2248a12c992', // vmnwprd02
-    'a3297d85-5e8b-5ac5-b8a3-55eebc2b8d12', // vmnwprd03
-    '0fc07435-7ee2-54ca-b0de-fb27ffdc5deb', // vmnwprd04
-    '9cd46919-5f19-59aa-993e-cf3736c71053', // vmhdbprd01
-    'b767b3e9-e802-587e-a442-541d093b86b9', // vmhdbprd02
-  ],
 };
 
 const sapSystemNwq = {
   sid: 'NWQ',
   messageserverInstance: {
-    name: 'vmnwqas01',
-    id: '25677e37-fd33-5005-896c-9275b1284534',
+    id: '25677e37-fd33-5005-896c-9275b1284534', // vmnwqas01
   },
-  hostIds: [
-    '25677e37-fd33-5005-896c-9275b1284534', // vmnwqas01
-    '3711ea88-9ccc-5b07-8f9d-042be449d72b', // vmnwqas02
-    '098fc159-3ed6-58e7-91be-38fda8a833ea', // vmnwqas03
-    '81e9b629-c1e7-538f-bff1-47d3a6580522', // vmnwqas04
-  ],
 };
 
 // The hosts that sap-system-java-start adds to the fleet.
@@ -113,7 +84,7 @@ const nwdInstanceByStatus = {
 };
 
 // A fleet host with a free SAPControl socket for the diagnostics agent.
-const diagnosticsAgentFleet = { host: 'vmnwdev04', instance: 99 };
+const diagnosticsAgentFleet = { host: 'vmnwdev04', number: '99' };
 
 const instancesData = availableSAPSystems.flatMap((system) => system.instances);
 
@@ -561,29 +532,27 @@ const apiDeregisterInstance = (sapSystemdId, hostId, instanceNumber) => {
   });
 };
 
-// Every host of the SAP system stops first, as each running agent reports the
-// system again. Then web deregisters the host.
-export const apiDeregisterNwpHost = () => {
-  basePage.stopAgentsAndWaitForCriticalHeartbeats(sapSystemNwp.hostIds);
-  return basePage.stopAgentsAndDeregisterHosts([sapSystemNwp.hanaPrimary.id]);
-};
+// Only the agents of the deregistered hosts stop: the other hosts cannot register
+// the system again. Web registers a SAP system again only from a message server
+// plus an ABAP or J2EE instance, and a database only from a non-secondary
+// instance.
+export const apiDeregisterNwpHost = () =>
+  basePage.stopAgentsAndDeregisterHosts([sapSystemNwp.hanaPrimary.id]);
 
-export const apiDeregisterNwqHost = () => {
-  basePage.stopAgentsAndWaitForCriticalHeartbeats(sapSystemNwq.hostIds);
-  return basePage.stopAgentsAndDeregisterHosts([
+export const apiDeregisterNwqHost = () =>
+  basePage.stopAgentsAndDeregisterHosts([
     sapSystemNwq.messageserverInstance.id,
   ]);
-};
 
-export const apiDeregisterNwdInstances = () => {
-  basePage.stopAgentsAndWaitForCriticalHeartbeats(sapSystemNwd.hostIds);
-  return basePage.stopAgentsAndDeregisterHosts(
-    sapSystemNwd.applicationInstances.map(({ id }) => id)
-  );
-};
+const nwdApplicationHostIds = sapSystemNwd.applicationInstances.map(
+  ({ id }) => id
+);
+
+export const apiDeregisterNwdInstances = () =>
+  basePage.stopAgentsAndDeregisterHosts(nwdApplicationHostIds);
 
 export const startNwdSystemAgents = () =>
-  basePage.startAgentsAndWaitForHosts(sapSystemNwd.hostIds);
+  basePage.startAgentsAndWaitForHosts(nwdApplicationHostIds);
 
 export const markNwdInstance01Absent = () =>
   cy.fleet.act('sap-instances-absent', {

@@ -10,10 +10,7 @@ context('Databases Overview', () => {
     databasesOverviewPage.validateUrl('/databases');
   });
 
-  beforeEach(() => {
-    cy.clearAllSessionStorage();
-    databasesOverviewPage.restoreHdqDatabasePrimaryInstance();
-  });
+  beforeEach(() => cy.clearAllSessionStorage());
 
   describe('Persistent filters', () => {
     const sid = databasesOverviewPage.hdqDatabase.sid;
@@ -93,22 +90,26 @@ context('Databases Overview', () => {
       databasesOverviewPage.hdqDatabaseIsNotDisplayed();
     });
 
-    it(`should display DB ${databasesOverviewPage.hdqDatabase.sid} again after restoring the primary instance`, () => {
-      databasesOverviewPage.hdqDatabaseIsDisplayed();
-    });
+    describe('After restoring the primary instance', () => {
+      before(() => databasesOverviewPage.restoreHdqDatabasePrimaryInstance());
 
-    it(`should include both instances in DB ${databasesOverviewPage.hdqDatabase.sid} after restoring the primary instance`, () => {
-      databasesOverviewPage.bothDatabaseInstancesAreDisplayed();
-    });
+      it(`should display DB ${databasesOverviewPage.hdqDatabase.sid} again after restoring the primary instance`, () => {
+        databasesOverviewPage.hdqDatabaseIsDisplayed();
+      });
 
-    it('should show the ACTIVE pill in the right host', () => {
-      databasesOverviewPage.activePillIsDisplayedInTheRightHost();
-    });
+      it(`should include both instances in DB ${databasesOverviewPage.hdqDatabase.sid} after restoring the primary instance`, () => {
+        databasesOverviewPage.bothDatabaseInstancesAreDisplayed();
+      });
 
-    it('should not deregister database instances if the SAP system using the database is deregistered', () => {
-      databasesOverviewPage.deregisterNwqSystemAscsInstance();
-      databasesOverviewPage.deletedSapSystemToasterIsDisplayed();
-      databasesOverviewPage.databaseInstancesAreStillTheSame();
+      it('should show the ACTIVE pill in the right host', () => {
+        databasesOverviewPage.activePillIsDisplayedInTheRightHost();
+      });
+
+      it('should not deregister database instances if the SAP system using the database is deregistered', () => {
+        databasesOverviewPage.deregisterNwqSystemAscsInstance();
+        databasesOverviewPage.deletedSapSystemToasterIsDisplayed();
+        databasesOverviewPage.databaseInstancesAreStillTheSame();
+      });
     });
   });
 

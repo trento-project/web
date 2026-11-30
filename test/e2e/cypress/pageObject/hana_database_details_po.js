@@ -380,7 +380,7 @@ export const loadNewSapInstance = () =>
     host: databaseFleet.secondary,
     sid: databaseFleet.sid,
     name: 'HDB11',
-    number: 11,
+    number: '11',
     virtual_host: databaseFleet.secondary,
     features: 'HDB|HDB_WORKER',
   });

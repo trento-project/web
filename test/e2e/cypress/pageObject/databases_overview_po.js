@@ -24,20 +24,13 @@ export const hdqDatabase = {
 const nwqSystem = {
   sid: 'NWQ',
   ascsInstance: {
-    id: '25677e37-fd33-5005-896c-9275b1284534',
+    id: '25677e37-fd33-5005-896c-9275b1284534', // vmnwqas01
   },
-  hostIds: [
-    '25677e37-fd33-5005-896c-9275b1284534', // vmnwqas01
-    '3711ea88-9ccc-5b07-8f9d-042be449d72b', // vmnwqas02
-    '098fc159-3ed6-58e7-91be-38fda8a833ea', // vmnwqas03
-    '81e9b629-c1e7-538f-bff1-47d3a6580522', // vmnwqas04
-  ],
 };
 
 const hddDatabase = {
   sid: 'HDD',
   instance: {
-    instanceNumber: '10',
     row: 0,
   },
   agentId: '13e8c25c-3180-5a9a-95c8-51ec38e50cfc',
@@ -100,14 +93,14 @@ export const hdqDatabaseIsNotDisplayed = () =>
   cy.get(hdqDatabaseCell).should('not.exist');
 
 export const hdqDatabaseIsDisplayed = () =>
-  cy.get(hdqDatabaseCell).should('be.visible');
+  cy.get(hdqDatabaseCell, { timeout: 20000 }).should('be.visible');
 
 export const hddDatabaseIsNotDisplayed = () =>
   cy.get(hddDatabaseCell).should('not.exist');
 
 export const bothDatabaseInstancesAreDisplayed = () => {
-  cy.get(databaseInstance1).should('be.visible');
-  return cy.get(databaseInstance2).should('be.visible');
+  cy.get(databaseInstance1, { timeout: 20000 }).should('be.visible');
+  return cy.get(databaseInstance2, { timeout: 20000 }).should('be.visible');
 };
 
 export const activePillIsDisplayedInTheRightHost = () =>
@@ -168,8 +161,10 @@ export const hddDatabaseInstanceRowIsMarkedInSync = () =>
 
 // UI Interactions
 
+// The database restores after its primary agent starts, so the row gets more
+// than the default time.
 export const expandHdqDatabaseRow = () =>
-  cy.get(hdqDatabaseRowCollapsibleCell).click();
+  cy.get(hdqDatabaseRowCollapsibleCell, { timeout: 20000 }).click();
 
 export const expandHddDatabaseRow = () =>
   cy.get(hddDatabaseRowCollapsibleCell).click();
@@ -185,25 +180,21 @@ export const clickCleanUpButton = () => {
 export const clickModalCleanUpButton = () => cy.get(cleanUpButtonModal).click();
 
 // API Interactions
-const hdqDatabaseHostIds = hdqDatabase.instances.map(({ id }) => id);
+const hdqDatabasePrimaryHostId = hdqDatabase.instances[0].id;
 
-// Both hosts of the database stop first, as each running agent reports the
-// database again. Then web deregisters the primary.
-export const deregisterHdqDatabasePrimaryInstance = () => {
-  basePage.stopAgentsAndWaitForCriticalHeartbeats(hdqDatabaseHostIds);
-  return basePage.stopAgentsAndDeregisterHosts([hdqDatabase.instances[0].id]);
-};
+// Only the agent of the primary host stops: web registers a database again only
+// from a non-secondary instance, so the secondary host cannot bring it back.
+export const deregisterHdqDatabasePrimaryInstance = () =>
+  basePage.stopAgentsAndDeregisterHosts([hdqDatabasePrimaryHostId]);
 
-// Every host of the SAP system stops first, as each running agent reports the
-// system again. Then web deregisters the host of the ASCS instance.
-export const deregisterNwqSystemAscsInstance = () => {
-  basePage.stopAgentsAndWaitForCriticalHeartbeats(nwqSystem.hostIds);
-  return basePage.stopAgentsAndDeregisterHosts([nwqSystem.ascsInstance.id]);
-};
+// Only the agent of the host of the ASCS instance stops: web registers a SAP
+// system again only from a message server plus an ABAP or J2EE instance.
+export const deregisterNwqSystemAscsInstance = () =>
+  basePage.stopAgentsAndDeregisterHosts([nwqSystem.ascsInstance.id]);
 
-// The agents of the database run, so its hosts are back in web.
+// The agent of the primary host runs, so the host is back in web.
 export const restoreHdqDatabasePrimaryInstance = () =>
-  basePage.startAgentsAndWaitForHosts(hdqDatabaseHostIds);
+  basePage.startAgentsAndWaitForHosts([hdqDatabasePrimaryHostId]);
 
 export const markHddDatabaseAsAbsent = () =>
   cy.fleet.act('sap-instances-absent', { host: hddDatabase.primaryHost });

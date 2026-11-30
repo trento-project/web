@@ -8,7 +8,8 @@
 # profile, and each instance the answers of SAPControl (`properties`, `processes`,
 # `system_instances`) and of the HANA tools (`sr_state` for hdbnsutil, `system_replication`
 # for systemReplicationStatus.py). In these actions `instance` is the folder name of an
-# instance, for example D02 or HDB10. Web reads the status, the features and the ports of an
+# instance, for example D02 or HDB10, and `number` is the instance number as a string of two
+# digits, for example '02' or '99'. Web reads the status, the features and the ports of an
 # instance from its own item of GetSystemInstanceList (`currentInstance`).
 
 # SAPControl reports `status` (GREEN, YELLOW, RED or GRAY) for instance `instance` of system
@@ -61,7 +62,7 @@ sap-instance-remove:
   - remove:
       path: 'hosts[name={{ params.host }}].sap.systems[sid={{ params.sid }}].instances[name={{ params.instance }}]'
 
-# A new instance `name` with number `number` (for example D99 and 99) of system `sid` runs
+# A new instance `name` with number `number` (for example D99 and '99') of system `sid` runs
 # on `host`, with the virtual host name `virtual_host` and the SAPControl features
 # `features` (for example ABAP|GATEWAY|ICMAN|IGS). A fake host opens its SAPControl sockets
 # when it starts (`sap_instances` of the host), so `number` must be one of them that no
@@ -95,10 +96,10 @@ sap-instance-add:
             dispstatus: SAPControl-GREEN
             currentInstance: true
 
-# A SAP diagnostics agent runs on `host`: system DAA, instance SMDA<instance> with the
+# A SAP diagnostics agent runs on `host`: system DAA, instance SMDA<number> with the
 # feature SMDAGENT. Agent 3.2.0 reports it as a system of type 3, which web 3.2.0 skips
 # (lib/trento/discovery/policies/sap_system_policy.ex). A fake host opens its SAPControl
-# sockets when it starts (`sap_instances` of the host), so `instance` must be one of them
+# sockets when it starts (`sap_instances` of the host), so `number` must be one of them
 # that no instance of the host uses.
 sap-diagnostics-agent:
   - append:
@@ -107,17 +108,17 @@ sap-diagnostics-agent:
         sid: DAA
         profile: {}
         instances:
-          - name: 'SMDA{{ params.instance }}'
+          - name: 'SMDA{{ params.number }}'
             properties:
               - property: SAPSYSTEM
                 propertytype: Attribute
-                value: '{{ params.instance | string }}'
+                value: '{{ params.number | string }}'
               - property: SAPLOCALHOST
                 propertytype: Attribute
                 value: '{{ params.host }}'
               - property: INSTANCE_NAME
                 propertytype: Attribute
-                value: 'SMDA{{ params.instance }}'
+                value: 'SMDA{{ params.number }}'
               - property: SAPSYSTEMNAME
                 propertytype: Attribute
                 value: DAA
@@ -129,9 +130,9 @@ sap-diagnostics-agent:
                 pid: 4242
             system_instances:
               - hostname: '{{ params.host }}'
-                instanceNr: '{{ params.instance | int }}'
-                httpPort: "{{ ('5' ~ params.instance ~ '13') | int }}"
-                httpsPort: "{{ ('5' ~ params.instance ~ '14') | int }}"
+                instanceNr: '{{ params.number | int }}'
+                httpPort: "{{ ('5' ~ params.number ~ '13') | int }}"
+                httpsPort: "{{ ('5' ~ params.number ~ '14') | int }}"
                 startPriority: '3'
                 features: SMDAGENT
                 dispstatus: SAPControl-GREEN

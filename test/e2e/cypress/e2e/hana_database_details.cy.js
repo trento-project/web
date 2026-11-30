@@ -33,8 +33,6 @@ context('HANA database details', () => {
   });
 
   describe('The database layout shows all the running instances', () => {
-    beforeEach(() => hanaDbDetailsPage.visitDatabase());
-
     it(`should show each hostname with the expected values`, () => {
       hanaDbDetailsPage.eachHostNameHasExpectedValues();
     });
@@ -123,10 +121,7 @@ context('HANA database details', () => {
   });
 
   describe('Stale data', () => {
-    before(() => {
-      cy.fleet.reset();
-      hanaDbDetailsPage.visitDatabase();
-    });
+    before(() => cy.fleet.reset());
 
     it('should mark database data as stale when an agent composing the database stops reporting', () => {
       hanaDbDetailsPage.stopDatabaseAgent();

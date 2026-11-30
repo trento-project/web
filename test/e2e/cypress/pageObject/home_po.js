@@ -70,12 +70,10 @@ export const nwpHostsHealthIsMarkedAsStale = () =>
 
 // API
 
-// Every host of NWP stops, as each running agent reports the system again.
-// Then web deregisters the host of the HANA primary.
-export const apiDeregisterSapSystemNwpHost = () => {
-  basePage.stopAgentsAndWaitForCriticalHeartbeats(sapSystemNwp.hosts);
-  return basePage.stopAgentsAndDeregisterHosts([sapSystemNwp.hosts[4]]);
-};
+// Only the agent of the HANA primary host stops: web registers a database again
+// only from a non-secondary instance, so no other host of NWP brings it back.
+export const apiDeregisterSapSystemNwpHost = () =>
+  basePage.stopAgentsAndDeregisterHosts([sapSystemNwp.hosts[4]]);
 
 export const startNwpSystemAgents = () =>
   cy.fleet.startAgent(sapSystemNwp.hosts);

@@ -188,9 +188,12 @@ export const eachHostHasTheExpectedData = () =>
     });
   });
 
+// The host restores after its agent starts, so it gets more than the default time.
 export const hostToDeregisterIsDisplayed = () => {
-  cy.get(hostToDeregisterName).should('be.visible');
-  return cy.get(hostToDeregisterFeatures).should('be.visible');
+  cy.get(hostToDeregisterName, { timeout: 20000 }).should('be.visible');
+  return cy
+    .get(hostToDeregisterFeatures, { timeout: 20000 })
+    .should('be.visible');
 };
 export const hostToDeregisterIsNotDisplayed = () => {
   cy.get(hostToDeregisterName).should('not.exist');
@@ -284,7 +287,7 @@ export const loadNewSapSystem = () =>
     host: additionalApplicationServerFleet.host,
     sid: additionalApplicationServerFleet.sid,
     name: 'D99',
-    number: 99,
+    number: '99',
     virtual_host: 'sapnwdaas1',
     features: 'ABAP|GATEWAY|ICMAN|IGS',
   });
