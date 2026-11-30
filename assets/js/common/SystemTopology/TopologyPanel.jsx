@@ -646,7 +646,7 @@ function TopologyPanel({ topologies, system, focus, onFocus, onPreview }) {
     <PanelContext value={context}>
       <aside
         aria-label={`${system.sid} details`}
-        className="grow basis-[340px] border-l border-gray-200 bg-white"
+        className="grow basis-[340px] border-gray-200 bg-white [border-left-width:clamp(0px,(100cqw_-_var(--tn-canvas-basis)_-_340px)*999,1px)] [border-top-width:clamp(0px,(var(--tn-canvas-basis)_+_340px_-_100cqw)*999,1px)]"
         onMouseLeave={() => onPreview(null)}
       >
         {content}

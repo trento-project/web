@@ -4,6 +4,7 @@
 import React, {
   useEffect,
   useEffectEvent,
+  useId,
   useImperativeHandle,
   useMemo,
   useRef,
@@ -12,7 +13,7 @@ import React, {
 import { useNavigate } from 'react-router';
 
 import { hostCardBox } from './Cards';
-import { GlyphDefs, HtmlGlyph } from './Glyph';
+import { GlyphDefs, GlyphPrefixContext, HtmlGlyph } from './Glyph';
 import SystemTile from './SystemTile';
 import TopologyPanel from './TopologyPanel';
 import useViewBox from './useViewBox';
@@ -32,17 +33,20 @@ import {
   pieceDescription,
   pieceTitle,
 } from './labels';
+import { TILE_HEIGHT } from './model';
 
-const VIEW_HEIGHT = 200;
+const MARGIN_X = 12;
+const MARGIN_Y = 6;
 const MIN_SCALE = 1.4;
 const MAX_SCALE = 2;
+const SCROLLER_PADDING = 8;
 const TOOLTIP_WIDTH = 290;
 
 const systemBox = (system) => ({
-  x: -12,
-  y: -6,
-  w: system.width + 24,
-  h: VIEW_HEIGHT,
+  x: -MARGIN_X,
+  y: -MARGIN_Y,
+  w: system.width + 2 * MARGIN_X,
+  h: TILE_HEIGHT + 2 * MARGIN_Y,
 });
 
 const pad = (box, factor) => ({
@@ -163,6 +167,7 @@ function Crumbs({ system, node, problem, onUp }) {
 function SystemTopologyView({ topologies, systemID, initialNodeKey = null }) {
   const system = topologies.byID[systemID];
   const navigate = useNavigate();
+  const glyphPrefix = `tn-g-${useId().replace(/[^\w-]/g, '')}`;
   const [focusState, setFocus] = useState(() => ({
     nodeKey: initialNodeKey,
     problemKey: null,
@@ -302,64 +307,69 @@ function SystemTopologyView({ topologies, systemID, initialNodeKey = null }) {
   const spotNode =
     nodeOf(system, keyOf(preview)) || nodeOf(system, keyOf(focus));
   const base = systemBox(system);
+  const canvasBasis = base.w * MIN_SCALE + 2 * SCROLLER_PADDING;
 
   return (
-    <div
-      ref={rootRef}
-      role="group"
-      aria-label={`${system.sid} topology`}
-      tabIndex={-1}
-      className="tn-topology flex flex-wrap bg-white rounded-lg outline-none"
-    >
+    <GlyphPrefixContext value={glyphPrefix}>
       <div
-        ref={canvasRef}
-        className="relative grow-[999] basis-[480px] min-w-0"
+        ref={rootRef}
+        role="group"
+        aria-label={`${system.sid} topology`}
+        tabIndex={-1}
+        className="tn-topology flex flex-wrap bg-white rounded-lg outline-none [container-type:inline-size]"
+        style={{ '--tn-canvas-basis': `${canvasBasis}px` }}
       >
-        <Crumbs
-          system={system}
-          node={node}
-          problem={problem}
-          onUp={() => go(upFrom(focus))}
-        />
-        <div className="overflow-x-auto p-2">
-          <svg
-            ref={svgRef}
-            className="block mx-auto"
-            style={{
-              width: '100%',
-              minWidth: base.w * MIN_SCALE,
-              maxWidth: base.w * MAX_SCALE,
-              aspectRatio: `${base.w} / ${base.h}`,
-            }}
-            onClick={(event) => activate(event.target)}
-            onKeyDown={(event) => {
-              if (event.key === 'Enter' || event.key === ' ') {
-                event.preventDefault();
-                activate(event.target);
-              }
-            }}
-            onMouseMove={onMouseMove}
-            onMouseLeave={onMouseLeave}
-          >
-            <GlyphDefs />
-            <SystemTile
-              system={system}
-              issue={issuesOf(topologies).get(system.id)}
-              focusNode={level === 2 ? node.key : null}
-              spotlight={spotNode && new Set(spotlightOf(system, spotNode))}
-            />
-          </svg>
+        <div
+          ref={canvasRef}
+          className="relative grow-[999] min-w-0"
+          style={{ flexBasis: canvasBasis }}
+        >
+          <Crumbs
+            system={system}
+            node={node}
+            problem={problem}
+            onUp={() => go(upFrom(focus))}
+          />
+          <div className="overflow-x-auto p-2">
+            <svg
+              ref={svgRef}
+              className="block mx-auto"
+              style={{
+                width: '100%',
+                minWidth: base.w * MIN_SCALE,
+                maxWidth: base.w * MAX_SCALE,
+                aspectRatio: `${base.w} / ${base.h}`,
+              }}
+              onClick={(event) => activate(event.target)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault();
+                  activate(event.target);
+                }
+              }}
+              onMouseMove={onMouseMove}
+              onMouseLeave={onMouseLeave}
+            >
+              <GlyphDefs />
+              <SystemTile
+                system={system}
+                issue={issuesOf(topologies).get(system.id)}
+                focusNode={level === 2 ? node.key : null}
+                spotlight={spotNode && new Set(spotlightOf(system, spotNode))}
+              />
+            </svg>
+          </div>
+          <Tooltip ref={tipRef} />
         </div>
-        <Tooltip ref={tipRef} />
+        <TopologyPanel
+          topologies={topologies}
+          system={system}
+          focus={focus}
+          onFocus={go}
+          onPreview={setPreview}
+        />
       </div>
-      <TopologyPanel
-        topologies={topologies}
-        system={system}
-        focus={focus}
-        onFocus={go}
-        onPreview={setPreview}
-      />
-    </div>
+    </GlyphPrefixContext>
   );
 }
 

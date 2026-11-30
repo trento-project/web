@@ -13,7 +13,7 @@ import {
   sapSystemApplicationInstanceFactory,
 } from '@lib/test-utils/factories/sapSystems';
 
-import { buildTopologies } from './model';
+import { TILE_HEIGHT, buildTopologies } from './model';
 import { demoTopologyLists } from './demoTopology';
 import SystemTopology, { SystemTopologyView } from '.';
 
@@ -489,6 +489,67 @@ describe('SystemTopologyView', () => {
 
     expect(panelHeading('NWP', 'NWP')).toBeInTheDocument();
     expect(panelHeading('NWQ', 'vmnwqcs01')).toBeInTheDocument();
+  });
+
+  it('gives each topology its own glyph ids', () => {
+    renderWithRouter(
+      <>
+        {view('nwp-id')}
+        {view('nwq-id')}
+      </>
+    );
+    const ids = [...document.querySelectorAll('[id]')].map(({ id }) => id);
+
+    expect(ids.length).toBeGreaterThan(0);
+    expect(new Set(ids).size).toBe(ids.length);
+
+    ['NWP', 'NWQ'].forEach((sid) => {
+      const svg = tileOf(sid).closest('svg');
+      const uses = screen
+        .getByRole('group', { name: `${sid} topology` })
+        .querySelectorAll('use');
+
+      expect(uses.length).toBeGreaterThan(0);
+      uses.forEach((use) => {
+        const target = document.getElementById(
+          use.getAttribute('href').slice(1)
+        );
+
+        expect(target).not.toBeNull();
+        expect(svg).toContainElement(target);
+      });
+    });
+  });
+
+  it('shows the whole tile of the SAP system', () => {
+    renderView('nwp-id');
+
+    const [, , , height] = tileOf('NWP')
+      .closest('svg')
+      .getAttribute('viewBox')
+      .split(' ')
+      .map(Number);
+
+    expect(height).toBeGreaterThanOrEqual(TILE_HEIGHT);
+  });
+
+  it('keeps the width of its container whatever it draws', () => {
+    renderView('nwp-id');
+
+    expect(screen.getByRole('group', { name: 'NWP topology' })).toHaveClass(
+      '[container-type:inline-size]'
+    );
+  });
+
+  it('wraps the panel below when the whole tile does not fit beside it', () => {
+    renderView('nwp-id');
+    const svg = tileOf('NWP').closest('svg');
+    const canvas = svg.parentElement.parentElement;
+    const scrollerPadding = 2 * 8;
+
+    expect(parseFloat(canvas.style.flexBasis)).toBeCloseTo(
+      parseFloat(svg.style.minWidth) + scrollerPadding
+    );
   });
 });
 
