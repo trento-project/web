@@ -6,8 +6,14 @@ import classNames from 'classnames';
 
 import { ClusterCard, HostCard } from './Cards';
 import { Glyph } from './Glyph';
-import { TILE_HEIGHT, ROW_Y } from './model';
-import { HEALTH_LABELS, hostIssue, nodeLabel } from './labels';
+import { ROW_Y } from './model';
+import {
+  HEALTH_LABELS,
+  hostIssue,
+  neighbourSub,
+  nodeLabel,
+  plural,
+} from './labels';
 
 const fit = (text = '', max = 99) =>
   text.length > max ? `${text.slice(0, Math.max(max - 1, 1))}…` : text;
@@ -46,6 +52,18 @@ const instanceSub = (node) => {
     };
   }
   return { text: node.role, tone: '' };
+};
+
+const subtitleOf = (system, nodes) => {
+  const count = (wanted) => nodes.filter(({ kind }) => kind === wanted).length;
+  if (system.mode === 'database')
+    return `HANA database, ${plural(count('db'), 'instance')}`;
+  return [
+    system.databaseSid && `Database ${system.databaseSid}`,
+    plural(count('host'), 'host'),
+  ]
+    .filter(Boolean)
+    .join(', ');
 };
 
 const TONES = {
@@ -244,30 +262,61 @@ function ClusterFrame({ node, isRoot, lit }) {
   );
 }
 
+function NeighbourBand({ band, lit }) {
+  return (
+    <g>
+      <text className="tn-band-label" x={band.x} y={band.y} textAnchor="middle">
+        {band.label}
+      </text>
+      {band.wires.map((wire) => (
+        <line
+          key={wire.key}
+          className={classNames('tn-nbr-wire', { 'tn-lit': lit })}
+          x1={wire.x1}
+          y1={wire.y1}
+          x2={wire.x2}
+          y2={wire.y2}
+        />
+      ))}
+      {band.boxes.map((box) => (
+        <g
+          key={box.id}
+          className={classNames('tn-nbr', `tn-h-${box.health}`, {
+            'tn-lit': lit,
+          })}
+          data-goto={box.id}
+          role="link"
+          tabIndex={0}
+          aria-label={`Go to ${box.sid}`}
+        >
+          <rect
+            className="tn-nb"
+            x={box.x}
+            y={box.y}
+            width={box.w}
+            height={box.h}
+            rx="3"
+          />
+          <Glyph health={box.health} x={box.x + 3} y={box.y + 4} size={7} />
+          <text className="tn-nlab" x={box.x + 12} y={box.y + 10.2}>
+            {fit(box.sid, room(box.w, 3.6))}
+          </text>
+          <text className="tn-nsub" x={box.x + 4} y={box.y + 17.4}>
+            {fit(neighbourSub(box), Math.floor((box.w - 8) / 2.1))}
+          </text>
+        </g>
+      ))}
+    </g>
+  );
+}
+
 function SystemTile({ system, issue, focusNode = null, spotlight = null }) {
   const lights = spotlight || NO_SPOTLIGHT;
   const h = system.health;
   const nodes = Object.values(system.nodes);
-  const hostCount = nodes.filter(({ kind }) => kind === 'host').length;
-  const subtitle = [
-    system.databaseSid && `Database ${system.databaseSid}`,
-    `${hostCount} host${hostCount === 1 ? '' : 's'}`,
-  ]
-    .filter(Boolean)
-    .join(', ');
+  const subtitle = subtitleOf(system, nodes);
   const roots = new Set(system.roots);
-  const dbTier = system.nodes['tier:db'];
-  let chipRight = dbTier ? dbTier.x + dbTier.w : 0;
-  const sharedChips = [...system.sharedWith]
-    .reverse()
-    .map((other) => {
-      const width = 6 + other.sid.length * 3;
-      chipRight -= width;
-      const chip = { other, x: chipRight, width };
-      chipRight -= 2;
-      return chip;
-    })
-    .reverse();
+  const dbLit = lights.has('tier:db');
 
   return (
     <g
@@ -279,7 +328,7 @@ function SystemTile({ system, issue, focusNode = null, spotlight = null }) {
       <rect
         className="tn-tile-bg"
         width={system.width}
-        height={TILE_HEIGHT}
+        height={system.height}
         rx="10"
       />
 
@@ -352,35 +401,7 @@ function SystemTile({ system, issue, focusNode = null, spotlight = null }) {
               lit={lights.has(node.key)}
             />
           ))}
-        {dbTier && sharedChips.length > 0 && (
-          <g className="">
-            <text
-              className="tn-shared-label"
-              x={chipRight - 1}
-              y="54.9"
-              textAnchor="end"
-            >
-              Shared with
-            </text>
-            {sharedChips.map(({ other, x, width }) => (
-              <g
-                key={other.id}
-                className={classNames('tn-chiplink', {
-                  'tn-lit': lights.has('tier:db'),
-                })}
-                data-goto={other.id}
-                role="link"
-                tabIndex={0}
-                aria-label={`Go to ${other.sid}`}
-              >
-                <rect x={x} y="50.3" width={width} height="6.6" rx="3.3" />
-                <text x={x + width / 2} y="54.9" textAnchor="middle">
-                  {other.sid}
-                </text>
-              </g>
-            ))}
-          </g>
-        )}
+        {system.band && <NeighbourBand band={system.band} lit={dbLit} />}
       </g>
 
       <g className="tn-l2layer">

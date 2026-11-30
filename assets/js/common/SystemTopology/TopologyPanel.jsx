@@ -15,6 +15,7 @@ import {
   fixHint,
   hostIssue,
   listSids,
+  neighbourSub,
   nodeLabel,
   pieceDescription,
   pieceDetail,
@@ -562,6 +563,10 @@ function TierPanel({ system, node, topologies }) {
   const instances = Object.values(system.nodes).filter(
     ({ kind }) => kind === node.tier
   );
+  const databaseView = system.mode === 'database';
+  const users = databaseView
+    ? system.band?.boxes || []
+    : [system, ...system.sharedWith];
   return (
     <>
       <Header
@@ -570,11 +575,24 @@ function TierPanel({ system, node, topologies }) {
         sub={
           node.tier === 'app'
             ? `Instances of ${system.sid}`
-            : `Used by ${listSids([system, ...system.sharedWith])}`
+            : `Used by ${listSids(users)}`
         }
         state={node.health}
       />
-      {node.tier === 'db' && system.sharedWith.length > 0 && (
+      {databaseView && users.length > 0 && (
+        <Section title="SAP systems">
+          {users.map((user) => (
+            <Row
+              key={user.id}
+              to={`/sap_systems/${user.id}`}
+              health={user.health}
+              title={user.sid}
+              sub={neighbourSub(user)}
+            />
+          ))}
+        </Section>
+      )}
+      {!databaseView && node.tier === 'db' && system.sharedWith.length > 0 && (
         <Section title="Shared with">
           {system.sharedWith.map(({ id, sid }) => (
             <Row

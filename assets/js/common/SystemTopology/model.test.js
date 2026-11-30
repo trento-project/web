@@ -2,7 +2,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import { demoTopologyLists } from './demoTopology';
-import { buildSystem, buildTopologies, instanceRole, worst } from './model';
+import {
+  ROW_Y,
+  buildDatabaseView,
+  buildSystem,
+  buildTopologies,
+  instanceRole,
+  worst,
+} from './model';
 
 const NWQ = { id: 'nwq-id', sid: 'NWQ' };
 const S4Q = { id: 's4q-id', sid: 'S4Q' };
@@ -85,6 +92,128 @@ describe('buildTopologies', () => {
       expect(byID['nwq-id'].sharedWith).toEqual([S4Q]);
       expect(byID['s4q-id'].sharedWith).toEqual([NWQ]);
       expect(byID['nwp-id'].sharedWith).toEqual([]);
+    });
+
+    describe('neighbour band', () => {
+      const withS4X = (lists) => ({
+        ...lists,
+        sapSystems: [
+          ...lists.sapSystems,
+          {
+            ...lists.sapSystems.find(({ sid }) => sid === 'S4Q'),
+            id: 's4x-id',
+            sid: 'S4X',
+            tenant: null,
+          },
+        ],
+      });
+      const bottomOf = ({ y, h }) => y + h;
+
+      it('gives a SAP system without others on its database no band', () => {
+        const nwp = build().byID['nwp-id'];
+
+        expect(nwp.band).toBeNull();
+        expect(nwp.nodes['tier:db'].y).toBe(ROW_Y.tier);
+      });
+
+      it('has one box per other SAP system using its database', () => {
+        const { band } = build().byID['nwq-id'];
+
+        expect(band.label).toBe('Other SAP systems using HDQ');
+        expect(band.boxes).toEqual([
+          expect.objectContaining({
+            id: 's4q-id',
+            sid: 'S4Q',
+            health: 'warning',
+            instances: 2,
+            tenant: 'HDQ',
+          }),
+        ]);
+      });
+
+      it('leaves the tenant out when the other SAP system has none', () => {
+        const { band } = build(withS4X).byID['nwq-id'];
+
+        expect(band.boxes.map(({ sid, tenant }) => [sid, tenant])).toEqual([
+          ['S4Q', 'HDQ'],
+          ['S4X', null],
+        ]);
+      });
+
+      it('moves everything below the band down by its height', () => {
+        const lists = demoTopologyLists();
+        const alone = buildSystem(
+          lists.sapSystems.find(({ sid }) => sid === 'NWQ'),
+          lists
+        );
+        const banded = buildTopologies(lists).byID['nwq-id'];
+        const shift = banded.height - alone.height;
+
+        expect(shift).toBeGreaterThan(0);
+        Object.values(alone.nodes).forEach(({ key, y }) => {
+          expect(banded.nodes[key].y - y).toBe(shift);
+        });
+        alone.edges.forEach(({ key, from, y1, y2 }) => {
+          const edge = banded.edges.find((moved) => moved.key === key);
+          expect(edge.y1 - y1).toBe(from === 'sys' ? 0 : shift);
+          expect(edge.y2 - y2).toBe(shift);
+        });
+        expect(banded.band.boxes[0].y).toBeGreaterThan(ROW_Y.sep);
+        expect(Math.max(...banded.band.boxes.map(bottomOf))).toBeLessThan(
+          Math.min(...Object.values(banded.nodes).map(({ y }) => y))
+        );
+      });
+
+      it('joins the boxes in one line to the top of the database tier', () => {
+        const { band, nodes } = build(withS4X).byID['nwq-id'];
+        const tier = nodes['tier:db'];
+        const intoTier = band.wires.filter(({ y2 }) => y2 === tier.y);
+
+        expect(intoTier).toHaveLength(1);
+        expect(intoTier[0].x2).toBeGreaterThan(tier.x);
+        expect(intoTier[0].x2).toBeLessThan(tier.x + tier.w);
+
+        const busY = intoTier[0].y1;
+        const bus = band.wires.find(({ y1, y2 }) => y1 === busY && y2 === busY);
+        band.boxes.forEach((box) => {
+          const centre = box.x + box.w / 2;
+          expect(band.wires).toContainEqual(
+            expect.objectContaining({
+              x1: centre,
+              y1: bottomOf(box),
+              x2: centre,
+              y2: busY,
+            })
+          );
+          expect(bus.x1).toBeLessThanOrEqual(centre);
+          expect(bus.x2).toBeGreaterThanOrEqual(centre);
+        });
+        band.wires.forEach(({ y1, y2 }) => {
+          expect(Math.max(y1, y2)).toBeLessThanOrEqual(tier.y);
+        });
+      });
+
+      it('keeps the boxes above the database tier and clear of its link to the SAP system', () => {
+        const { band, nodes, edges } = build().byID['nwq-id'];
+        const tier = nodes['tier:db'];
+        const link = edges.find(({ key }) => key === 'sys>tier:db');
+
+        band.boxes.forEach(({ x, w }) => {
+          expect(x).toBeGreaterThanOrEqual(tier.x);
+          expect(x + w).toBeLessThanOrEqual(tier.x + tier.w);
+          expect(link.x1 < x || link.x1 > x + w).toBe(true);
+        });
+        expect(link.y1).toBe(ROW_Y.sep);
+        expect(link.y2).toBe(tier.y);
+      });
+
+      it('widens the drawing when the boxes do not fit', () => {
+        const { band, width } = build(withS4X).byID['nwq-id'];
+
+        band.boxes.forEach(({ x, w }) => {
+          expect(x + w).toBeLessThan(width);
+        });
+      });
     });
 
     it('marks the path from a failing instance up to its SAP system', () => {
@@ -207,6 +336,98 @@ describe('buildTopologies', () => {
         'cluster:hana_cluster_hdq-id',
         'host:vmhbwp01-id',
       ]);
+    });
+  });
+
+  describe('database view', () => {
+    const topologies = build();
+    const nwq = topologies.byID['nwq-id'];
+    const s4q = topologies.byID['s4q-id'];
+    const view = buildDatabaseView(nwq, [nwq, s4q]);
+
+    it('draws only the database side of the SAP system', () => {
+      expect(Object.keys(view.nodes).sort()).toEqual([
+        'cluster:hana_cluster_hdq-id',
+        'db:hdq-id:vmhdq01-id:00',
+        'db:hdq-id:vmhdq02-id:00',
+        'host:vmhdq01-id',
+        'host:vmhdq02-id',
+        'tier:db',
+      ]);
+    });
+
+    it('is the view of the database', () => {
+      expect(view).toMatchObject({
+        mode: 'database',
+        id: 'hdq-id',
+        sid: 'HDQ',
+        databaseID: 'hdq-id',
+        databaseSid: 'HDQ',
+      });
+    });
+
+    it('takes the health of the database tier', () => {
+      const { byID } = build((lists) => ({
+        ...lists,
+        hosts: lists.hosts.map((host) =>
+          host.id === 'vmhdq01-id' ? { ...host, health: 'critical' } : host
+        ),
+      }));
+      const sick = buildDatabaseView(byID['nwq-id'], [byID['nwq-id']]);
+
+      expect(sick.nodes['host:vmhdq01-id'].health).toBe('critical');
+      expect(sick.health).toBe('warning');
+    });
+
+    it('aligns the database side to the left of the drawing', () => {
+      const xs = Object.values(view.nodes).map(({ x }) => x);
+
+      expect(Math.min(...xs)).toBeGreaterThanOrEqual(0);
+      expect(view.nodes['tier:db'].x).toBeLessThan(32);
+      expect(view.nodes['tier:app']).toBeUndefined();
+    });
+
+    it('draws the same view from any SAP system using the database', () => {
+      const fromS4Q = buildDatabaseView(s4q, [nwq, s4q]);
+
+      expect(fromS4Q.nodes).toEqual(view.nodes);
+      expect(fromS4Q.edges).toEqual(view.edges);
+      expect(fromS4Q.width).toBe(view.width);
+    });
+
+    it('lists every SAP system using the database, in the given order', () => {
+      expect(view.band.label).toBe('SAP systems using HDQ');
+      expect(view.band.boxes.map(({ id }) => id)).toEqual(['nwq-id', 's4q-id']);
+      expect(
+        buildDatabaseView(nwq, [s4q, nwq]).band.boxes.map(({ id }) => id)
+      ).toEqual(['s4q-id', 'nwq-id']);
+    });
+
+    it('keeps the boxes and the nodes inside the drawing', () => {
+      [...Object.values(view.nodes), ...view.band.boxes].forEach(({ x, w }) => {
+        expect(x + w).toBeLessThanOrEqual(view.width);
+      });
+      Object.values(view.nodes).forEach(({ y, h }) => {
+        expect(y + h).toBeLessThan(view.height);
+      });
+    });
+
+    it('keeps only the problems of the database side', () => {
+      const { byID } = build((lists) => ({
+        ...lists,
+        applicationInstances: lists.applicationInstances.map((instance) =>
+          instance.sid === 'NWQ' && instance.instance_number === '10'
+            ? { ...instance, status: 'red' }
+            : instance
+        ),
+      }));
+
+      expect(byID['nwq-id'].problemKeys).toContain(
+        'app:nwq-id:vmnwqcs02-id:10'
+      );
+      expect(
+        buildDatabaseView(byID['nwq-id'], [byID['nwq-id']]).problemKeys.sort()
+      ).toEqual(['cluster:hana_cluster_hdq-id', 'db:hdq-id:vmhdq02-id:00']);
     });
   });
 

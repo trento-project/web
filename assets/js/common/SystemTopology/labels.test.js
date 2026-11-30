@@ -3,11 +3,24 @@
 
 import { buildTopologies } from './model';
 import { demoTopologyLists } from './demoTopology';
-import { HEALTH_LABELS, issuesOf } from './labels';
+import { HEALTH_LABELS, issuesOf, neighbourSub } from './labels';
 
 describe('SystemTopology labels', () => {
   it('has no maintenance wording', () => {
     expect(HEALTH_LABELS).not.toHaveProperty('maintenance');
+  });
+
+  describe('neighbourSub', () => {
+    it('counts the instances and names the tenant of a neighbour', () => {
+      expect(neighbourSub({ instances: 2, tenant: 'DB2' })).toBe(
+        '2 instances, tenant DB2'
+      );
+    });
+
+    it('leaves the tenant out when there is none', () => {
+      expect(neighbourSub({ instances: 3, tenant: null })).toBe('3 instances');
+      expect(neighbourSub({ instances: 1, tenant: '' })).toBe('1 instance');
+    });
   });
 
   describe('issuesOf', () => {

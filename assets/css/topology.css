@@ -168,11 +168,12 @@
 .tn-body.tn-spotlit .tn-node:not(.tn-lit),
 .tn-body.tn-spotlit .tn-edge:not(.tn-lit),
 .tn-body.tn-spotlit .tn-frame:not(.tn-lit),
-.tn-body.tn-spotlit .tn-chiplink:not(.tn-lit) {
+.tn-body.tn-spotlit .tn-nbr:not(.tn-lit),
+.tn-body.tn-spotlit .tn-nbr-wire:not(.tn-lit) {
   opacity: 0.2;
   filter: blur(0.6px) grayscale(0.7);
 }
-.tn-shared-label {
+.tn-band-label {
   font-size: 4.2px;
   fill: #6b7280;
 }
@@ -182,21 +183,43 @@
   opacity: 0.28;
 }
 
-.tn-chiplink {
+.tn-nbr {
   cursor: pointer;
+  outline: none;
+  transition:
+    opacity 0.25s,
+    filter 0.25s;
 }
-.tn-chiplink rect {
-  fill: #fff;
-  stroke: #eab308;
-  stroke-width: 0.6;
+.tn-nbr .tn-nb {
+  fill: #fcfdfc;
+  stroke: #8a99a3;
+  stroke-width: 0.7;
+  stroke-dasharray: 2.4 1.6;
 }
-.tn-chiplink:hover rect {
-  fill: #fef9c3;
+.tn-nbr:hover .tn-nb {
+  fill: #f1faf5;
+  stroke: #0c322c;
+  stroke-dasharray: none;
 }
-.tn-chiplink text {
-  font-size: 4.2px;
-  fill: #92400e;
-  font-weight: 700;
+.tn-nbr:focus-visible .tn-nb {
+  stroke: #2453ff;
+  stroke-width: 2;
+  stroke-dasharray: none;
+}
+.tn-nbr .tn-nlab {
+  fill: #0e7e3c;
+}
+.tn-nbr:hover .tn-nlab {
+  text-decoration: underline;
+}
+.tn-nbr-wire {
+  stroke: #8a99a3;
+  stroke-width: 0.7;
+  stroke-dasharray: 2.4 1.6;
+  fill: none;
+  transition:
+    opacity 0.25s,
+    filter 0.25s;
 }
 
 .tn-card {

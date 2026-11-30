@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: SUSE LLC
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-import { groupBy, keyBy, sortBy, uniq } from 'lodash';
+import { clamp, groupBy, keyBy, mapValues, minBy, sortBy, uniq } from 'lodash';
 
 export const RANK = {
   passing: 0,
@@ -29,7 +29,6 @@ const STATUS_HEALTH = {
   gray: 'unknown',
 };
 
-export const TILE_HEIGHT = 196;
 export const TILE_MIN_WIDTH = 400;
 export const ROW_Y = {
   sep: 48,
@@ -44,6 +43,17 @@ export const ROW_Y = {
 const PAD_X = 16;
 const TIER_GAP = 20;
 const COLUMN = 62;
+const FRAME_BELOW = 15;
+const PAD_BOTTOM = 13;
+const BAND = { height: 44, label: 9, top: 12, gap: 6, clearance: 8 };
+const NEIGHBOUR = { w: 72, h: 22 };
+const SYSTEM_LAYOUT = {
+  minWidth: TILE_MIN_WIDTH,
+  column: COLUMN,
+  tierGap: TIER_GAP,
+};
+const DATABASE_LAYOUT = { minWidth: 0, column: 70, tierGap: 0 };
+const DATABASE_MIN_WIDTH = 200;
 
 export const instanceRole = (features = '') => {
   const list = features.split('|');
@@ -96,7 +106,8 @@ const indexLists = ({
 export const buildSystem = (
   sapSystem,
   context,
-  indexes = indexLists(context)
+  indexes = indexLists(context),
+  layout = SYSTEM_LAYOUT
 ) => {
   const {
     applicationInstancesBySystem,
@@ -126,16 +137,17 @@ export const buildSystem = (
     ),
   ];
 
+  const { minWidth, column: columnBasis, tierGap } = layout;
   const count = Math.max(columns.length, 1);
-  const width = Math.max(TILE_MIN_WIDTH, 2 * PAD_X + TIER_GAP + count * COLUMN);
-  const columnWidth = (width - 2 * PAD_X - TIER_GAP) / count;
+  const width = Math.max(minWidth, 2 * PAD_X + tierGap + count * columnBasis);
+  const columnWidth = (width - 2 * PAD_X - tierGap) / count;
   const w = Math.min(columnWidth - 6, 64);
   columns.forEach((column, index) => {
     column.cx =
       PAD_X +
       columnWidth * index +
       columnWidth / 2 +
-      (column.tier === 'db' ? TIER_GAP : 0);
+      (column.tier === 'db' ? tierGap : 0);
   });
 
   const nodes = {};
@@ -270,7 +282,7 @@ export const buildSystem = (
         x: x0,
         y: Y.inst - 7,
         w: x1 - x0,
-        h: Y.host + Y.hostH + 15 - (Y.inst - 7),
+        h: Y.host + Y.hostH + FRAME_BELOW - (Y.inst - 7),
         health: cluster.health || 'unknown',
       };
     }
@@ -329,6 +341,7 @@ export const buildSystem = (
   );
 
   return {
+    mode: 'system',
     id: sapSystem.id,
     sid: sapSystem.sid,
     sapSystem,
@@ -336,6 +349,8 @@ export const buildSystem = (
     databaseID: sapSystem.database_id,
     databaseSid: sapSystem.database_sid,
     width,
+    height: Y.host + Y.hostH + FRAME_BELOW + PAD_BOTTOM,
+    band: null,
     nodes,
     edges,
     roots: Object.values(nodes)
@@ -355,6 +370,125 @@ export const buildSystem = (
     },
     health,
   };
+};
+
+const withBand = (view, neighbours, label) => {
+  if (!view.nodes['tier:db'] || neighbours.length === 0) return view;
+
+  const nodes = mapValues(view.nodes, (node) => ({
+    ...node,
+    y: node.y + BAND.height,
+  }));
+  const tier = nodes['tier:db'];
+  const linkX = minBy(
+    Object.values(nodes).filter(({ kind }) => kind === 'db'),
+    'cx'
+  ).cx;
+  const edges = view.edges.map((edge) => {
+    if (edge.from !== 'sys')
+      return {
+        ...edge,
+        y1: edge.y1 + BAND.height,
+        y2: edge.y2 + BAND.height,
+      };
+    const x = edge.to === 'tier:db' ? linkX : edge.x1;
+    return { ...edge, x1: x, x2: x, y2: edge.y2 + BAND.height };
+  });
+
+  const bandWidth =
+    neighbours.length * NEIGHBOUR.w + (neighbours.length - 1) * BAND.gap;
+  const x0 = Math.max(
+    tier.x + tier.w / 2 - bandWidth / 2,
+    linkX + BAND.clearance
+  );
+  const y = ROW_Y.sep + BAND.top;
+  const boxes = neighbours.map((other, index) => ({
+    id: other.id,
+    sid: other.sid,
+    health: other.health,
+    instances: Object.values(other.nodes).filter(({ kind }) => kind === 'app')
+      .length,
+    tenant: other.sapSystem?.tenant || null,
+    x: x0 + index * (NEIGHBOUR.w + BAND.gap),
+    y,
+    w: NEIGHBOUR.w,
+    h: NEIGHBOUR.h,
+  }));
+
+  const busY = (y + NEIGHBOUR.h + tier.y) / 2;
+  const dropX = clamp(
+    x0 + bandWidth / 2,
+    tier.x + BAND.gap,
+    tier.x + tier.w - BAND.gap
+  );
+  const centres = boxes.map(({ x, w }) => x + w / 2);
+  const left = Math.min(...centres, dropX);
+  const right = Math.max(...centres, dropX);
+  const wires = [
+    ...boxes.map(({ id, x, w, h }) => ({
+      key: `nbr:${id}`,
+      x1: x + w / 2,
+      y1: y + h,
+      x2: x + w / 2,
+      y2: busY,
+    })),
+    ...(right > left
+      ? [{ key: 'bus', x1: left, y1: busY, x2: right, y2: busY }]
+      : []),
+    { key: 'drop', x1: dropX, y1: busY, x2: dropX, y2: tier.y },
+  ];
+
+  return {
+    ...view,
+    nodes,
+    edges,
+    width: Math.max(view.width, x0 + bandWidth + PAD_X),
+    height: view.height + BAND.height,
+    band: {
+      label,
+      x: x0 + bandWidth / 2,
+      y: ROW_Y.sep + BAND.label,
+      boxes,
+      wires,
+    },
+  };
+};
+
+export const buildDatabaseView = (system, users) => {
+  const { databaseID: id, databaseSid: sid } = system;
+  const nodes = Object.values(system.nodes);
+  const ofKind = (wanted) => nodes.filter(({ kind }) => kind === wanted);
+  const drawn = buildSystem(
+    { id, sid, database_id: id, database_sid: sid },
+    null,
+    {
+      applicationInstancesBySystem: {},
+      databaseInstancesByDatabase: {
+        [id]: ofKind('db').map(({ instance }) => instance),
+      },
+      hostsByID: keyBy(
+        ofKind('host').map(({ host }) => host),
+        'id'
+      ),
+      clustersByID: keyBy(
+        ofKind('cluster').map(({ cluster }) => cluster),
+        'id'
+      ),
+    },
+    DATABASE_LAYOUT
+  );
+  const view = withBand(
+    {
+      ...drawn,
+      mode: 'database',
+      sapSystem: null,
+      health: drawn.nodes['tier:db']?.health || 'unknown',
+      problemKeys: system.problemKeys.filter((key) => drawn.nodes[key]),
+    },
+    users,
+    `SAP systems using ${sid}`
+  );
+  return { ...view, width: Math.max(view.width, DATABASE_MIN_WIDTH) };
 };
 
 const findProblems = (systems) => {
@@ -387,18 +521,26 @@ export const buildTopologies = ({
 }) => {
   const context = { applicationInstances, databaseInstances, hosts, clusters };
   const indexes = indexLists(context);
-  const systems = sortBy(sapSystems, 'sid').map((sapSystem) =>
+  const built = sortBy(sapSystems, 'sid').map((sapSystem) =>
     buildSystem(sapSystem, context, indexes)
   );
 
   const systemsByDatabase = groupBy(
-    systems.filter(({ databaseID }) => databaseID),
+    built.filter(({ databaseID }) => databaseID),
     'databaseID'
   );
-  systems.forEach((system) => {
-    system.sharedWith = (systemsByDatabase[system.databaseID] || [])
-      .filter((other) => other.id !== system.id)
-      .map(({ id, sid }) => ({ id, sid }));
+  const systems = built.map((system) => {
+    const others = (systemsByDatabase[system.databaseID] || []).filter(
+      (other) => other.id !== system.id
+    );
+    return {
+      ...withBand(
+        system,
+        others,
+        `Other SAP systems using ${system.databaseSid}`
+      ),
+      sharedWith: others.map(({ id, sid }) => ({ id, sid })),
+    };
   });
 
   const problems = findProblems(systems);

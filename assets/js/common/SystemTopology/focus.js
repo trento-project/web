@@ -2,6 +2,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 export const NO_FOCUS = Object.freeze({ nodeKey: null, problemKey: null });
+export const DATABASE_HOME = Object.freeze({
+  nodeKey: 'tier:db',
+  problemKey: null,
+});
 export const HOSTS_NODE = Object.freeze({ key: 'hosts', kind: 'hosts' });
 
 const PIECE_PREFIX = 'piece:';
@@ -17,10 +21,9 @@ export const nodeOf = (system, nodeKey) => {
 };
 
 export const problemOf = (topologies, system, problemKey) =>
-  topologies.problems.find(
-    ({ key, hits }) =>
-      key === problemKey && hits.some(({ id }) => id === system.id)
-  ) || null;
+  system.problemKeys.includes(problemKey)
+    ? topologies.problems.find(({ key }) => key === problemKey) || null
+    : null;
 
 const keysOfKind = (system, wanted) =>
   Object.values(system.nodes)
@@ -56,6 +59,9 @@ export const spotlightOf = (system, node) => {
 
 export const levelOf = (node) =>
   node?.kind === 'host' || node?.kind === 'cluster' ? 2 : 1;
+
+export const sameFocus = (a, b) =>
+  a.nodeKey === b.nodeKey && a.problemKey === b.problemKey;
 
 export const upFrom = (focus) =>
   focus.nodeKey || focus.problemKey ? NO_FOCUS : focus;

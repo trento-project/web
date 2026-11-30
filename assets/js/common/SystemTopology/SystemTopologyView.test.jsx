@@ -13,7 +13,7 @@ import {
   sapSystemApplicationInstanceFactory,
 } from '@lib/test-utils/factories/sapSystems';
 
-import { TILE_HEIGHT, buildTopologies } from './model';
+import { buildTopologies } from './model';
 import { demoTopologyLists } from './demoTopology';
 import SystemTopology, { SystemTopologyView } from '.';
 
@@ -536,16 +536,17 @@ describe('SystemTopologyView', () => {
     ).toHaveTextContent('NWP/Hosts');
   });
 
-  it('fits the tile to its content', () => {
-    renderView('nwp-id');
+  it.each([
+    ['NWP', 'nwp-id'],
+    ['NWQ', 'nwq-id'],
+  ])('fits the tile of %s to its content', (sid, id) => {
+    renderView(id);
 
     const bottom = Math.max(
-      ...Object.values(topologies.byID['nwp-id'].nodes).map(
-        ({ y, h }) => y + h
-      )
+      ...Object.values(topologies.byID[id].nodes).map(({ y, h }) => y + h)
     );
     const height = Number(
-      tileOf('NWP').querySelector('.tn-tile-bg').getAttribute('height')
+      tileOf(sid).querySelector('.tn-tile-bg').getAttribute('height')
     );
 
     expect(height - bottom).toBeGreaterThanOrEqual(8);
@@ -592,16 +593,27 @@ describe('SystemTopologyView', () => {
     ).toBeTruthy();
   });
 
-  it('shows the whole tile of the SAP system', () => {
-    renderView('nwp-id');
+  it.each([
+    ['NWP', 'nwp-id'],
+    ['NWQ', 'nwq-id'],
+  ])('shows the whole tile of %s', (sid, id) => {
+    renderView(id);
 
-    const [, , , height] = tileOf('NWP')
+    const background = tileOf(sid).querySelector('.tn-tile-bg');
+    const [x, y, width, height] = tileOf(sid)
       .closest('svg')
       .getAttribute('viewBox')
       .split(' ')
       .map(Number);
 
-    expect(height).toBeGreaterThanOrEqual(TILE_HEIGHT);
+    expect(x).toBeLessThanOrEqual(0);
+    expect(y).toBeLessThanOrEqual(0);
+    expect(x + width).toBeGreaterThanOrEqual(
+      Number(background.getAttribute('width'))
+    );
+    expect(y + height).toBeGreaterThanOrEqual(
+      Number(background.getAttribute('height'))
+    );
   });
 
   it('keeps the width of its container whatever it draws', () => {
@@ -621,6 +633,217 @@ describe('SystemTopologyView', () => {
     expect(parseFloat(canvas.style.flexBasis)).toBeCloseTo(
       parseFloat(svg.style.minWidth) + scrollerPadding
     );
+  });
+});
+
+describe('SystemTopologyView in database mode', () => {
+  const databaseView = ({ lists, ...props } = {}) => (
+    <SystemTopologyView
+      topologies={lists ? buildTopologies(lists) : topologies}
+      databaseID="hdq-id"
+      sapSystemIDs={['nwq-id', 's4q-id']}
+      {...props}
+    />
+  );
+  const renderDatabase = ({ route = '/', ...props } = {}) =>
+    renderWithRouter(databaseView(props), { route });
+  const tileButton = (name) =>
+    within(tileOf('HDQ')).getByRole('button', { name });
+  const lit = (name) => tileButton(name).classList.contains('tn-lit');
+  const zoomPath = () =>
+    screen.queryByRole('navigation', { name: 'Zoom path' });
+
+  it('draws only the database side, named after the database', () => {
+    renderDatabase();
+
+    expect(
+      screen.getByRole('group', { name: 'HDQ topology' })
+    ).toBeInTheDocument();
+    expect(tileOf('HDQ')).toHaveAccessibleName(/^HDQ, Warning\. /);
+    expect(
+      within(tileOf('HDQ')).getByText('HANA database, 2 instances')
+    ).toBeInTheDocument();
+    [
+      'Database HDQ',
+      'Instance HDB00 on vmhdq01',
+      'Instance HDB00 on vmhdq02',
+      'Host vmhdq01',
+      'Host vmhdq02',
+      'Cluster hana_cluster_hdq',
+    ].forEach((name) => expect(tileButton(name)).toBeInTheDocument());
+    expect(
+      within(tileOf('HDQ')).queryByRole('button', { name: 'Application' })
+    ).not.toBeInTheDocument();
+    expect(
+      within(tileOf('HDQ')).queryByRole('button', { name: /^Host vmnwq/ })
+    ).not.toBeInTheDocument();
+  });
+
+  it('opens every SAP system using the database from its box', async () => {
+    const user = userEvent.setup();
+    renderDatabase();
+
+    expect(
+      within(tileOf('HDQ')).getByText('SAP systems using HDQ')
+    ).toBeInTheDocument();
+    expect(
+      within(tileOf('HDQ'))
+        .getAllByRole('link')
+        .map((link) => link.getAttribute('aria-label'))
+    ).toEqual(['Go to NWQ', 'Go to S4Q']);
+
+    await user.click(
+      within(tileOf('HDQ')).getByRole('link', { name: 'Go to S4Q' })
+    );
+
+    expect(window.location.pathname).toBe('/sap_systems/s4q-id');
+  });
+
+  it('opens a SAP system from its box with the keyboard', async () => {
+    const user = userEvent.setup();
+    renderDatabase();
+    const box = within(tileOf('HDQ')).getByRole('link', { name: 'Go to NWQ' });
+
+    act(() => box.focus());
+    await user.keyboard('{Enter}');
+
+    expect(window.location.pathname).toBe('/sap_systems/nwq-id');
+  });
+
+  it('opens the panel on the database tier', () => {
+    renderDatabase({ route: '/databases/hdq-id' });
+
+    expect(panelHeading('HDQ', 'Database HDQ')).toBeInTheDocument();
+    expect(
+      within(panelOf('HDQ')).getByText('Used by NWQ and S4Q')
+    ).toBeInTheDocument();
+    expect(linksOf(panelOf('HDQ'))).toEqual([
+      '/sap_systems/nwq-id',
+      '/sap_systems/s4q-id',
+    ]);
+    expect(lit('Database HDQ')).toBe(true);
+    expect(lit('Host vmhdq01')).toBe(false);
+    expect(zoomPath()).not.toBeInTheDocument();
+  });
+
+  it('goes back to the database tier from a piece, with Escape or the zoom path', async () => {
+    const user = userEvent.setup();
+    const { container } = renderDatabase();
+
+    await user.click(tileButton('Host vmhdq01'));
+
+    expect(panelHeading('HDQ', 'vmhdq01')).toBeInTheDocument();
+    expect(container.querySelectorAll('.tn-l2.tn-on')).toHaveLength(1);
+
+    await user.keyboard('{Escape}');
+
+    expect(panelHeading('HDQ', 'Database HDQ')).toBeInTheDocument();
+    expect(container.querySelector('.tn-l2.tn-on')).not.toBeInTheDocument();
+
+    await user.click(tileButton('Instance HDB00 on vmhdq02'));
+
+    expect(zoomPath()).toHaveTextContent('HDQ/HDB00');
+
+    await user.click(within(zoomPath()).getByRole('button', { name: 'HDQ' }));
+
+    expect(panelHeading('HDQ', 'Database HDQ')).toBeInTheDocument();
+
+    await user.keyboard('{Escape}');
+
+    expect(panelHeading('HDQ', 'Database HDQ')).toBeInTheDocument();
+  });
+
+  it('goes back to the database tier from a problem', async () => {
+    const user = userEvent.setup();
+    renderDatabase();
+
+    await user.click(tileButton('Instance HDB00 on vmhdq02'));
+    await user.click(
+      panelButton('HDQ', 'HDQ HDB00, warning, hits NWQ and S4Q')
+    );
+
+    expect(panelHeading('HDQ', 'HDQ HDB00')).toBeInTheDocument();
+    expect(linksOf(panelOf('HDQ'))).toEqual(
+      expect.arrayContaining(['/sap_systems/nwq-id', '/sap_systems/s4q-id'])
+    );
+
+    await user.click(panelButton('HDQ', 'Back to HDQ'));
+
+    expect(panelHeading('HDQ', 'Database HDQ')).toBeInTheDocument();
+  });
+
+  it('previews a piece hovered in the panel', async () => {
+    const user = userEvent.setup();
+    renderDatabase();
+
+    await user.hover(panelButton('HDQ', /^HDB00 on vmhdq02/));
+
+    expect(lit('Host vmhdq02')).toBe(true);
+    expect(lit('Host vmhdq01')).toBe(false);
+  });
+
+  it('highlights a hovered piece and tells what it is', async () => {
+    const user = userEvent.setup();
+    renderDatabase();
+
+    await user.hover(tileButton('Instance HDB00 on vmhdq02'));
+
+    expect(tileButton('Host vmhdq02')).toHaveClass('tn-hl');
+    expect(screen.getByRole('tooltip')).toHaveTextContent(
+      'Secondary HANA instance, status YELLOW on vmhdq02'
+    );
+  });
+
+  it('keeps the focus when the lists update', async () => {
+    const user = userEvent.setup();
+    const { rerender } = renderDatabase();
+
+    await user.click(tileButton('Host vmhdq01'));
+    rerender(databaseView({ lists: demoTopologyLists() }));
+
+    expect(panelHeading('HDQ', 'vmhdq01')).toBeInTheDocument();
+  });
+
+  it('falls back to the database tier when the focused node is gone', async () => {
+    const user = userEvent.setup();
+    const lists = demoTopologyLists();
+    const { rerender } = renderDatabase();
+
+    await user.click(tileButton('Host vmhdq02'));
+    rerender(
+      databaseView({
+        lists: {
+          ...lists,
+          hosts: lists.hosts.filter(({ id }) => id !== 'vmhdq02-id'),
+        },
+      })
+    );
+
+    expect(panelHeading('HDQ', 'Database HDQ')).toBeInTheDocument();
+  });
+
+  it('shows the whole drawing', () => {
+    renderDatabase();
+
+    const background = tileOf('HDQ').querySelector('.tn-tile-bg');
+    const [x, y, width, height] = tileOf('HDQ')
+      .closest('svg')
+      .getAttribute('viewBox')
+      .split(' ')
+      .map(Number);
+
+    expect(x + width).toBeGreaterThanOrEqual(
+      Number(background.getAttribute('width'))
+    );
+    expect(y + height).toBeGreaterThanOrEqual(
+      Number(background.getAttribute('height'))
+    );
+  });
+
+  it('draws nothing without SAP systems using the database', () => {
+    const { container } = renderDatabase({ sapSystemIDs: [] });
+
+    expect(container).toBeEmptyDOMElement();
   });
 });
 

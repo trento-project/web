@@ -17,6 +17,14 @@ export const listSids = (systems) => {
     : sids.join('');
 };
 
+export const plural = (count, noun) =>
+  `${count} ${noun}${count === 1 ? '' : 's'}`;
+
+export const neighbourSub = ({ instances, tenant }) =>
+  [plural(instances, 'instance'), tenant && `tenant ${tenant}`]
+    .filter(Boolean)
+    .join(', ');
+
 export const stoppedResources = (cluster) =>
   (cluster?.details?.resources || []).filter(
     ({ role, status }) => role === 'Stopped' || (status && status !== 'Active')

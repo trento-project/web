@@ -39,6 +39,16 @@ export default {
         'Key of the piece in focus at first, for example tier:db, hosts or host:<host id>',
       control: { type: 'text' },
     },
+    databaseID: {
+      description:
+        'Identifier of a database to draw it with the SAP systems using it, instead of one SAP system',
+      control: { type: 'text' },
+    },
+    sapSystemIDs: {
+      description:
+        'Identifiers of the SAP systems using the database, in the order of their boxes',
+      control: { type: 'object' },
+    },
   },
   args: {
     topologies,
@@ -58,6 +68,13 @@ export const HostInFocus = {
 export const SharedDatabase = {
   args: {
     systemID: 'nwq-id',
+  },
+};
+
+export const DatabaseView = {
+  args: {
+    databaseID: 'hdq-id',
+    sapSystemIDs: ['nwq-id', 's4q-id'],
   },
 };
 

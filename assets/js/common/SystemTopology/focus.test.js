@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: SUSE LLC
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-import { buildTopologies } from './model';
+import { buildDatabaseView, buildTopologies } from './model';
 import { demoTopologyLists } from './demoTopology';
 import {
   HOSTS_NODE,
@@ -125,6 +125,16 @@ describe('problemOf', () => {
       key: 'app:nwp-id:vmnwp02-id:10',
       hits: [{ id: 'nwp-id', sid: 'NWP' }],
     });
+  });
+
+  it('finds a problem of the database side in the database view', () => {
+    const nwq = topologies.byID['nwq-id'];
+    const view = buildDatabaseView(nwq, [nwq, topologies.byID['s4q-id']]);
+
+    expect(
+      problemOf(topologies, view, 'db:hdq-id:vmhdq02-id:00')
+    ).toMatchObject({ key: 'db:hdq-id:vmhdq02-id:00' });
+    expect(problemOf(topologies, view, 'app:nwp-id:vmnwp02-id:10')).toBeNull();
   });
 
   it('finds nothing for a problem of another SAP system', () => {
