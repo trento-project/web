@@ -80,10 +80,8 @@ defmodule Trento.Release do
   def backfill_health_details(opts \\ []) do
     load_app()
 
-    Enum.each(
-      [:postgrex, :ecto, :ssl, :eventstore, :commanded],
-      &Application.ensure_all_started/1
-    )
+    {:ok, _} =
+      Application.ensure_all_started([:postgrex, :ecto, :ssl, :eventstore, :commanded])
 
     Trento.Repo.start_link()
     Trento.Commanded.start_link()
