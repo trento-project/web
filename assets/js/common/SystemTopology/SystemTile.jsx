@@ -285,7 +285,12 @@ function ClusterFrame({ node, isRoot, lit }) {
 export function NeighbourBand({ band, lit }) {
   return (
     <g>
-      <text className="tn-band-label" x={band.x} y={band.y} textAnchor="middle">
+      <text
+        className={classNames('tn-band-label', { 'tn-lit': lit })}
+        x={band.x}
+        y={band.y}
+        textAnchor="middle"
+      >
         {band.label}
       </text>
       {band.wires.map((wire) => (
@@ -304,7 +309,8 @@ export function NeighbourBand({ band, lit }) {
       {band.boxes.map((box) => (
         <g
           key={box.id}
-          className={classNames('tn-nbr', `tn-h-${box.health}`, {
+          className={classNames('tn-nbr', {
+            [`tn-h-${box.health}`]: box.health,
             'tn-nbr-static': !box.to,
             'tn-lit': lit,
           })}
@@ -313,7 +319,7 @@ export function NeighbourBand({ band, lit }) {
                 'data-goto': box.to,
                 role: 'link',
                 tabIndex: 0,
-                'aria-label': `Go to ${box.sid}`,
+                'aria-label': box.name ?? `Go to ${box.sid}`,
               }
             : {})}
         >
@@ -325,8 +331,14 @@ export function NeighbourBand({ band, lit }) {
             height={box.h}
             rx="3"
           />
-          <Glyph health={box.health} x={box.x + 3} y={box.y + 4} size={7} />
-          <text className="tn-nlab" x={box.x + 12} y={box.y + 10.2}>
+          {box.health && (
+            <Glyph health={box.health} x={box.x + 3} y={box.y + 4} size={7} />
+          )}
+          <text
+            className="tn-nlab"
+            x={box.x + (box.health ? 12 : 4)}
+            y={box.y + 10.2}
+          >
             {fit(box.sid, room(box.w, 3.6))}
           </text>
           <text className="tn-nsub" x={box.x + 4} y={box.y + 17.4}>

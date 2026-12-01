@@ -17,6 +17,62 @@ const S4Q = { id: 's4q-id', sid: 'S4Q' };
 const build = (change = (lists) => lists) =>
   buildTopologies(change(demoTopologyLists()));
 
+const MORE_SIDS = ['S4A', 'S4B', 'S4C', 'S4E'];
+
+const withMoreOnHDQ =
+  (count = MORE_SIDS.length) =>
+  (lists) => {
+    const s4q = lists.sapSystems.find(({ sid }) => sid === 'S4Q');
+    return {
+      ...lists,
+      sapSystems: [
+        ...lists.sapSystems,
+        ...MORE_SIDS.slice(0, count).map((sid) => ({
+          ...s4q,
+          id: `${sid.toLowerCase()}-id`,
+          sid,
+          health: 'passing',
+        })),
+      ],
+    };
+  };
+
+const span = (a, b) => [Math.min(a, b), Math.max(a, b)];
+
+const crossesBox = ({ x1, y1, x2, y2 }, { x, y, w, h }) => {
+  const [left, right] = span(x1, x2);
+  const [top, bottom] = span(y1, y2);
+  return x1 === x2
+    ? x1 > x && x1 < x + w && top < y + h && bottom > y
+    : y1 > y && y1 < y + h && left < x + w && right > x;
+};
+
+const touch = (a, b) => {
+  const [ax1, ax2] = span(a.x1, a.x2);
+  const [ay1, ay2] = span(a.y1, a.y2);
+  const [bx1, bx2] = span(b.x1, b.x2);
+  const [by1, by2] = span(b.y1, b.y2);
+  return ax1 <= bx2 && bx1 <= ax2 && ay1 <= by2 && by1 <= ay2;
+};
+
+const reachedFrom = (start, wires) => {
+  const reached = new Set([start]);
+  let grown = true;
+  while (grown) {
+    grown = false;
+    wires.forEach((wire) => {
+      if (
+        !reached.has(wire) &&
+        [...reached].some((each) => touch(each, wire))
+      ) {
+        reached.add(wire);
+        grown = true;
+      }
+    });
+  }
+  return reached;
+};
+
 describe('buildTopologies', () => {
   describe('tiles', () => {
     it('makes one tile per SAP system, with its instances, hosts and clusters as nodes', () => {
@@ -156,6 +212,33 @@ describe('buildTopologies', () => {
           ['S4Q', 'warning'],
         ]);
         expect(sharedWith.map(({ sid }) => sid)).toEqual(['S4X', 'S4Q']);
+      });
+
+      it('shows at most three other SAP systems, and one box opening the database for the rest', () => {
+        const { band } = build(withMoreOnHDQ()).byID['nwq-id'];
+        const more = band.boxes[3];
+
+        expect(band.boxes.map(({ sid }) => sid)).toEqual([
+          'S4Q',
+          'S4A',
+          'S4B',
+          '+2 more',
+        ]);
+        expect(more).toMatchObject({ more: 2, to: '/databases/hdq-id' });
+        expect(band.wires).toContainEqual(
+          expect.objectContaining({ key: `nbr:${more.id}` })
+        );
+      });
+
+      it('keeps the tile no wider with six SAP systems on its database than with three boxes and the rest', () => {
+        const six = build(withMoreOnHDQ()).byID['nwq-id'];
+        const five = build(withMoreOnHDQ(3)).byID['nwq-id'];
+        const right = Math.max(...six.band.boxes.map(({ x, w }) => x + w));
+
+        expect(five.band.boxes).toHaveLength(4);
+        expect(six.band.boxes).toHaveLength(4);
+        expect(six.width).toBe(five.width);
+        expect(six.width).toBeLessThanOrEqual(right + 16);
       });
 
       it('leaves the tenant out when the other SAP system has none', () => {
@@ -528,6 +611,58 @@ describe('buildTopologies', () => {
           failing.byID['nwq-id'],
         ]).problemKeys.sort()
       ).toEqual(['cluster:hana_cluster_hdq-id', 'db:hdq-id:vmhdq02-id:00']);
+    });
+
+    describe('a database that six SAP systems use', () => {
+      const crowded = build(withMoreOnHDQ());
+      const users = crowded.systems.filter(
+        ({ databaseID }) => databaseID === 'hdq-id'
+      );
+      const wide = buildDatabaseView('hdq-id', crowded, users);
+      const three = buildDatabaseView('hdq-id', crowded, users.slice(0, 3));
+      const tier = wide.nodes['tier:db'];
+
+      it('wraps the boxes into two rows instead of widening the drawing', () => {
+        const rows = [...new Set(wide.band.boxes.map(({ y }) => y))];
+
+        expect(users).toHaveLength(6);
+        expect(wide.band.boxes).toHaveLength(6);
+        expect(rows).toHaveLength(2);
+        expect(wide.width).toBe(three.width);
+        wide.band.boxes.forEach(({ x, y, w, h }) => {
+          expect(x).toBeGreaterThanOrEqual(0);
+          expect(x + w).toBeLessThanOrEqual(wide.width);
+          expect(y + h).toBeLessThan(tier.y);
+        });
+      });
+
+      it('moves the drawing down by the extra row', () => {
+        Object.values(three.nodes).forEach(({ key, y }) => {
+          expect(wide.nodes[key].y).toBeGreaterThan(y);
+        });
+        expect(wide.height - three.height).toBe(
+          wide.nodes['tier:db'].y - three.nodes['tier:db'].y
+        );
+      });
+
+      it('wires every box to the bar without crossing another box', () => {
+        const drop = wide.band.wires.find(({ key }) => key === 'drop');
+
+        expect(drop.y2).toBe(tier.y);
+        expect(drop.x2).toBeGreaterThan(tier.x);
+        expect(drop.x2).toBeLessThan(tier.x + tier.w);
+        expect(reachedFrom(drop, wide.band.wires).size).toBe(
+          wide.band.wires.length
+        );
+        wide.band.boxes.forEach((box) => {
+          expect(wide.band.wires).toContainEqual(
+            expect.objectContaining({ key: `nbr:${box.id}`, y1: box.y + box.h })
+          );
+          wide.band.wires.forEach((wire) => {
+            expect(crossesBox(wire, box)).toBe(false);
+          });
+        });
+      });
     });
 
     describe('a database that no SAP system uses', () => {

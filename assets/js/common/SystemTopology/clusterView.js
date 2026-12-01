@@ -13,9 +13,12 @@ import {
 
 import { plural } from './labels';
 import {
-  NEIGHBOUR,
+  BAND_ROW_STEP,
   STATUS_HEALTH,
+  bandRowSize,
+  bandRowWidth,
   instanceRole,
+  layoutBand,
   needsFixing,
   worst,
 } from './model';
@@ -309,17 +312,13 @@ const bandOf = (boxes, nodes, rootKey, isAscsErs) => {
   const frame = nodes[rootKey];
   const bars = Object.values(nodes).filter(({ hostKey }) => hostKey);
   const title = `${isAscsErs ? 'SAP system' : 'Database'}${boxes.length > 1 ? 's' : ''}`;
-  const bandWidth =
-    boxes.length * NEIGHBOUR.w + (boxes.length - 1) * LAYOUT.bandGap;
-  const x0 = frame.x + frame.w / 2 - bandWidth / 2;
-  const placed = boxes.map((box, index) => {
+  const perRow = bandRowSize(frame.w, LAYOUT.bandGap);
+  const rowWidth = bandRowWidth(boxes.length, perRow, LAYOUT.bandGap);
+  const dropX = frame.x + frame.w / 2;
+  const withCause = boxes.map((box) => {
     const pieces = isAscsErs ? bars.filter(({ sid }) => sid === box.sid) : bars;
     return {
       ...box,
-      x: x0 + index * (NEIGHBOUR.w + LAYOUT.bandGap),
-      y: LAYOUT.bandTop,
-      w: NEIGHBOUR.w,
-      h: NEIGHBOUR.h,
       cause: failing([
         frame.health,
         ...pieces.map(({ health }) => health),
@@ -327,12 +326,15 @@ const bandOf = (boxes, nodes, rootKey, isAscsErs) => {
       ]),
     };
   });
-  const allCause = failing(placed.map(({ cause }) => cause));
-  const busY = (LAYOUT.bandTop + NEIGHBOUR.h + frame.y) / 2;
-  const dropX = frame.x + frame.w / 2;
-  const centres = placed.map(({ x, w }) => x + w / 2);
-  const left = Math.min(...centres, dropX);
-  const right = Math.max(...centres, dropX);
+  const { boxes: placed, wires } = layoutBand(withCause, {
+    x0: dropX - rowWidth / 2,
+    top: LAYOUT.bandTop,
+    perRow,
+    gap: LAYOUT.bandGap,
+    dropX,
+    targetY: frame.y,
+  });
+  const causes = keyBy(placed, 'id');
 
   return {
     label: `${title} this cluster protects`,
@@ -340,36 +342,10 @@ const bandOf = (boxes, nodes, rootKey, isAscsErs) => {
     x: dropX,
     y: LAYOUT.bandLabel,
     boxes: placed,
-    wires: [
-      ...placed.map(({ id, x, y, w, h, cause }) => ({
-        key: `nbr:${id}`,
-        x1: x + w / 2,
-        y1: y + h,
-        x2: x + w / 2,
-        y2: busY,
-        cause,
-      })),
-      ...(right - left > 0.5
-        ? [
-            {
-              key: 'bus',
-              x1: left,
-              y1: busY,
-              x2: right,
-              y2: busY,
-              cause: allCause,
-            },
-          ]
-        : []),
-      {
-        key: 'drop',
-        x1: dropX,
-        y1: busY,
-        x2: dropX,
-        y2: frame.y,
-        cause: allCause,
-      },
-    ],
+    wires: wires.map(({ boxIDs, ...wire }) => ({
+      ...wire,
+      cause: failing(boxIDs.map((id) => causes[id].cause)),
+    })),
   };
 };
 
@@ -422,12 +398,15 @@ export const buildClusterView = (cluster, topologies) => {
 
   const columnsWidth = columns.length * CLUSTER_CARD.w + sum(gaps);
   const frameW = Math.max(columnsWidth + 2 * LAYOUT.inset, LAYOUT.minFrame);
+  const perRow = bandRowSize(frameW, LAYOUT.bandGap);
   const bandWidth = boxes.length
-    ? boxes.length * NEIGHBOUR.w + (boxes.length - 1) * LAYOUT.bandGap
+    ? bandRowWidth(boxes.length, perRow, LAYOUT.bandGap)
     : 0;
   const width = Math.max(frameW, bandWidth) + 2 * LAYOUT.padX;
   const frameX = (width - frameW) / 2;
-  const frameY = boxes.length ? LAYOUT.frameTop : LAYOUT.frameTopAlone;
+  const frameY = boxes.length
+    ? LAYOUT.frameTop + (Math.ceil(boxes.length / perRow) - 1) * BAND_ROW_STEP
+    : LAYOUT.frameTopAlone;
   const left = frameX + (frameW - columnsWidth) / 2;
   const barStep = LAYOUT.barH + LAYOUT.barGap;
   const barCount = Math.max(1, ...columns.map((column) => column.bars.length));

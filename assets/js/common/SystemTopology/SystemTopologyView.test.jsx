@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import React from 'react';
-import { act, screen, within } from '@testing-library/react';
+import { act, fireEvent, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import '@testing-library/jest-dom';
 
@@ -157,6 +157,43 @@ describe('SystemTopologyView', () => {
       expect(panelButton('S4Q', /^Database HDQ/)).toHaveTextContent(
         'Shared with NWQ and S4X'
       );
+    });
+  });
+
+  describe('a database shared by six SAP systems', () => {
+    const withSixOnHDQ = () => {
+      const lists = demoTopologyLists();
+      const s4q = lists.sapSystems.find(({ sid }) => sid === 'S4Q');
+      return {
+        ...lists,
+        sapSystems: [
+          ...lists.sapSystems,
+          ...['S4A', 'S4B', 'S4C', 'S4E'].map((sid) => ({
+            ...s4q,
+            id: `${sid.toLowerCase()}-id`,
+            sid,
+            health: 'passing',
+          })),
+        ],
+      };
+    };
+
+    it('shows three other SAP systems and one box that opens the database for the rest', async () => {
+      const user = userEvent.setup();
+      renderView('nwq-id', { lists: withSixOnHDQ() });
+      const boxes = within(tileOf('NWQ')).getAllByRole('link');
+
+      expect(boxes.map((box) => box.getAttribute('aria-label'))).toEqual([
+        'Go to S4Q',
+        'Go to S4A',
+        'Go to S4B',
+        'Go to HDQ for 2 more SAP systems',
+      ]);
+      expect(boxes[3]).toHaveTextContent('+2 more');
+
+      await user.click(boxes[3]);
+
+      expect(window.location.pathname).toBe('/databases/hdq-id');
     });
   });
 
@@ -676,6 +713,90 @@ describe('SystemTopologyView', () => {
     expect(
       tileOf('NWD').querySelector('[data-edge="sys>tier:app"]')
     ).toHaveClass('tn-cause', 'tn-c-critical');
+  });
+
+  it('explains the dashed boxes in the legend when the drawing has them', () => {
+    renderView('nwq-id');
+
+    expect(
+      within(screen.getByRole('list', { name: 'Legend' }))
+        .getAllByRole('listitem')
+        .map(({ textContent }) => textContent)
+    ).toEqual([
+      'Passing',
+      'Warning',
+      'Critical',
+      'Dashed box: outside this view, opens its page',
+      'Path from a failing piece',
+    ]);
+  });
+
+  it('keeps the height of the zoom path while it is hidden, so the drawing does not jump', async () => {
+    const user = userEvent.setup();
+    renderView('nwp-id');
+    const canvas = tileOf('NWP').closest('svg').parentElement.parentElement;
+    const placeholder = canvas.firstElementChild;
+
+    expect(placeholder).toHaveClass('h-8');
+    expect(placeholder).toHaveAttribute('aria-hidden', 'true');
+    expect(placeholder).toBeEmptyDOMElement();
+
+    await user.click(
+      within(tileOf('NWP')).getByRole('button', { name: 'Host vmnwp01' })
+    );
+
+    const zoomPath = screen.getByRole('navigation', { name: 'Zoom path' });
+
+    expect(canvas.firstElementChild).toBe(zoomPath);
+    expect(zoomPath).toHaveClass('h-8');
+  });
+
+  it('leaves room under the last row of the panel for the sticky details button', () => {
+    renderView('nwp-id');
+
+    expect(panelOf('NWP').firstElementChild).toHaveClass('scroll-pb-16');
+  });
+
+  it('leaves the rounded corners to its container', () => {
+    renderView('nwp-id');
+    const root = screen.getByRole('group', { name: 'NWP topology' });
+    const canvas = tileOf('NWP').closest('svg').parentElement.parentElement;
+    const sticky = within(panelOf('NWP'))
+      .getByRole('link', { name: 'Open SAP system details' })
+      .closest('div.px-5');
+
+    [root, canvas, panelOf('NWP'), panelOf('NWP').firstElementChild, sticky]
+      .map((element) => element.getAttribute('class'))
+      .forEach((className) => {
+        expect(className).not.toMatch(/rounded|radius/);
+      });
+  });
+
+  it('shows the tooltip outside the topology, next to the pointer and inside the window', () => {
+    renderView('nwp-id');
+    const root = screen.getByRole('group', { name: 'NWP topology' });
+    const ers = within(tileOf('NWP')).getByRole('button', {
+      name: 'Instance ERS 10 on vmnwp02',
+    });
+
+    fireEvent.mouseMove(ers, { clientX: 100, clientY: 100 });
+
+    const tooltip = screen.getByRole('tooltip');
+
+    expect(tooltip.parentElement).toBe(document.body);
+    expect(root).not.toContainElement(tooltip);
+    expect(tooltip).toHaveClass('fixed');
+    expect(tooltip.style.left).toBe('114px');
+    expect(tooltip.style.top).toBe('116px');
+
+    fireEvent.mouseMove(ers, {
+      clientX: window.innerWidth - 10,
+      clientY: window.innerHeight - 20,
+    });
+
+    expect(tooltip.style.left).toBe(`${window.innerWidth - 290 - 8}px`);
+    expect(tooltip.style.top).toBe('');
+    expect(tooltip.style.bottom).toBe('32px');
   });
 
   it('shows the health of the tile by its glyph only', () => {
@@ -1335,6 +1456,7 @@ describe('SystemTopologyView in cluster mode', () => {
         'Warning',
         'Critical',
         'Green name opens its page',
+        'Dashed box: outside this view, opens its page',
         'Path from a failing piece',
       ]);
     }

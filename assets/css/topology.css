@@ -156,17 +156,24 @@
 .tn-body.tn-spotlit .tn-edge:not(.tn-lit),
 .tn-body.tn-spotlit .tn-frame:not(.tn-lit),
 .tn-body.tn-spotlit .tn-nbr:not(.tn-lit),
-.tn-body.tn-spotlit .tn-nbr-wire:not(.tn-lit) {
+.tn-body.tn-spotlit .tn-nbr-wire:not(.tn-lit),
+.tn-body.tn-spotlit .tn-band-label:not(.tn-lit) {
   opacity: 0.2;
   filter: blur(0.6px) grayscale(0.7);
 }
 .tn-band-label {
   font-size: 4.2px;
   fill: #6b7280;
+  transition:
+    opacity 0.25s,
+    filter 0.25s;
 }
 .tn-body.tn-hovering .tn-node:not(.tn-hl),
 .tn-body.tn-hovering .tn-edge:not(.tn-hl),
-.tn-body.tn-hovering .tn-frame:not(.tn-hl) {
+.tn-body.tn-hovering .tn-frame:not(.tn-hl),
+.tn-body.tn-hovering .tn-nbr:not(.tn-hl),
+.tn-body.tn-hovering .tn-nbr-wire:not(.tn-hl),
+.tn-body.tn-hovering .tn-band-label:not(.tn-hl) {
   opacity: 0.28;
 }
 

@@ -665,6 +665,68 @@ describe('buildClusterView', () => {
     });
   });
 
+  describe('an ASCS/ERS cluster holding six SAP systems', () => {
+    const extraSids = ['SA1', 'SA2', 'SA3', 'SA4', 'SA5'];
+    const { view: plain } = viewOf('nwp_cluster-id');
+    const { view } = viewOf(
+      'nwp_cluster-id',
+      withCluster('nwp_cluster-id', (cluster) => ({
+        ...cluster,
+        details: {
+          ...cluster.details,
+          sap_systems: [
+            ...cluster.details.sap_systems,
+            ...extraSids.map((sid) => ({ sid, nodes: [] })),
+          ],
+        },
+      }))
+    );
+    const frame = view.nodes['cluster:nwp_cluster-id'];
+
+    it('wraps the boxes into rows instead of widening the drawing', () => {
+      const rows = [...new Set(view.band.boxes.map(({ y }) => y))];
+
+      expect(view.band.boxes).toHaveLength(6);
+      expect(rows.length).toBeGreaterThan(1);
+      expect(view.width).toBe(plain.width);
+      view.band.boxes.forEach((box) => {
+        expect(box.x).toBeGreaterThanOrEqual(0);
+        expect(box.x + box.w).toBeLessThanOrEqual(view.width);
+        expect(bottomOf(box)).toBeLessThan(frame.y);
+      });
+    });
+
+    it('wires every box to the top of the frame without crossing another box', () => {
+      const drop = view.band.wires.find(({ key }) => key === 'drop');
+      const crosses = ({ x1, y1, x2, y2 }, { x, y, w, h }) =>
+        x1 === x2
+          ? x1 > x &&
+            x1 < x + w &&
+            Math.min(y1, y2) < y + h &&
+            Math.max(y1, y2) > y
+          : y1 > y &&
+            y1 < y + h &&
+            Math.min(x1, x2) < x + w &&
+            Math.max(x1, x2) > x;
+
+      expect(drop.y2).toBe(frame.y);
+      view.band.boxes.forEach((box) => {
+        expect(view.band.wires).toContainEqual(
+          expect.objectContaining({ key: `nbr:${box.id}`, y1: bottomOf(box) })
+        );
+        view.band.wires.forEach((wire) => {
+          expect(crosses(wire, box)).toBe(false);
+        });
+      });
+    });
+
+    it('carries the cause of the failing boxes on every wire down to the frame', () => {
+      expect(view.band.wires.map(({ cause }) => cause)).toEqual(
+        view.band.wires.map(() => 'critical')
+      );
+    });
+  });
+
   it('gives no view for a cluster without details or of an unknown type', () => {
     const lists = demoTopologyLists();
     const topologies = buildTopologies(lists);

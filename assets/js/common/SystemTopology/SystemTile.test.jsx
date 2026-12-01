@@ -120,6 +120,32 @@ describe('SystemTile', () => {
       );
     });
 
+    it('lights the band label with the boxes, and dims it with them', () => {
+      const { container, rerender } = renderShared({
+        spotlight: new Set(['tier:db']),
+      });
+
+      expect(screen.getByText('Other SAP systems using HDQ')).toHaveClass(
+        'tn-band-label',
+        'tn-lit'
+      );
+
+      rerender(
+        <svg>
+          <SystemTile
+            system={nwq}
+            issue={issuesOf(topologies).get(nwq.id)}
+            spotlight={new Set(['host:vmnwqapp01-id'])}
+          />
+        </svg>
+      );
+
+      expect(container.querySelector('.tn-body')).toHaveClass('tn-spotlit');
+      expect(screen.getByText('Other SAP systems using HDQ')).not.toHaveClass(
+        'tn-lit'
+      );
+    });
+
     it('fits the background to the drawing below the band', () => {
       const { container } = renderShared();
       const bottom = Math.max(

@@ -703,7 +703,9 @@ function TopologyPanel({ topologies, system, focus, onFocus, onPreview }) {
         className="relative grow basis-[340px] border-gray-200 bg-white [border-left-width:clamp(0px,(100cqw_-_var(--tn-canvas-basis)_-_340px)*999,1px)] [border-top-width:clamp(0px,(var(--tn-canvas-basis)_+_340px_-_100cqw)*999,1px)] [min-height:clamp(0px,(var(--tn-canvas-basis)_+_340px_-_100cqw)*999,24rem)]"
         onMouseLeave={() => onPreview(null)}
       >
-        <div className="absolute inset-0 overflow-y-auto">{content}</div>
+        <div className="absolute inset-0 overflow-y-auto scroll-pb-16">
+          {content}
+        </div>
       </aside>
     </PanelContext>
   );

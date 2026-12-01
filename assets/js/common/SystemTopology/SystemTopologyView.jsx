@@ -10,6 +10,7 @@ import React, {
   useRef,
   useState,
 } from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router';
 
 import ClusterTile from './ClusterTile';
@@ -35,6 +36,8 @@ const MIN_SCALE = 1.4;
 const MAX_SCALE = 2;
 const SCROLLER_PADDING = 8;
 const TOOLTIP_WIDTH = 290;
+const TOOLTIP_HEIGHT = 120;
+const WINDOW_EDGE = 8;
 
 const systemBox = (system) => ({
   x: -MARGIN_X,
@@ -67,6 +70,16 @@ const keyOf = (focus) => focus?.nodeKey || focus?.problemKey || null;
 
 const NO_IDS = [];
 
+const tooltipPlace = (x, y) => {
+  const left = Math.max(
+    WINDOW_EDGE,
+    Math.min(x + 14, window.innerWidth - TOOLTIP_WIDTH - WINDOW_EDGE)
+  );
+  return y + 16 + TOOLTIP_HEIGHT > window.innerHeight
+    ? { left, bottom: window.innerHeight - y + 12 }
+    : { left, top: y + 16 };
+};
+
 function Tooltip({ ref }) {
   const [tip, setTip] = useState(null);
   useImperativeHandle(
@@ -75,14 +88,15 @@ function Tooltip({ ref }) {
     []
   );
   if (!tip) return null;
-  return (
+  return createPortal(
     <div
       role="tooltip"
-      className="absolute pointer-events-none z-10 bg-pine-green text-white rounded-lg px-3 py-2 text-xs leading-relaxed max-w-[280px]"
-      style={{ left: tip.x, top: tip.y }}
+      className="fixed pointer-events-none z-50 bg-pine-green text-white rounded-lg px-3 py-2 text-xs leading-relaxed max-w-[280px]"
+      style={tip.place}
     >
       {tip.content}
-    </div>
+    </div>,
+    document.body
   );
 }
 
@@ -147,6 +161,11 @@ function Legend({ system }) {
           opens its page
         </li>
       )}
+      {system.band && (
+        <li className="flex items-center gap-1.5">
+          Dashed box: outside this view, opens its page
+        </li>
+      )}
       <li className="flex items-center gap-1.5">
         <svg width="28" height="8" aria-hidden="true">
           <line className="tn-legend-flow" x1="0" y1="4" x2="28" y2="4" />
@@ -158,12 +177,12 @@ function Legend({ system }) {
 }
 
 function Crumbs({ system, node, problem, onUp }) {
-  if (!node && !problem) return null;
+  if (!node && !problem) return <div aria-hidden="true" className="h-8" />;
   const separator = <span className="text-gray-400">/</span>;
   return (
     <nav
       aria-label="Zoom path"
-      className="flex items-center gap-2 px-4 pt-3 text-sm"
+      className="flex items-center gap-2 h-8 px-4 pt-3 text-sm"
     >
       <button
         type="button"
@@ -208,7 +227,6 @@ function SystemTopologyView({
   }));
   const [preview, setPreview] = useState(null);
   const rootRef = useRef(null);
-  const canvasRef = useRef(null);
   const svgRef = useRef(null);
   const tipRef = useRef(null);
   const highlightedRef = useRef(null);
@@ -306,17 +324,9 @@ function SystemTopologyView({
     const key = nodeElement ? nodeElement.getAttribute('data-key') : null;
     const content = key && tooltipFor(system, key);
     if (content) {
-      const bounds = canvasRef.current.getBoundingClientRect();
       tipRef.current?.show({
         content,
-        x: Math.max(
-          0,
-          Math.min(
-            event.clientX - bounds.left + 14,
-            bounds.width - TOOLTIP_WIDTH
-          )
-        ),
-        y: event.clientY - bounds.top + 16,
+        place: tooltipPlace(event.clientX, event.clientY),
       });
     } else {
       tipRef.current?.hide();
@@ -344,12 +354,11 @@ function SystemTopologyView({
         role="group"
         aria-label={`${system.sid} topology`}
         tabIndex={-1}
-        className="tn-topology flex flex-wrap bg-white rounded-lg outline-none [container-type:inline-size]"
+        className="tn-topology flex flex-wrap bg-white outline-none [container-type:inline-size]"
         style={{ '--tn-canvas-basis': `${canvasBasis}px` }}
       >
         <div
-          ref={canvasRef}
-          className="tn-canvas relative grow-[999] min-w-0 rounded-tl-lg [border-top-right-radius:clamp(0px,(var(--tn-canvas-basis)_+_340px_-_100cqw)*999,0.5rem)] [border-bottom-left-radius:clamp(0px,(100cqw_-_var(--tn-canvas-basis)_-_340px)*999,0.5rem)]"
+          className="tn-canvas relative grow-[999] min-w-0"
           style={{ flexBasis: canvasBasis }}
         >
           <Crumbs

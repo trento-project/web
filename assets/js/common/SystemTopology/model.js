@@ -1,7 +1,18 @@
 // SPDX-FileCopyrightText: SUSE LLC
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-import { clamp, groupBy, keyBy, mapValues, minBy, sortBy, uniq } from 'lodash';
+import {
+  chunk,
+  clamp,
+  groupBy,
+  keyBy,
+  mapValues,
+  minBy,
+  sortBy,
+  uniq,
+} from 'lodash';
+
+import { plural } from './labels';
 
 export const RANK = {
   passing: 0,
@@ -47,6 +58,9 @@ const FRAME_BELOW = 15;
 const PAD_BOTTOM = 13;
 const BAND = { height: 44, label: 9, top: 12, gap: 6, clearance: 8 };
 export const NEIGHBOUR = { w: 72, h: 22 };
+const BAND_ROW_GAP = 8;
+export const BAND_ROW_STEP = NEIGHBOUR.h + BAND_ROW_GAP;
+const MAX_NEIGHBOURS = 3;
 const SYSTEM_LAYOUT = {
   minWidth: TILE_MIN_WIDTH,
   column: COLUMN,
@@ -368,12 +382,118 @@ export const buildSystem = (
   };
 };
 
-const withBand = (view, neighbours, label) => {
+export const bandRowSize = (room, gap) =>
+  Math.max(MAX_NEIGHBOURS, Math.floor((room + gap) / (NEIGHBOUR.w + gap)));
+
+export const bandRowWidth = (count, perRow, gap) =>
+  Math.min(count, perRow) * (NEIGHBOUR.w + gap) - gap;
+
+export const layoutBand = (items, { x0, top, perRow, gap, dropX, targetY }) => {
+  const boxes = items.map((item, index) => ({
+    ...item,
+    x: x0 + (index % perRow) * (NEIGHBOUR.w + gap),
+    y: top + Math.floor(index / perRow) * BAND_ROW_STEP,
+    w: NEIGHBOUR.w,
+    h: NEIGHBOUR.h,
+  }));
+  const rows = chunk(boxes, perRow);
+  const last = rows.length - 1;
+  const trunkX = x0 + NEIGHBOUR.w + gap / 2;
+  const busY = (row) =>
+    row < last
+      ? rows[row][0].y + NEIGHBOUR.h + BAND_ROW_GAP / 2
+      : (rows[last][0].y + NEIGHBOUR.h + targetY) / 2;
+  const idsOf = (list) => list.map(({ id }) => id);
+  const line = (key, boxIDs, [x1, y1], [x2, y2]) => ({
+    key,
+    boxIDs,
+    x1,
+    y1,
+    x2,
+    y2,
+  });
+
+  const wires = rows.flatMap((row, index) => {
+    const y = busY(index);
+    const centres = row.map(({ x }) => x + NEIGHBOUR.w / 2);
+    const ends = [
+      ...centres,
+      ...(last > 0 ? [trunkX] : []),
+      ...(index === last ? [dropX] : []),
+    ];
+    const left = Math.min(...ends);
+    const right = Math.max(...ends);
+    return [
+      ...row.map((box, at) =>
+        line(
+          `nbr:${box.id}`,
+          [box.id],
+          [centres[at], box.y + NEIGHBOUR.h],
+          [centres[at], y]
+        )
+      ),
+      ...(right - left > 0.5
+        ? [
+            index === last
+              ? line('bus', idsOf(boxes), [left, y], [right, y])
+              : line(`bus:${index}`, idsOf(row), [left, y], [right, y]),
+          ]
+        : []),
+    ];
+  });
+  if (last > 0)
+    wires.push(
+      line(
+        'trunk',
+        idsOf(boxes.slice(0, last * perRow)),
+        [trunkX, busY(0)],
+        [trunkX, busY(last)]
+      )
+    );
+  wires.push(line('drop', idsOf(boxes), [dropX, busY(last)], [dropX, targetY]));
+  return { boxes, wires };
+};
+
+const neighbourBox = (other) => ({
+  id: other.id,
+  sid: other.sid,
+  health: other.health,
+  instances: Object.values(other.nodes).filter(({ kind }) => kind === 'app')
+    .length,
+  tenant: other.sapSystem?.tenant || null,
+  to: `/sap_systems/${other.id}`,
+});
+
+const moreBox = (count, { databaseID, databaseSid }) => ({
+  id: 'more',
+  sid: `+${count} more`,
+  more: count,
+  health: null,
+  name: `Go to ${databaseSid} for ${plural(count, 'more SAP system')}`,
+  sub: `Open ${databaseSid}`,
+  to: `/databases/${databaseID}`,
+});
+
+const bandItems = (view, neighbours, wrap) =>
+  wrap || neighbours.length <= MAX_NEIGHBOURS
+    ? neighbours.map(neighbourBox)
+    : [
+        ...neighbours.slice(0, MAX_NEIGHBOURS).map(neighbourBox),
+        moreBox(neighbours.length - MAX_NEIGHBOURS, view),
+      ];
+
+const withBand = (view, neighbours, label, { wrap = false } = {}) => {
   if (!view.nodes['tier:db'] || neighbours.length === 0) return view;
 
+  const items = bandItems(view, neighbours, wrap);
+  const perRow = wrap
+    ? bandRowSize(view.width - 2 * PAD_X, BAND.gap)
+    : items.length;
+  const shift =
+    BAND.height + (Math.ceil(items.length / perRow) - 1) * BAND_ROW_STEP;
   const nodes = mapValues(view.nodes, (node) => ({
     ...node,
-    y: node.y + BAND.height,
+    y: node.y + shift,
   }));
   const tier = nodes['tier:db'];
   const linkX = minBy(
@@ -384,66 +504,40 @@ const withBand = (view, neighbours, label) => {
     if (edge.from !== 'sys')
       return {
         ...edge,
-        y1: edge.y1 + BAND.height,
-        y2: edge.y2 + BAND.height,
+        y1: edge.y1 + shift,
+        y2: edge.y2 + shift,
       };
     const x = edge.to === 'tier:db' ? linkX : edge.x1;
-    return { ...edge, x1: x, x2: x, y2: edge.y2 + BAND.height };
+    return { ...edge, x1: x, x2: x, y2: edge.y2 + shift };
   });
 
-  const bandWidth =
-    neighbours.length * NEIGHBOUR.w + (neighbours.length - 1) * BAND.gap;
-  const x0 = Math.max(
-    tier.x + tier.w / 2 - bandWidth / 2,
-    linkX + BAND.clearance
-  );
-  const y = ROW_Y.sep + BAND.top;
-  const boxes = neighbours.map((other, index) => ({
-    id: other.id,
-    sid: other.sid,
-    health: other.health,
-    instances: Object.values(other.nodes).filter(({ kind }) => kind === 'app')
-      .length,
-    tenant: other.sapSystem?.tenant || null,
-    to: `/sap_systems/${other.id}`,
-    x: x0 + index * (NEIGHBOUR.w + BAND.gap),
-    y,
-    w: NEIGHBOUR.w,
-    h: NEIGHBOUR.h,
-  }));
-
-  const busY = (y + NEIGHBOUR.h + tier.y) / 2;
-  const dropX = clamp(
-    x0 + bandWidth / 2,
-    tier.x + BAND.gap,
-    tier.x + tier.w - BAND.gap
-  );
-  const centres = boxes.map(({ x, w }) => x + w / 2);
-  const left = Math.min(...centres, dropX);
-  const right = Math.max(...centres, dropX);
-  const wires = [
-    ...boxes.map(({ id, x, w, h }) => ({
-      key: `nbr:${id}`,
-      x1: x + w / 2,
-      y1: y + h,
-      x2: x + w / 2,
-      y2: busY,
-    })),
-    ...(right > left
-      ? [{ key: 'bus', x1: left, y1: busY, x2: right, y2: busY }]
-      : []),
-    { key: 'drop', x1: dropX, y1: busY, x2: dropX, y2: tier.y },
-  ];
+  const rowWidth = bandRowWidth(items.length, perRow, BAND.gap);
+  const centred = tier.x + tier.w / 2 - rowWidth / 2;
+  const x0 = wrap
+    ? Math.max(PAD_X, centred)
+    : Math.max(centred, linkX + BAND.clearance);
+  const { boxes, wires } = layoutBand(items, {
+    x0,
+    top: ROW_Y.sep + BAND.top,
+    perRow,
+    gap: BAND.gap,
+    dropX: clamp(
+      x0 + rowWidth / 2,
+      tier.x + BAND.gap,
+      tier.x + tier.w - BAND.gap
+    ),
+    targetY: tier.y,
+  });
 
   return {
     ...view,
     nodes,
     edges,
-    width: Math.max(view.width, x0 + bandWidth + PAD_X),
-    height: view.height + BAND.height,
+    width: Math.max(view.width, x0 + rowWidth + PAD_X),
+    height: view.height + shift,
     band: {
       label,
-      x: x0 + bandWidth / 2,
+      x: x0 + rowWidth / 2,
       y: ROW_Y.sep + BAND.label,
       boxes,
       wires,
@@ -458,7 +552,7 @@ const withoutHeader = (view) => {
   return {
     ...view,
     nodes: mapValues(view.nodes, lift),
-    edges: view.edges.filter(({ from }) => from !== 'sys').map(liftLine),
+    edges: view.edges.map(liftLine),
     band: view.band && {
       ...view.band,
       y: view.band.y - up,
@@ -497,13 +591,15 @@ export const buildDatabaseView = (id, { lists, problems }, users = []) => {
         ...drawn.nodes,
         'tier:db': { ...drawn.nodes['tier:db'], health },
       },
+      edges: drawn.edges.filter(({ from }) => from !== 'sys'),
       problemKeys: problems
         .filter(({ key }) => drawn.nodes[key])
         .map(({ key }) => key),
       health,
     },
     users,
-    `SAP systems using ${sid}`
+    `SAP systems using ${sid}`,
+    { wrap: true }
   );
   return withoutHeader({
     ...view,
