@@ -26,7 +26,6 @@ import {
   issueFor,
   nodeLabel,
   pieceDescription,
-  pieceTitle,
 } from './labels';
 import { buildDatabaseView } from './model';
 
@@ -176,37 +175,6 @@ function Legend({ system }) {
   );
 }
 
-function Crumbs({ system, node, problem, onUp }) {
-  if (!node && !problem) return <div aria-hidden="true" className="h-8" />;
-  const separator = <span className="text-gray-400">/</span>;
-  return (
-    <nav
-      aria-label="Zoom path"
-      className="flex items-center gap-2 h-8 px-4 pt-3 text-sm"
-    >
-      <button
-        type="button"
-        onClick={onUp}
-        className="font-bold text-jungle-green-500"
-      >
-        {system.sid}
-      </button>
-      {problem && (
-        <>
-          {separator}
-          <b>{pieceTitle(problem.node)}</b>
-        </>
-      )}
-      {node && (
-        <>
-          {separator}
-          <b>{nodeLabel(node, system)}</b>
-        </>
-      )}
-    </nav>
-  );
-}
-
 function SystemTopologyView({
   topologies,
   systemID,
@@ -237,14 +205,6 @@ function SystemTopologyView({
     : focusState;
   if (focus !== focusState) setFocus(focus);
 
-  const node = useMemo(
-    () => (system ? nodeOf(system, focus.nodeKey) : null),
-    [system, focus.nodeKey]
-  );
-  const problem =
-    system && focus.problemKey
-      ? problemOf(topologies, system, focus.problemKey)
-      : null;
   const box = useMemo(() => (system ? systemBox(system) : null), [system]);
   useViewBox(svgRef, box);
 
@@ -361,12 +321,6 @@ function SystemTopologyView({
           className="tn-canvas relative grow-[999] min-w-0"
           style={{ flexBasis: canvasBasis }}
         >
-          <Crumbs
-            system={system}
-            node={node}
-            problem={problem}
-            onUp={() => go(upFrom(focus))}
-          />
           <div className="overflow-x-auto p-2">
             <svg
               ref={svgRef}

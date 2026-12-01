@@ -766,24 +766,46 @@ describe('SystemTopologyView', () => {
     ]);
   });
 
-  it('keeps the height of the zoom path while it is hidden, so the drawing does not jump', async () => {
+  it('keeps the zoom path out of the drawing column in every focus state', async () => {
     const user = userEvent.setup();
     renderView('nwp-id');
-    const canvas = tileOf('NWP').closest('svg').parentElement.parentElement;
-    const placeholder = canvas.firstElementChild;
+    const canvas = tileOf('NWP').closest('.tn-canvas');
+    const zoomPath = () =>
+      screen.queryByRole('navigation', { name: 'Zoom path' });
 
-    expect(placeholder).toHaveClass('h-8');
-    expect(placeholder).toHaveAttribute('aria-hidden', 'true');
-    expect(placeholder).toBeEmptyDOMElement();
+    expect(canvas).not.toContainElement(zoomPath());
+    expect(canvas.firstElementChild.tagName).not.toBe('NAV');
 
     await user.click(
       within(tileOf('NWP')).getByRole('button', { name: 'Host vmnwp01' })
     );
 
-    const zoomPath = screen.getByRole('navigation', { name: 'Zoom path' });
+    expect(zoomPath()).toBeInTheDocument();
+    expect(canvas).not.toContainElement(zoomPath());
+    expect(panelOf('NWP')).toContainElement(zoomPath());
+    expect(canvas.querySelector('nav')).toBeNull();
+    expect(canvas.firstElementChild).not.toHaveClass('h-8');
+  });
 
-    expect(canvas.firstElementChild).toBe(zoomPath);
-    expect(zoomPath).toHaveClass('h-8');
+  it('shows the zoom path at the top of the panel and goes back to the root from it', async () => {
+    const user = userEvent.setup();
+    renderView('nwp-id');
+
+    await user.click(
+      within(tileOf('NWP')).getByRole('button', { name: 'Host vmnwp01' })
+    );
+    const zoomPath = within(panelOf('NWP')).getByRole('navigation', {
+      name: 'Zoom path',
+    });
+
+    expect(zoomPath).toHaveTextContent(/^NWP\/vmnwp01/);
+
+    await user.click(within(zoomPath).getByRole('button', { name: 'NWP' }));
+
+    expect(panelHeading('NWP', 'NWP')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('navigation', { name: 'Zoom path' })
+    ).not.toBeInTheDocument();
   });
 
   it('leaves room under the last row of the panel for the sticky details button', () => {
@@ -1075,7 +1097,11 @@ describe('SystemTopologyView in database mode', () => {
       expect.arrayContaining(['/sap_systems/nwq-id', '/sap_systems/s4q-id'])
     );
 
-    await user.click(panelButton('HDQ', 'Back to HDQ'));
+    await user.click(
+      within(
+        within(panelOf('HDQ')).getByRole('navigation', { name: 'Zoom path' })
+      ).getByRole('button', { name: 'HDQ' })
+    );
 
     expect(panelHeading('HDQ', 'Database HDQ')).toBeInTheDocument();
   });
@@ -1422,7 +1448,13 @@ describe('SystemTopologyView in cluster mode', () => {
       )
     ).toBeInTheDocument();
 
-    await user.click(panelButton('nwp_cluster', 'Back to nwp_cluster'));
+    await user.click(
+      within(
+        within(panelOf('nwp_cluster')).getByRole('navigation', {
+          name: 'Zoom path',
+        })
+      ).getByRole('button', { name: 'nwp_cluster' })
+    );
 
     expect(
       within(panelOf('nwp_cluster')).getByText('ASCS/ERS cluster')
@@ -1434,7 +1466,7 @@ describe('SystemTopologyView in cluster mode', () => {
     renderCluster();
 
     await user.click(tileButton('Host vmnwp01'));
-    await user.click(panelButton('nwp_cluster', /^nwp_cluster/));
+    await user.click(panelButton('nwp_cluster', /^nwp_cluster.+/));
 
     expect(
       within(panelOf('nwp_cluster')).getByText('ASCS/ERS cluster')

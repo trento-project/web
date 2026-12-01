@@ -8,7 +8,7 @@ import { getClusterTypeLabel } from '@lib/model/clusters';
 
 import { HtmlGlyph } from './Glyph';
 import { hostFacets } from './facets';
-import { NO_FOCUS, nodeOf, problemOf } from './focus';
+import { nodeOf, problemOf, upFrom } from './focus';
 import {
   HEALTH_LABELS,
   detailsLink,
@@ -184,20 +184,12 @@ const chainFor = (system, key) => {
 };
 
 function ProblemPanel({ problem, system, topologies }) {
-  const { focusOn } = use(PanelContext);
   const { node, hits } = problem;
   const hint = fixHint(node);
   const details = useShownLink(detailsLink(node));
   return (
     <>
       <Section>
-        <button
-          type="button"
-          onClick={() => focusOn(NO_FOCUS)}
-          className="inline-block text-sm font-bold text-jungle-green-500 mb-3"
-        >
-          {`Back to ${system.sid}`}
-        </button>
         <div className="flex gap-3 items-start">
           <HtmlGlyph health={problem.health} className="w-6 h-6 mt-0.5" />
           <div>
@@ -648,6 +640,36 @@ const PANELS = {
   hosts: HostsPanel,
 };
 
+function ZoomPath({ system, node, problem, onUp }) {
+  const separator = <span className="text-gray-400">/</span>;
+  return (
+    <nav
+      aria-label="Zoom path"
+      className="flex items-center gap-2 px-5 pt-4 text-sm"
+    >
+      <button
+        type="button"
+        onClick={onUp}
+        className="font-bold text-jungle-green-500"
+      >
+        {system.sid}
+      </button>
+      {problem && (
+        <>
+          {separator}
+          <b>{pieceTitle(problem.node)}</b>
+        </>
+      )}
+      {node && (
+        <>
+          {separator}
+          <b>{nodeLabel(node, system)}</b>
+        </>
+      )}
+    </nav>
+  );
+}
+
 function TopologyPanel({ topologies, system, focus, onFocus, onPreview }) {
   const { pathname } = useLocation();
   const context = useMemo(
@@ -704,6 +726,14 @@ function TopologyPanel({ topologies, system, focus, onFocus, onPreview }) {
         onMouseLeave={() => onPreview(null)}
       >
         <div className="absolute inset-0 overflow-y-auto scroll-pb-16">
+          {(node || problem) && (
+            <ZoomPath
+              system={system}
+              node={node}
+              problem={problem}
+              onUp={() => onFocus(upFrom(focus))}
+            />
+          )}
           {content}
         </div>
       </aside>
