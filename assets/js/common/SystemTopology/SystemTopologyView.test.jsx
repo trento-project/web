@@ -80,6 +80,7 @@ describe('SystemTopologyView', () => {
             sid: 'S4X',
             database_id: 'hdq-id',
             database_sid: 'HDQ',
+            health: 'warning',
             tags: [{ value: 'Quality' }],
           }),
         ],
@@ -641,15 +642,40 @@ describe('SystemTopologyView', () => {
       within(legend)
         .getAllByRole('listitem')
         .map(({ textContent }) => textContent)
-    ).toEqual([
-      'Passing',
-      'Warning',
-      'Critical',
-      'Path from a failing piece to its SAP system',
-    ]);
+    ).toEqual(['Passing', 'Warning', 'Critical', 'Path from a failing piece']);
     expect(
       tileOf('NWP').closest('svg').parentElement.parentElement
     ).toContainElement(legend);
+  });
+
+  it('shows the health of the SAP system itself in its header, and a failing host by its path', () => {
+    const lists = demoTopologyLists();
+    renderView('nwd-id', {
+      lists: {
+        ...lists,
+        hosts: lists.hosts.map((host) =>
+          host.id === 'vmnwd01-id' ? { ...host, health: 'critical' } : host
+        ),
+      },
+    });
+    const header = panelHeading('NWD', 'NWD').closest('.flex');
+
+    expect(tileOf('NWD')).toHaveAccessibleName(/^NWD, Passing\. /);
+    expect(
+      tileOf('NWD').querySelector('use[x="16"][y="16"]').getAttribute('href')
+    ).toMatch(/-passing$/);
+    expect(within(header).getByText('Passing')).toBeInTheDocument();
+    expect(
+      within(tileOf('NWD')).getByRole('button', { name: 'Host vmnwd01' })
+    ).toHaveClass('tn-h-critical');
+    expect(
+      tileOf('NWD').querySelector(
+        '[data-edge="app:nwd-id:vmnwd01-id:00>host:vmnwd01-id"]'
+      )
+    ).toHaveClass('tn-cause', 'tn-c-critical');
+    expect(
+      tileOf('NWD').querySelector('[data-edge="sys>tier:app"]')
+    ).toHaveClass('tn-cause', 'tn-c-critical');
   });
 
   it('shows the health of the tile by its glyph only', () => {
@@ -728,9 +754,6 @@ describe('SystemTopologyView in database mode', () => {
       screen.getByRole('group', { name: 'HDQ topology' })
     ).toBeInTheDocument();
     expect(tileOf('HDQ')).toHaveAccessibleName(/^HDQ, Warning\. /);
-    expect(
-      within(tileOf('HDQ')).getByText('HANA database, 2 instances')
-    ).toBeInTheDocument();
     [
       'Database HDQ',
       'Instance HDB00 on vmhdq01',
@@ -815,44 +838,43 @@ describe('SystemTopologyView in database mode', () => {
     expect(panelHeading('HDQ', 'Database HDQ')).toBeInTheDocument();
   });
 
-  const hostWarningLists = () => {
-    const lists = demoTopologyLists();
-    return {
-      ...lists,
-      databaseInstances: lists.databaseInstances.map((instance) =>
-        instance.sid === 'HDQ' ? { ...instance, status: 'green' } : instance
-      ),
-      hosts: lists.hosts.map((host) =>
-        host.id === 'vmhdq01-id' ? { ...host, health: 'warning' } : host
-      ),
-      clusters: lists.clusters.map((cluster) =>
-        cluster.name === 'hana_cluster_hdq'
-          ? { ...cluster, health: 'passing' }
-          : cluster
-      ),
-    };
-  };
+  it('has no header node: the database bar is the root of the drawing', () => {
+    const { container } = renderDatabase();
 
-  it('gives the header the worst health of the database pieces', () => {
-    renderDatabase({ lists: hostWarningLists() });
-
-    expect(tileButton('Database HDQ')).toHaveClass('tn-h-passing');
-    expect(tileOf('HDQ')).toHaveAccessibleName(/^HDQ, Warning\. /);
     expect(
-      tileOf('HDQ').querySelector('use[x="16"][y="16"]').getAttribute('href')
-    ).toMatch(/-warning$/);
+      within(tileOf('HDQ')).queryByText('HANA database, 2 instances')
+    ).not.toBeInTheDocument();
+    expect(container.querySelector('.tn-sid1')).not.toBeInTheDocument();
+    expect(container.querySelector('.tn-sep')).not.toBeInTheDocument();
     expect(
-      within(tileOf('HDQ')).queryByText('Warning')
+      container.querySelector('[data-edge^="sys>"]')
+    ).not.toBeInTheDocument();
+    expect(
+      tileOf('HDQ').querySelector('use[x="16"][y="16"]')
     ).not.toBeInTheDocument();
   });
 
-  it('gives the root panel header the same health as the drawing header', () => {
-    renderDatabase({ lists: hostWarningLists() });
-
+  it('shows the health of the database itself on its bar and in the panel header, while its cluster stays red', () => {
+    const lists = demoTopologyLists();
+    renderDatabase({
+      lists: {
+        ...lists,
+        databases: lists.databases.map((database) =>
+          database.sid === 'HDQ' ? { ...database, health: 'passing' } : database
+        ),
+        clusters: lists.clusters.map((cluster) =>
+          cluster.name === 'hana_cluster_hdq'
+            ? { ...cluster, health: 'critical' }
+            : cluster
+        ),
+      },
+    });
     const header = panelHeading('HDQ', 'Database HDQ').closest('.flex');
 
-    expect(within(header).getByText('Warning')).toBeInTheDocument();
-    expect(within(header).queryByText('Passing')).not.toBeInTheDocument();
+    expect(tileOf('HDQ')).toHaveAccessibleName(/^HDQ, Passing\. /);
+    expect(tileButton('Database HDQ')).toHaveClass('tn-h-passing');
+    expect(within(header).getByText('Passing')).toBeInTheDocument();
+    expect(tileButton('Cluster hana_cluster_hdq')).toHaveClass('tn-h-critical');
   });
 
   it('goes back to the database tier from a piece, with Escape or the zoom path', async () => {
@@ -1299,12 +1321,9 @@ describe('SystemTopologyView in cluster mode', () => {
     expect(linksOf(panelOf('nwp_cluster'))).toContain('/hosts/vmnwp01-id');
   });
 
-  it.each([
-    ['nwp_cluster-id', 'SAP system'],
-    ['hana_cluster_hdp-id', 'database'],
-  ])(
+  it.each(['nwp_cluster-id', 'hana_cluster_hdp-id'])(
     'explains the glyphs, the names and the failure path under the drawing of %s',
-    (clusterID, target) => {
+    (clusterID) => {
       renderCluster({ clusterID });
 
       expect(
@@ -1316,7 +1335,7 @@ describe('SystemTopologyView in cluster mode', () => {
         'Warning',
         'Critical',
         'Green name opens its page',
-        `Path from a failing piece to its ${target}`,
+        'Path from a failing piece',
       ]);
     }
   );
@@ -1376,7 +1395,10 @@ describe('SystemTopology', () => {
       sapSystems: lists.sapSystems,
       applicationInstances: lists.applicationInstances,
     },
-    databasesList: { databaseInstances: lists.databaseInstances },
+    databasesList: {
+      databases: lists.databases,
+      databaseInstances: lists.databaseInstances,
+    },
     hostsList: { hosts: lists.hosts },
     clustersList: { clusters: lists.clusters },
   };

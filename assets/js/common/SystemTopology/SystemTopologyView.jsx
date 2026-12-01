@@ -11,7 +11,6 @@ import React, {
   useState,
 } from 'react';
 import { useNavigate } from 'react-router';
-import { ASCS_ERS } from '@lib/model/clusters';
 
 import ClusterTile from './ClusterTile';
 import { buildClusterView } from './clusterView';
@@ -131,8 +130,6 @@ const LEGEND_HEALTHS = ['passing', 'warning', 'critical'];
 
 function Legend({ system }) {
   const clusterMode = system.mode === 'cluster';
-  const target =
-    clusterMode && system.cluster.type !== ASCS_ERS ? 'database' : 'SAP system';
   return (
     <ul
       aria-label="Legend"
@@ -154,7 +151,7 @@ function Legend({ system }) {
         <svg width="28" height="8" aria-hidden="true">
           <line className="tn-legend-flow" x1="0" y1="4" x2="28" y2="4" />
         </svg>
-        {`Path from a failing piece to its ${target}`}
+        Path from a failing piece
       </li>
     </ul>
   );

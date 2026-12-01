@@ -15,7 +15,10 @@ const stateOf = (lists) => ({
     sapSystems: lists.sapSystems,
     applicationInstances: lists.applicationInstances,
   },
-  databasesList: { databaseInstances: lists.databaseInstances },
+  databasesList: {
+    databases: lists.databases,
+    databaseInstances: lists.databaseInstances,
+  },
   hostsList: { hosts: lists.hosts },
   clustersList: { clusters: lists.clusters },
 });

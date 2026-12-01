@@ -502,17 +502,36 @@ describe('buildClusterView', () => {
       ]);
     });
 
-    it('gives the database box the worst health of the database side', () => {
-      const { view: hdq } = viewOf('hana_cluster_hdq-id');
-      const { view: sick } = viewOf('hana_cluster_hdq-id', (lists) => ({
+    it('gives the database box the health of the database itself', () => {
+      const { view: calm } = viewOf('hana_cluster_hdq-id', (lists) => ({
         ...lists,
+        databases: lists.databases.map((database) =>
+          database.sid === 'HDQ' ? { ...database, health: 'passing' } : database
+        ),
         hosts: lists.hosts.map((host) =>
           host.id === 'vmhdq01-id' ? { ...host, health: 'critical' } : host
         ),
       }));
+      const { view: missing } = viewOf('hana_cluster_hdq-id', (lists) => ({
+        ...lists,
+        databases: [],
+      }));
 
-      expect(hdq.band.boxes[0].health).toBe('warning');
-      expect(sick.band.boxes[0].health).toBe('critical');
+      expect(calm.band.boxes[0].health).toBe('passing');
+      expect(calm.nodes['host:vmhdq01-id'].health).toBe('critical');
+      expect(missing.band.boxes[0].health).toBe('unknown');
+    });
+
+    it('gives the SAP system box the health of the SAP system itself', () => {
+      const { view: calm } = viewOf('nwp_cluster-id', (lists) => ({
+        ...lists,
+        sapSystems: lists.sapSystems.map((system) =>
+          system.sid === 'NWP' ? { ...system, health: 'passing' } : system
+        ),
+      }));
+
+      expect(calm.band.boxes[0].health).toBe('passing');
+      expect(calm.nodes['app:nwp-id:vmnwp02-id:10'].health).toBe('critical');
     });
 
     it('draws a node without a HANA instance last, with a bar of its own', () => {

@@ -21,14 +21,23 @@ export const getSystemTopologies = createSelector(
     (state) => state.sapSystemsList.sapSystems,
     (state) => state.sapSystemsList.applicationInstances,
     (state) => state.databasesList.databaseInstances,
+    (state) => state.databasesList.databases,
     (state) => state.hostsList.hosts,
     (state) => state.clustersList.clusters,
   ],
-  (sapSystems, applicationInstances, databaseInstances, hosts, clusters) =>
+  (
+    sapSystems,
+    applicationInstances,
+    databaseInstances,
+    databases,
+    hosts,
+    clusters
+  ) =>
     buildTopologies({
       sapSystems,
       applicationInstances,
       databaseInstances,
+      databases,
       hosts,
       clusters,
     })

@@ -53,17 +53,38 @@ const instanceSub = (node) => {
   return { text: node.role, tone: '' };
 };
 
-const subtitleOf = (system, nodes) => {
-  const count = (wanted) => nodes.filter(({ kind }) => kind === wanted).length;
-  if (system.mode === 'database')
-    return `HANA database, ${plural(count('db'), 'instance')}`;
-  return [
+const subtitleOf = (system, nodes) =>
+  [
     system.databaseSid && `Database ${system.databaseSid}`,
-    plural(count('host'), 'host'),
+    plural(nodes.filter(({ kind }) => kind === 'host').length, 'host'),
   ]
     .filter(Boolean)
     .join(', ');
-};
+
+function TileHeader({ system, nodes }) {
+  return (
+    <>
+      <g>
+        <Glyph health={system.health} x={16} y={16} size={10} />
+        <text className="tn-sid1" x="30" y="24.5">
+          {system.sid}
+        </text>
+        <text className="tn-prod1" x="30" y="35">
+          {[subtitleOf(system, nodes), system.tags[0]?.value]
+            .filter(Boolean)
+            .join(', ')}
+        </text>
+      </g>
+      <line
+        className="tn-sep"
+        x1="16"
+        x2={system.width - 16}
+        y1={ROW_Y.sep}
+        y2={ROW_Y.sep}
+      />
+    </>
+  );
+}
 
 const TONES = {
   warning: 'warn',
@@ -319,9 +340,7 @@ export function NeighbourBand({ band, lit }) {
 
 function SystemTile({ system, issue, spotlight = null }) {
   const lights = spotlight || NO_SPOTLIGHT;
-  const h = system.health;
   const nodes = Object.values(system.nodes);
-  const subtitle = subtitleOf(system, nodes);
   const roots = new Set(system.roots);
   const dbLit = lights.has('tier:db');
 
@@ -330,7 +349,7 @@ function SystemTile({ system, issue, spotlight = null }) {
       className="tn-tile"
       data-sys={system.id}
       role="group"
-      aria-label={`${system.sid}, ${HEALTH_LABELS[h]}. ${issue.text}`}
+      aria-label={`${system.sid}, ${HEALTH_LABELS[system.health]}. ${issue.text}`}
     >
       <rect
         className="tn-tile-bg"
@@ -339,23 +358,9 @@ function SystemTile({ system, issue, spotlight = null }) {
         rx="10"
       />
 
-      <g>
-        <Glyph health={h} x={16} y={16} size={10} />
-        <text className="tn-sid1" x="30" y="24.5">
-          {system.sid}
-        </text>
-        <text className="tn-prod1" x="30" y="35">
-          {[subtitle, system.tags[0]?.value].filter(Boolean).join(', ')}
-        </text>
-      </g>
-
-      <line
-        className="tn-sep"
-        x1="16"
-        x2={system.width - 16}
-        y1={ROW_Y.sep}
-        y2={ROW_Y.sep}
-      />
+      {system.mode !== 'database' && (
+        <TileHeader system={system} nodes={nodes} />
+      )}
 
       <g
         className={classNames('tn-body', {

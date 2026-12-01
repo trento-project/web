@@ -12,12 +12,13 @@ import {
 const stateOf = ({
   sapSystems,
   applicationInstances,
+  databases,
   databaseInstances,
   hosts,
   clusters,
 }) => ({
   sapSystemsList: { sapSystems, applicationInstances },
-  databasesList: { databaseInstances },
+  databasesList: { databases, databaseInstances },
   hostsList: { hosts },
   clustersList: { clusters },
 });
@@ -56,6 +57,12 @@ describe('system topology selectors', () => {
       ]);
     });
 
+    it('keeps the databases with their own health', () => {
+      expect(getSystemTopologies(state).lists.databases).toBe(
+        state.databasesList.databases
+      );
+    });
+
     it('builds once per change of the lists', () => {
       expect(getSystemTopologies(state)).toBe(
         getSystemTopologies({ ...state })
@@ -77,10 +84,13 @@ describe('system topology selectors', () => {
       ]);
     });
 
-    it('lists the worst SAP system first', () => {
+    it('lists the SAP system in the worst health of its own first', () => {
       const lists = demoTopologyLists();
+      lists.sapSystems = lists.sapSystems.map((system) =>
+        system.id === 's4q-id' ? { ...system, health: 'critical' } : system
+      );
       lists.applicationInstances = lists.applicationInstances.map((instance) =>
-        instance.sap_system_id === 's4q-id'
+        instance.sap_system_id === 'nwq-id'
           ? { ...instance, status: 'red' }
           : instance
       );

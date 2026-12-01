@@ -140,6 +140,24 @@ describe('buildTopologies', () => {
         ]);
       });
 
+      it('puts the other SAP systems in the worst health of their own first', () => {
+        const { band, sharedWith } = build((lists) => {
+          const withOther = withS4X(lists);
+          return {
+            ...withOther,
+            sapSystems: withOther.sapSystems.map((system) =>
+              system.sid === 'S4X' ? { ...system, health: 'critical' } : system
+            ),
+          };
+        }).byID['nwq-id'];
+
+        expect(band.boxes.map(({ sid, health }) => [sid, health])).toEqual([
+          ['S4X', 'critical'],
+          ['S4Q', 'warning'],
+        ]);
+        expect(sharedWith.map(({ sid }) => sid)).toEqual(['S4X', 'S4Q']);
+      });
+
       it('leaves the tenant out when the other SAP system has none', () => {
         const { band } = build(withS4X).byID['nwq-id'];
 
@@ -239,6 +257,22 @@ describe('buildTopologies', () => {
       expect(nwp.health).toBe('critical');
     });
 
+    it('takes the health of the SAP system itself, and still marks the path of a failing host', () => {
+      const nwd = build((lists) => ({
+        ...lists,
+        hosts: lists.hosts.map((host) =>
+          host.id === 'vmnwd01-id' ? { ...host, health: 'critical' } : host
+        ),
+      })).byID['nwd-id'];
+
+      expect(nwd.sapSystem.health).toBe('passing');
+      expect(nwd.health).toBe('passing');
+      expect(nwd.nodes['host:vmnwd01-id'].health).toBe('critical');
+      expect(nwd.edges.find(({ key }) => key === 'sys>tier:app').cause).toBe(
+        'critical'
+      );
+    });
+
     it('keeps the lists it was built from, for the cluster view', () => {
       const lists = demoTopologyLists();
       const topologies = buildTopologies(lists);
@@ -248,6 +282,7 @@ describe('buildTopologies', () => {
         clusters: lists.clusters,
         applicationInstances: lists.applicationInstances,
         databaseInstances: lists.databaseInstances,
+        databases: lists.databases,
       });
     });
 
@@ -388,19 +423,53 @@ describe('buildTopologies', () => {
       });
     });
 
-    it('takes the worst health of its pieces', () => {
-      const sickTopologies = build((lists) => ({
+    it('takes the health of the database itself, on the view and on its bar', () => {
+      const calm = build((lists) => ({
         ...lists,
+        databases: lists.databases.map((database) =>
+          database.sid === 'HDQ' ? { ...database, health: 'passing' } : database
+        ),
         hosts: lists.hosts.map((host) =>
           host.id === 'vmhdq01-id' ? { ...host, health: 'critical' } : host
         ),
+        clusters: lists.clusters.map((cluster) =>
+          cluster.name === 'hana_cluster_hdq'
+            ? { ...cluster, health: 'critical' }
+            : cluster
+        ),
       }));
-      const sick = buildDatabaseView('hdq-id', sickTopologies, [
-        sickTopologies.byID['nwq-id'],
-      ]);
+      const passing = buildDatabaseView('hdq-id', calm, [calm.byID['nwq-id']]);
 
-      expect(sick.nodes['tier:db'].health).toBe('warning');
-      expect(sick.health).toBe('critical');
+      expect(passing.health).toBe('passing');
+      expect(passing.nodes['tier:db'].health).toBe('passing');
+      expect(passing.nodes['cluster:hana_cluster_hdq-id'].health).toBe(
+        'critical'
+      );
+      expect(passing.nodes['host:vmhdq01-id'].health).toBe('critical');
+      expect(view.health).toBe('warning');
+    });
+
+    it('takes an unknown health for a database missing from the list', () => {
+      const missing = build((lists) => ({ ...lists, databases: [] }));
+
+      expect(buildDatabaseView('hdq-id', missing, []).health).toBe('unknown');
+    });
+
+    it('has no header: the bar is the root, at the top, and no line leaves it upwards', () => {
+      const alone = buildDatabaseView('hdq-id', topologies, []);
+      const tier = view.nodes['tier:db'];
+
+      [view, alone].forEach(({ edges }) => {
+        expect(edges.filter(({ from }) => from === 'sys')).toEqual([]);
+      });
+      expect(alone.nodes['tier:db'].y).toBeLessThan(ROW_Y.sep);
+      expect(
+        Math.max(...view.band.boxes.map(({ y, h }) => y + h))
+      ).toBeLessThan(tier.y);
+      expect(Math.min(...view.band.boxes.map(({ y }) => y))).toBeLessThan(
+        ROW_Y.sep
+      );
+      expect(view.band.wires.filter(({ y2 }) => y2 === tier.y)).toHaveLength(1);
     });
 
     it('aligns the database side to the left of the drawing', () => {

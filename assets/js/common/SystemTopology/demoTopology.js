@@ -5,7 +5,10 @@ import {
   clusterFactory,
   clusterResourceFactory,
 } from '@lib/test-utils/factories/clusters';
-import { databaseInstanceFactory } from '@lib/test-utils/factories/databases';
+import {
+  databaseFactory,
+  databaseInstanceFactory,
+} from '@lib/test-utils/factories/databases';
 import { hostFactory } from '@lib/test-utils/factories/hosts';
 import {
   sapSystemFactory,
@@ -64,14 +67,21 @@ const secondary = (site, status = 'ACTIVE') => ({
   system_replication_status: status,
 });
 
-const sapSystem = (sid, databaseSid, tag) =>
+const sapSystem = (sid, databaseSid, tag, health) =>
   sapSystemFactory.build({
     id: `${sid.toLowerCase()}-id`,
     sid,
+    health,
     database_id: `${databaseSid.toLowerCase()}-id`,
     database_sid: databaseSid,
     tags: [{ value: tag, resource_id: `${sid.toLowerCase()}-id` }],
   });
+
+const database = (sid, health) => ({
+  ...databaseFactory.build({ id: `${sid.toLowerCase()}-id`, health }),
+  sid,
+  database_instances: [],
+});
 
 const resource = (id, type, node, role = 'Started', params = {}) =>
   clusterResourceFactory.build({
@@ -207,13 +217,21 @@ const cluster = (name, type, health, details) => ({
 // A landscape of seven SAP systems with failing, warning and passing pieces
 export const demoTopologyLists = () => ({
   sapSystems: [
-    sapSystem('NWP', 'HDP', 'Production'),
-    sapSystem('S4P', 'HS4', 'Production'),
-    sapSystem('BWP', 'HBW', 'Production'),
-    sapSystem('NWQ', 'HDQ', 'Quality'),
-    sapSystem('S4Q', 'HDQ', 'Quality'),
-    sapSystem('NWD', 'HDD', 'Development'),
-    sapSystem('S4D', 'HSD', 'Development'),
+    sapSystem('NWP', 'HDP', 'Production', 'critical'),
+    sapSystem('S4P', 'HS4', 'Production', 'passing'),
+    sapSystem('BWP', 'HBW', 'Production', 'warning'),
+    sapSystem('NWQ', 'HDQ', 'Quality', 'warning'),
+    sapSystem('S4Q', 'HDQ', 'Quality', 'warning'),
+    sapSystem('NWD', 'HDD', 'Development', 'passing'),
+    sapSystem('S4D', 'HSD', 'Development', 'critical'),
+  ],
+  databases: [
+    database('HDP', 'passing'),
+    database('HS4', 'passing'),
+    database('HBW', 'passing'),
+    database('HDQ', 'warning'),
+    database('HDD', 'passing'),
+    database('HSD', 'unknown'),
   ],
   applicationInstances: [
     appInstance('NWP', '00', ASCS, 'vmnwp01'),

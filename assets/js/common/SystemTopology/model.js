@@ -336,10 +336,6 @@ export const buildSystem = (
       : null;
   };
 
-  const health = worst(
-    Object.values(nodes).map(({ health: nodeHealth }) => nodeHealth)
-  );
-
   return {
     mode: 'system',
     id: sapSystem.id,
@@ -368,7 +364,7 @@ export const buildSystem = (
         ? worst(tileHosts.map(({ health: h }) => h))
         : null,
     },
-    health,
+    health: sapSystem.health || 'unknown',
   };
 };
 
@@ -455,12 +451,32 @@ const withBand = (view, neighbours, label) => {
   };
 };
 
+const withoutHeader = (view) => {
+  const up = ROW_Y.sep;
+  const lift = (item) => ({ ...item, y: item.y - up });
+  const liftLine = (line) => ({ ...line, y1: line.y1 - up, y2: line.y2 - up });
+  return {
+    ...view,
+    nodes: mapValues(view.nodes, lift),
+    edges: view.edges.filter(({ from }) => from !== 'sys').map(liftLine),
+    band: view.band && {
+      ...view.band,
+      y: view.band.y - up,
+      boxes: view.band.boxes.map(lift),
+      wires: view.band.wires.map(liftLine),
+    },
+    height: view.height - up,
+  };
+};
+
 export const buildDatabaseView = (id, { lists, problems }, users = []) => {
   const instances = lists.databaseInstances.filter(
     ({ database_id: databaseID }) => databaseID === id
   );
   if (instances.length === 0) return null;
   const { sid } = instances[0];
+  const health =
+    lists.databases.find((database) => database.id === id)?.health || 'unknown';
   const drawn = buildSystem(
     { id, sid, database_id: id, database_sid: sid },
     null,
@@ -477,14 +493,22 @@ export const buildDatabaseView = (id, { lists, problems }, users = []) => {
       ...drawn,
       mode: 'database',
       sapSystem: null,
+      nodes: {
+        ...drawn.nodes,
+        'tier:db': { ...drawn.nodes['tier:db'], health },
+      },
       problemKeys: problems
         .filter(({ key }) => drawn.nodes[key])
         .map(({ key }) => key),
+      health,
     },
     users,
     `SAP systems using ${sid}`
   );
-  return { ...view, width: Math.max(view.width, DATABASE_MIN_WIDTH) };
+  return withoutHeader({
+    ...view,
+    width: Math.max(view.width, DATABASE_MIN_WIDTH),
+  });
 };
 
 const findProblems = (systems) => {
@@ -512,6 +536,7 @@ export const buildTopologies = ({
   sapSystems,
   applicationInstances,
   databaseInstances,
+  databases = [],
   hosts,
   clusters,
 }) => {
@@ -526,8 +551,11 @@ export const buildTopologies = ({
     'databaseID'
   );
   const systems = built.map((system) => {
-    const others = (systemsByDatabase[system.databaseID] || []).filter(
-      (other) => other.id !== system.id
+    const others = sortBy(
+      (systemsByDatabase[system.databaseID] || []).filter(
+        (other) => other.id !== system.id
+      ),
+      ({ health }) => -RANK[health]
     );
     return {
       ...withBand(
@@ -554,6 +582,12 @@ export const buildTopologies = ({
     systems,
     byID: keyBy(systems, 'id'),
     problems,
-    lists: { hosts, clusters, applicationInstances, databaseInstances },
+    lists: {
+      hosts,
+      clusters,
+      applicationInstances,
+      databaseInstances,
+      databases,
+    },
   };
 };

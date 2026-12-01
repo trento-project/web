@@ -15,7 +15,10 @@ const stateOf = (lists) => ({
     sapSystems: lists.sapSystems,
     applicationInstances: lists.applicationInstances,
   },
-  databasesList: { databaseInstances: lists.databaseInstances },
+  databasesList: {
+    databases: lists.databases,
+    databaseInstances: lists.databaseInstances,
+  },
   hostsList: { hosts: lists.hosts },
   clustersList: { clusters: lists.clusters },
 });
@@ -48,16 +51,33 @@ describe('DatabaseTopology', () => {
     ).toBeInTheDocument();
   });
 
-  it('puts the SAP systems in the worst health first', () => {
+  it('puts the SAP systems in the worst health of their own first', () => {
     const lists = demoTopologyLists();
     renderDatabase('hdq-id', {
       ...lists,
+      sapSystems: lists.sapSystems.map((system) =>
+        system.sid === 'S4Q' ? { ...system, health: 'critical' } : system
+      ),
       applicationInstances: lists.applicationInstances.map((instance) =>
-        instance.sid === 'S4Q' ? { ...instance, status: 'red' } : instance
+        instance.sid === 'NWQ' ? { ...instance, status: 'red' } : instance
       ),
     });
 
     expect(boxesOf('HDQ')).toEqual(['Go to S4Q', 'Go to NWQ']);
+  });
+
+  it('shows the health of the database from the store', () => {
+    const lists = demoTopologyLists();
+    renderDatabase('hdq-id', {
+      ...lists,
+      databases: lists.databases.map((database) =>
+        database.sid === 'HDQ' ? { ...database, health: 'critical' } : database
+      ),
+    });
+
+    expect(
+      screen.getByRole('group', { name: /^HDQ, Critical\. / })
+    ).toBeInTheDocument();
   });
 
   it('shows a loader, and no empty message, while the lists load', () => {

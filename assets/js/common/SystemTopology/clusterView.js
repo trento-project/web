@@ -277,8 +277,7 @@ const sapSystemBoxes = (cluster, topologies, hostIDs) =>
   });
 
 const databaseBoxes = (cluster, bars, lists) => {
-  const hostsByID = keyBy(lists.hosts, 'id');
-  const clustersByID = keyBy(lists.clusters, 'id');
+  const databasesByID = keyBy(lists.databases, 'id');
   const databaseIDs = uniq(
     bars.map(({ instance }) => instance?.database_id).filter(Boolean)
   );
@@ -286,19 +285,10 @@ const databaseBoxes = (cluster, bars, lists) => {
     const instances = lists.databaseInstances.filter(
       ({ database_id: databaseID }) => databaseID === id
     );
-    const hosts = instances
-      .map(({ host_id: hostID }) => hostsByID[hostID])
-      .filter(Boolean);
     return {
       id,
       sid: instances[0].sid,
-      health: worst(
-        instances.map(({ status }) => STATUS_HEALTH[status] || 'unknown'),
-        hosts.map(({ health }) => health || 'unknown'),
-        uniq(hosts.map(({ cluster_id: clusterID }) => clusterID))
-          .filter(Boolean)
-          .map((clusterID) => clustersByID[clusterID]?.health)
-      ),
+      health: databasesByID[id]?.health || 'unknown',
       instances: instances.length,
       sub: plural(instances.length, 'instance'),
       to: `/databases/${id}`,
