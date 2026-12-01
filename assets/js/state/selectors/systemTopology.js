@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import { createSelector } from '@reduxjs/toolkit';
-import { sortBy, uniq } from 'lodash';
+import { sortBy } from 'lodash';
 
 import { RANK, buildTopologies } from '@common/SystemTopology/model';
 
@@ -39,26 +39,3 @@ export const getDatabaseSapSystemIDs = (state, databaseID) =>
       .systems.filter(({ databaseID: id }) => id === databaseID)
       .map(({ id }) => id)
   );
-
-export const getClusterSapSystemIDs = (state, clusterID) => {
-  const hostIDs = new Set(
-    state.hostsList.hosts
-      .filter(({ cluster_id: id }) => id === clusterID)
-      .map(({ id }) => id)
-  );
-  const onClusterHosts = ({ host_id: id }) => hostIDs.has(id);
-
-  const fromApplication = state.sapSystemsList.applicationInstances
-    .filter(onClusterHosts)
-    .map(({ sap_system_id: id }) => id);
-  const databaseIDs = new Set(
-    state.databasesList.databaseInstances
-      .filter(onClusterHosts)
-      .map(({ database_id: id }) => id)
-  );
-  const fromDatabase = state.sapSystemsList.sapSystems
-    .filter(({ database_id: id }) => databaseIDs.has(id))
-    .map(({ id }) => id);
-
-  return worstFirst(state, uniq([...fromApplication, ...fromDatabase]));
-};

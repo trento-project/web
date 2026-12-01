@@ -5,12 +5,6 @@ import ClusterTopology from './ClusterTopology';
 import DatabaseTopology from './DatabaseTopology';
 import SystemTopology from './SystemTopology';
 import SystemTopologyView from './SystemTopologyView';
-import SystemTopologyPicker from './SystemTopologyPicker';
 
-export {
-  ClusterTopology,
-  DatabaseTopology,
-  SystemTopologyView,
-  SystemTopologyPicker,
-};
+export { ClusterTopology, DatabaseTopology, SystemTopologyView };
 export default SystemTopology;

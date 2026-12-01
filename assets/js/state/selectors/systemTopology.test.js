@@ -3,11 +3,7 @@
 
 import { demoTopologyLists } from '@common/SystemTopology/demoTopology';
 
-import {
-  getClusterSapSystemIDs,
-  getDatabaseSapSystemIDs,
-  getSystemTopologies,
-} from './systemTopology';
+import { getDatabaseSapSystemIDs, getSystemTopologies } from './systemTopology';
 
 const stateOf = ({
   sapSystems,
@@ -75,30 +71,6 @@ describe('system topology selectors', () => {
 
     it('lists nothing for an unknown database', () => {
       expect(getDatabaseSapSystemIDs(state, 'missing-id')).toEqual([]);
-    });
-  });
-
-  describe('getClusterSapSystemIDs', () => {
-    it('lists the SAP systems with an application instance on the cluster', () => {
-      expect(getClusterSapSystemIDs(state, 'nwp_cluster-id')).toEqual([
-        'nwp-id',
-      ]);
-    });
-
-    it('lists the SAP systems whose database runs on the cluster', () => {
-      const ids = getClusterSapSystemIDs(state, 'hana_cluster_hdp-id');
-
-      expect(ids).toContain('nwp-id');
-      ids.forEach((id) => {
-        expect(
-          state.sapSystemsList.sapSystems.find((system) => system.id === id)
-            .database_id
-        ).toBe('hdp-id');
-      });
-    });
-
-    it('lists nothing for a cluster without hosts', () => {
-      expect(getClusterSapSystemIDs(state, 'missing-id')).toEqual([]);
     });
   });
 });
