@@ -364,17 +364,18 @@ describe('buildTopologies', () => {
     const topologies = build();
     const nwq = topologies.byID['nwq-id'];
     const s4q = topologies.byID['s4q-id'];
-    const view = buildDatabaseView(nwq, [nwq, s4q]);
+    const view = buildDatabaseView('hdq-id', topologies, [nwq, s4q]);
+    const HDQ_KEYS = [
+      'cluster:hana_cluster_hdq-id',
+      'db:hdq-id:vmhdq01-id:00',
+      'db:hdq-id:vmhdq02-id:00',
+      'host:vmhdq01-id',
+      'host:vmhdq02-id',
+      'tier:db',
+    ];
 
-    it('draws only the database side of the SAP system', () => {
-      expect(Object.keys(view.nodes).sort()).toEqual([
-        'cluster:hana_cluster_hdq-id',
-        'db:hdq-id:vmhdq01-id:00',
-        'db:hdq-id:vmhdq02-id:00',
-        'host:vmhdq01-id',
-        'host:vmhdq02-id',
-        'tier:db',
-      ]);
+    it('draws only the database side', () => {
+      expect(Object.keys(view.nodes).sort()).toEqual(HDQ_KEYS);
     });
 
     it('is the view of the database', () => {
@@ -388,13 +389,15 @@ describe('buildTopologies', () => {
     });
 
     it('takes the worst health of its pieces', () => {
-      const { byID } = build((lists) => ({
+      const sickTopologies = build((lists) => ({
         ...lists,
         hosts: lists.hosts.map((host) =>
           host.id === 'vmhdq01-id' ? { ...host, health: 'critical' } : host
         ),
       }));
-      const sick = buildDatabaseView(byID['nwq-id'], [byID['nwq-id']]);
+      const sick = buildDatabaseView('hdq-id', sickTopologies, [
+        sickTopologies.byID['nwq-id'],
+      ]);
 
       expect(sick.nodes['tier:db'].health).toBe('warning');
       expect(sick.health).toBe('critical');
@@ -408,19 +411,24 @@ describe('buildTopologies', () => {
       expect(view.nodes['tier:app']).toBeUndefined();
     });
 
-    it('draws the same view from any SAP system using the database', () => {
-      const fromS4Q = buildDatabaseView(s4q, [nwq, s4q]);
+    it('draws the same database side with or without SAP systems using it', () => {
+      const alone = buildDatabaseView('hdq-id', topologies, []);
+      const shift = view.nodes['tier:db'].y - alone.nodes['tier:db'].y;
 
-      expect(fromS4Q.nodes).toEqual(view.nodes);
-      expect(fromS4Q.edges).toEqual(view.edges);
-      expect(fromS4Q.width).toBe(view.width);
+      expect(Object.keys(alone.nodes).sort()).toEqual(HDQ_KEYS);
+      Object.values(alone.nodes).forEach(({ key, x, y }) => {
+        expect(view.nodes[key].x).toBe(x);
+        expect(view.nodes[key].y - y).toBe(shift);
+      });
     });
 
     it('lists every SAP system using the database, in the given order', () => {
       expect(view.band.label).toBe('SAP systems using HDQ');
       expect(view.band.boxes.map(({ id }) => id)).toEqual(['nwq-id', 's4q-id']);
       expect(
-        buildDatabaseView(nwq, [s4q, nwq]).band.boxes.map(({ id }) => id)
+        buildDatabaseView('hdq-id', topologies, [s4q, nwq]).band.boxes.map(
+          ({ id }) => id
+        )
       ).toEqual(['s4q-id', 'nwq-id']);
     });
 
@@ -434,7 +442,7 @@ describe('buildTopologies', () => {
     });
 
     it('keeps only the problems of the database side', () => {
-      const { byID } = build((lists) => ({
+      const failing = build((lists) => ({
         ...lists,
         applicationInstances: lists.applicationInstances.map((instance) =>
           instance.sid === 'NWQ' && instance.instance_number === '10'
@@ -443,12 +451,49 @@ describe('buildTopologies', () => {
         ),
       }));
 
-      expect(byID['nwq-id'].problemKeys).toContain(
+      expect(failing.byID['nwq-id'].problemKeys).toContain(
         'app:nwq-id:vmnwqcs02-id:10'
       );
       expect(
-        buildDatabaseView(byID['nwq-id'], [byID['nwq-id']]).problemKeys.sort()
+        buildDatabaseView('hdq-id', failing, [
+          failing.byID['nwq-id'],
+        ]).problemKeys.sort()
       ).toEqual(['cluster:hana_cluster_hdq-id', 'db:hdq-id:vmhdq02-id:00']);
+    });
+
+    describe('a database that no SAP system uses', () => {
+      const unused = build((lists) => ({
+        ...lists,
+        sapSystems: lists.sapSystems.filter(({ sid }) => sid !== 'NWP'),
+        applicationInstances: lists.applicationInstances.filter(
+          ({ sid }) => sid !== 'NWP'
+        ),
+      }));
+      const hdp = buildDatabaseView('hdp-id', unused, []);
+
+      it('draws its instances, hosts and cluster from the database itself', () => {
+        expect(hdp).toMatchObject({
+          mode: 'database',
+          id: 'hdp-id',
+          sid: 'HDP',
+        });
+        expect(Object.keys(hdp.nodes).sort()).toEqual([
+          'cluster:hana_cluster_hdp-id',
+          'db:hdp-id:vmhdp01-id:00',
+          'db:hdp-id:vmhdp02-id:00',
+          'host:vmhdp01-id',
+          'host:vmhdp02-id',
+          'tier:db',
+        ]);
+      });
+
+      it('leaves the band of SAP systems out', () => {
+        expect(hdp.band).toBeNull();
+      });
+
+      it('gives no view for a database without instances', () => {
+        expect(buildDatabaseView('missing-id', unused, [])).toBeNull();
+      });
     });
   });
 

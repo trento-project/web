@@ -61,9 +61,7 @@ const viewOf = (topologies, systemID, databaseID, sapSystemIDs, clusterID) => {
   const users = sapSystemIDs
     .map((id) => topologies.byID[id])
     .filter((user) => user?.databaseID === databaseID);
-  if (users.length === 0) return null;
-  const view = buildDatabaseView(users[0], users);
-  return view.nodes['tier:db'] ? view : null;
+  return buildDatabaseView(databaseID, topologies, users);
 };
 
 const keyOf = (focus) => focus?.nodeKey || focus?.problemKey || null;

@@ -83,6 +83,36 @@ describe('DatabaseTopology', () => {
     ).toBeInTheDocument();
   });
 
+  it('draws a database that no SAP system uses, and says so only in the panel', () => {
+    const lists = demoTopologyLists();
+    renderDatabase('hdp-id', {
+      ...lists,
+      sapSystems: lists.sapSystems.filter(({ sid }) => sid !== 'NWP'),
+      applicationInstances: lists.applicationInstances.filter(
+        ({ sid }) => sid !== 'NWP'
+      ),
+    });
+    const tile = within(screen.getByRole('group', { name: /^HDP, / }));
+
+    [
+      'Instance HDB00 on vmhdp01',
+      'Instance HDB00 on vmhdp02',
+      'Host vmhdp01',
+      'Host vmhdp02',
+    ].forEach((name) =>
+      expect(tile.getByRole('button', { name })).toBeInTheDocument()
+    );
+    expect(tile.queryByRole('link')).not.toBeInTheDocument();
+    expect(
+      screen.queryByText('No SAP system uses this database.')
+    ).not.toBeInTheDocument();
+    expect(
+      within(
+        screen.getByRole('complementary', { name: 'HDP details' })
+      ).getByText('Used by no SAP system')
+    ).toBeInTheDocument();
+  });
+
   it('says so when no SAP system uses the database', () => {
     renderDatabase('lonely-id');
 

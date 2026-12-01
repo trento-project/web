@@ -970,8 +970,30 @@ describe('SystemTopologyView in database mode', () => {
     );
   });
 
-  it('draws nothing without SAP systems using the database', () => {
-    const { container } = renderDatabase({ sapSystemIDs: [] });
+  it('draws the database without the band when no SAP system uses it', () => {
+    renderDatabase({ sapSystemIDs: [] });
+
+    [
+      'Database HDQ',
+      'Instance HDB00 on vmhdq01',
+      'Host vmhdq02',
+      'Cluster hana_cluster_hdq',
+    ].forEach((name) => expect(tileButton(name)).toBeInTheDocument());
+    expect(within(tileOf('HDQ')).queryByRole('link')).not.toBeInTheDocument();
+    expect(
+      within(tileOf('HDQ')).queryByText('SAP systems using HDQ')
+    ).not.toBeInTheDocument();
+    expect(panelHeading('HDQ', 'Database HDQ')).toBeInTheDocument();
+    expect(
+      within(panelOf('HDQ')).getByText('Used by no SAP system')
+    ).toBeInTheDocument();
+  });
+
+  it('draws nothing for a database without instances', () => {
+    const { container } = renderDatabase({
+      databaseID: 'missing-id',
+      sapSystemIDs: [],
+    });
 
     expect(container).toBeEmptyDOMElement();
   });

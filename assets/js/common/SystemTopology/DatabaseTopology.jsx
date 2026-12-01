@@ -19,12 +19,22 @@ function DatabaseTopology({ databaseID }) {
     (state) => getDatabaseSapSystemIDs(state, databaseID),
     shallowEqual
   );
+  const hasInstances = useSelector(({ databasesList }) =>
+    databasesList.databaseInstances.some(
+      ({ database_id }) => database_id === databaseID
+    )
+  );
   const loading = useSelector(isSystemTopologyLoading);
 
   if (loading) return <TopologyLoader />;
 
-  if (sapSystemIDs.length === 0)
-    return <p>No SAP system uses this database.</p>;
+  if (sapSystemIDs.length === 0 && !hasInstances) {
+    return (
+      <p className="px-4 py-3 text-sm text-gray-500">
+        No SAP system uses this database.
+      </p>
+    );
+  }
 
   return (
     <SystemTopologyView

@@ -140,7 +140,10 @@ describe('problemOf', () => {
 
   it('finds a problem of the database side in the database view', () => {
     const nwq = topologies.byID['nwq-id'];
-    const view = buildDatabaseView(nwq, [nwq, topologies.byID['s4q-id']]);
+    const view = buildDatabaseView('hdq-id', topologies, [
+      nwq,
+      topologies.byID['s4q-id'],
+    ]);
 
     expect(
       problemOf(topologies, view, 'db:hdq-id:vmhdq02-id:00')

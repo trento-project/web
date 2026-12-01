@@ -455,26 +455,20 @@ const withBand = (view, neighbours, label) => {
   };
 };
 
-export const buildDatabaseView = (system, users) => {
-  const { databaseID: id, databaseSid: sid } = system;
-  const nodes = Object.values(system.nodes);
-  const ofKind = (wanted) => nodes.filter(({ kind }) => kind === wanted);
+export const buildDatabaseView = (id, { lists, problems }, users = []) => {
+  const instances = lists.databaseInstances.filter(
+    ({ database_id: databaseID }) => databaseID === id
+  );
+  if (instances.length === 0) return null;
+  const { sid } = instances[0];
   const drawn = buildSystem(
     { id, sid, database_id: id, database_sid: sid },
     null,
     {
       applicationInstancesBySystem: {},
-      databaseInstancesByDatabase: {
-        [id]: ofKind('db').map(({ instance }) => instance),
-      },
-      hostsByID: keyBy(
-        ofKind('host').map(({ host }) => host),
-        'id'
-      ),
-      clustersByID: keyBy(
-        ofKind('cluster').map(({ cluster }) => cluster),
-        'id'
-      ),
+      databaseInstancesByDatabase: { [id]: instances },
+      hostsByID: keyBy(lists.hosts, 'id'),
+      clustersByID: keyBy(lists.clusters, 'id'),
     },
     DATABASE_LAYOUT
   );
@@ -483,7 +477,9 @@ export const buildDatabaseView = (system, users) => {
       ...drawn,
       mode: 'database',
       sapSystem: null,
-      problemKeys: system.problemKeys.filter((key) => drawn.nodes[key]),
+      problemKeys: problems
+        .filter(({ key }) => drawn.nodes[key])
+        .map(({ key }) => key),
     },
     users,
     `SAP systems using ${sid}`

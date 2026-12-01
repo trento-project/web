@@ -581,16 +581,15 @@ function TierPanel({ system, node, topologies, health = node.health }) {
   const users = databaseView
     ? system.band?.boxes || []
     : [system, ...system.sharedWith];
+  let sub = `Used by ${listSids(users)}`;
+  if (node.tier === 'app') sub = `Instances of ${system.sid}`;
+  else if (users.length === 0) sub = 'Used by no SAP system';
   return (
     <>
       <Header
         health={health}
         title={nodeLabel(node, system)}
-        sub={
-          node.tier === 'app'
-            ? `Instances of ${system.sid}`
-            : `Used by ${listSids(users)}`
-        }
+        sub={sub}
         state={health}
       />
       {databaseView && users.length > 0 && (
