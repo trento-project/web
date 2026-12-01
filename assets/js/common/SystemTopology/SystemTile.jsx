@@ -4,7 +4,6 @@
 import React from 'react';
 import classNames from 'classnames';
 
-import { ClusterCard, HostCard } from './Cards';
 import { Glyph } from './Glyph';
 import { ROW_Y } from './model';
 import {
@@ -318,7 +317,7 @@ export function NeighbourBand({ band, lit }) {
   );
 }
 
-function SystemTile({ system, issue, focusNode = null, spotlight = null }) {
+function SystemTile({ system, issue, spotlight = null }) {
   const lights = spotlight || NO_SPOTLIGHT;
   const h = system.health;
   const nodes = Object.values(system.nodes);
@@ -402,29 +401,6 @@ function SystemTile({ system, issue, focusNode = null, spotlight = null }) {
             />
           ))}
         {system.band && <NeighbourBand band={system.band} lit={dbLit} />}
-      </g>
-
-      <g className="tn-l2layer">
-        {nodes
-          .filter(({ kind }) => kind === 'host')
-          .map((node) => (
-            <HostCard
-              key={node.key}
-              node={node}
-              system={system}
-              on={focusNode === node.key}
-            />
-          ))}
-        {nodes
-          .filter(({ kind }) => kind === 'cluster')
-          .map((node) => (
-            <ClusterCard
-              key={node.key}
-              node={node}
-              system={system}
-              on={focusNode === node.key}
-            />
-          ))}
       </g>
     </g>
   );

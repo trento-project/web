@@ -257,24 +257,73 @@ describe('SystemTopologyView', () => {
     });
   });
 
-  it('zooms into a host of the SAP system, and out again with Escape', async () => {
-    const user = userEvent.setup();
-    const { container } = renderView('bwp-id');
+  describe('a click on a host or a cluster', () => {
+    const viewBoxOf = (sid) =>
+      tileOf(sid).closest('svg').getAttribute('viewBox');
+    const lit = (sid, name) =>
+      within(tileOf(sid))
+        .getByRole('button', { name })
+        .classList.contains('tn-lit');
 
-    await user.click(
-      within(tileOf('BWP')).getByRole('button', { name: 'Host vmhbwp01' })
-    );
+    beforeEach(() => {
+      window.matchMedia = (query) => ({ matches: query.includes('reduce') });
+    });
 
-    expect(panelHeading('BWP', 'vmhbwp01')).toBeInTheDocument();
-    expect(
-      within(panelOf('BWP')).getByText('saptune not compliant')
-    ).toBeInTheDocument();
-    expect(container.querySelectorAll('.tn-l2.tn-on')).toHaveLength(1);
+    afterEach(() => {
+      delete window.matchMedia;
+    });
 
-    await user.keyboard('{Escape}');
+    it('spotlights a host in place with what it runs, and goes back with Escape', async () => {
+      const user = userEvent.setup();
+      const { container } = renderView('bwp-id');
+      const wholeDrawing = viewBoxOf('BWP');
 
-    expect(panelHeading('BWP', 'BWP')).toBeInTheDocument();
-    expect(container.querySelector('.tn-l2.tn-on')).not.toBeInTheDocument();
+      await user.click(
+        within(tileOf('BWP')).getByRole('button', { name: 'Host vmhbwp01' })
+      );
+
+      expect(panelHeading('BWP', 'vmhbwp01')).toBeInTheDocument();
+      expect(
+        within(panelOf('BWP')).getByText('saptune not compliant')
+      ).toBeInTheDocument();
+      expect(
+        within(panelOf('BWP')).getByRole('link', { name: 'Open host details' })
+      ).toBeInTheDocument();
+      expect(viewBoxOf('BWP')).toBe(wholeDrawing);
+      expect(container.querySelector('.tn-l2')).not.toBeInTheDocument();
+      expect(lit('BWP', 'Host vmhbwp01')).toBe(true);
+      expect(lit('BWP', 'Instance HDB00 on vmhbwp01')).toBe(true);
+      expect(lit('BWP', 'Host vmhbwp02')).toBe(false);
+
+      await user.keyboard('{Escape}');
+
+      expect(panelHeading('BWP', 'BWP')).toBeInTheDocument();
+      expect(container.querySelector('.tn-body')).not.toHaveClass('tn-spotlit');
+    });
+
+    it('spotlights a cluster in place with its hosts and their instances', async () => {
+      const user = userEvent.setup();
+      const { container } = renderView('nwp-id');
+      const wholeDrawing = viewBoxOf('NWP');
+
+      await user.click(
+        within(tileOf('NWP')).getByRole('button', {
+          name: 'Cluster nwp_cluster',
+        })
+      );
+
+      expect(panelHeading('NWP', 'nwp_cluster')).toBeInTheDocument();
+      expect(
+        within(panelOf('NWP')).getByRole('link', {
+          name: 'Open cluster details',
+        })
+      ).toBeInTheDocument();
+      expect(viewBoxOf('NWP')).toBe(wholeDrawing);
+      expect(container.querySelector('.tn-l2')).not.toBeInTheDocument();
+      expect(lit('NWP', 'Host vmnwp02')).toBe(true);
+      expect(lit('NWP', 'Instance ERS 10 on vmnwp02')).toBe(true);
+      expect(lit('NWP', 'Host vmnwpapp01')).toBe(false);
+    });
   });
 
   it('highlights a hovered piece with its links and tells what it is', async () => {
@@ -813,12 +862,13 @@ describe('SystemTopologyView in database mode', () => {
     await user.click(tileButton('Host vmhdq01'));
 
     expect(panelHeading('HDQ', 'vmhdq01')).toBeInTheDocument();
-    expect(container.querySelectorAll('.tn-l2.tn-on')).toHaveLength(1);
+    expect(container.querySelector('.tn-l2')).not.toBeInTheDocument();
+    expect(container.querySelector('.tn-body')).toHaveClass('tn-spotlit');
 
     await user.keyboard('{Escape}');
 
     expect(panelHeading('HDQ', 'Database HDQ')).toBeInTheDocument();
-    expect(container.querySelector('.tn-l2.tn-on')).not.toBeInTheDocument();
+    expect(container.querySelector('.tn-body')).not.toHaveClass('tn-spotlit');
 
     await user.click(tileButton('Instance HDB00 on vmhdq02'));
 
@@ -1125,6 +1175,7 @@ describe('SystemTopologyView in cluster mode', () => {
     expect(panelHeading('nwp_cluster', 'vmnwp02')).toBeInTheDocument();
     expect(container.querySelector('.tn-body')).toHaveClass('tn-spotlit');
     expect(lit('Host vmnwp02')).toBe(true);
+    expect(lit('Instance ERS 10 on vmnwp02')).toBe(true);
     expect(lit('Host vmnwp01')).toBe(false);
     expect(svg.getAttribute('viewBox')).toBe(wholeDrawing);
     expect(container.querySelector('.tn-l2')).not.toBeInTheDocument();

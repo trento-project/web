@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import React from 'react';
-import { isInaccessible, render, screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
 
 import { buildTopologies } from './model';
@@ -50,26 +50,21 @@ describe('SystemTile', () => {
     expect(container.querySelector('.tn-body')).toHaveClass('tn-spotlit');
   });
 
-  it('shows the card of the focused host', () => {
-    const { container } = renderTile({ focusNode: hostKeys[0] });
-
-    expect(container.querySelectorAll('.tn-l2.tn-on')).toHaveLength(1);
-  });
-
-  it('shows no card without a focused node', () => {
+  it('draws no host or cluster card over the drawing', () => {
     const { container } = renderTile();
 
-    expect(container.querySelector('.tn-l2.tn-on')).not.toBeInTheDocument();
+    expect(container.querySelector('.tn-l2')).not.toBeInTheDocument();
+    expect(container.querySelector('.tn-card')).not.toBeInTheDocument();
   });
 
-  it('keeps the hidden cards out of the accessibility tree', () => {
-    const { container } = renderTile({ focusNode: hostKeys[0] });
-    const shown = container.querySelector('.tn-l2.tn-on');
-    const hidden = [...container.querySelectorAll('.tn-l2:not(.tn-on)')];
+  it('draws each host as a box with its name, provider and address, and its health reason', () => {
+    const { container } = renderTile();
+    const host = system.nodes['host:vmnwp01-id'].host;
+    const box = byKey(container, 'host:vmnwp01-id');
 
-    expect(hidden.length).toBeGreaterThan(0);
-    hidden.forEach((card) => expect(isInaccessible(card)).toBe(true));
-    expect(isInaccessible(shown)).toBe(false);
+    expect(box).toHaveTextContent('vmnwp01');
+    expect(box).toHaveTextContent(`${host.provider}, ${host.ip_addresses[0]}`);
+    expect(box).toHaveTextContent('All facets passing');
   });
 
   describe('a database shared with other SAP systems', () => {

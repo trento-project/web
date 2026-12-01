@@ -13,21 +13,13 @@ import React, {
 import { useNavigate } from 'react-router';
 import { ASCS_ERS } from '@lib/model/clusters';
 
-import { hostCardBox } from './Cards';
 import ClusterTile from './ClusterTile';
 import { buildClusterView } from './clusterView';
 import { GlyphDefs, GlyphPrefixContext, HtmlGlyph } from './Glyph';
 import SystemTile from './SystemTile';
 import TopologyPanel from './TopologyPanel';
 import useViewBox from './useViewBox';
-import {
-  NO_FOCUS,
-  levelOf,
-  nodeOf,
-  problemOf,
-  spotlightOf,
-  upFrom,
-} from './focus';
+import { NO_FOCUS, nodeOf, problemOf, spotlightOf, upFrom } from './focus';
 import {
   HEALTH_LABELS,
   hostIssue,
@@ -51,19 +43,6 @@ const systemBox = (system) => ({
   w: system.width + 2 * MARGIN_X,
   h: system.height + 2 * MARGIN_Y,
 });
-
-const pad = (box, factor) => ({
-  x: box.x - (box.w * (factor - 1)) / 2,
-  y: box.y - (box.h * (factor - 1)) / 2,
-  w: box.w * factor,
-  h: box.h * factor,
-});
-
-const viewBoxOf = (system, node) => {
-  if (levelOf(node, system) === 1) return systemBox(system);
-  if (node.kind === 'host') return pad(hostCardBox(node), 1.3);
-  return pad(node, 1.12);
-};
 
 const resolveFocus = (topologies, system, focus) => {
   if (focus.problemKey)
@@ -253,11 +232,7 @@ function SystemTopologyView({
     system && focus.problemKey
       ? problemOf(topologies, system, focus.problemKey)
       : null;
-  const level = levelOf(node, system);
-  const box = useMemo(
-    () => (system ? viewBoxOf(system, node) : null),
-    [system, node]
-  );
+  const box = useMemo(() => (system ? systemBox(system) : null), [system]);
   useViewBox(svgRef, box);
 
   const go = (next) => {
@@ -297,7 +272,6 @@ function SystemTopologyView({
       navigate(chip.getAttribute('data-goto'));
       return;
     }
-    if (element.closest('.tn-l2.tn-on')) return;
     const nodeElement = element.closest('[data-key]');
     go(
       nodeElement
@@ -334,10 +308,7 @@ function SystemTopologyView({
 
   const onMouseMove = (event) => {
     const nodeElement = event.target.closest('[data-key]');
-    const key =
-      nodeElement && !event.target.closest('.tn-l2')
-        ? nodeElement.getAttribute('data-key')
-        : null;
+    const key = nodeElement ? nodeElement.getAttribute('data-key') : null;
     const content = key && tooltipFor(system, key);
     if (content) {
       const bounds = canvasRef.current.getBoundingClientRect();
@@ -357,7 +328,7 @@ function SystemTopologyView({
     }
 
     clearHighlight();
-    if (level === 1 && key) highlight(key);
+    if (key) highlight(key);
   };
 
   const onMouseLeave = () => {
@@ -416,7 +387,6 @@ function SystemTopologyView({
               <Tile
                 system={system}
                 issue={issueFor(system, topologies.problems)}
-                focusNode={level === 2 ? node.key : null}
                 spotlight={spotNode && new Set(spotlightOf(system, spotNode))}
               />
             </svg>

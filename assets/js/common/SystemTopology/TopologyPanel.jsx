@@ -7,7 +7,7 @@ import classNames from 'classnames';
 import { getClusterTypeLabel } from '@lib/model/clusters';
 
 import { HtmlGlyph } from './Glyph';
-import { hostFacets } from './Cards';
+import { hostFacets } from './facets';
 import { NO_FOCUS, nodeOf, problemOf } from './focus';
 import {
   HEALTH_LABELS,

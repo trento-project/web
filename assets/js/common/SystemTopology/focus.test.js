@@ -4,14 +4,7 @@
 import { buildDatabaseView, buildTopologies } from './model';
 import { buildClusterView } from './clusterView';
 import { demoTopologyLists } from './demoTopology';
-import {
-  HOSTS_NODE,
-  levelOf,
-  nodeOf,
-  problemOf,
-  spotlightOf,
-  upFrom,
-} from './focus';
+import { HOSTS_NODE, nodeOf, problemOf, spotlightOf, upFrom } from './focus';
 
 const system = buildTopologies(demoTopologyLists()).byID['nwp-id'];
 
@@ -93,26 +86,16 @@ describe('spotlightOf', () => {
     );
   });
 
-  it('spotlights any other node alone', () => {
-    expect(spotlight('host:vmnwp01-id')).toEqual(new Set(['host:vmnwp01-id']));
-    expect(spotlight('cluster:nwp_cluster-id')).toEqual(
-      new Set(['cluster:nwp_cluster-id'])
+  it('spotlights a host with what it runs', () => {
+    expect(spotlight('host:vmnwp01-id')).toEqual(
+      new Set(['host:vmnwp01-id', 'app:nwp-id:vmnwp01-id:00'])
     );
   });
-});
 
-describe('levelOf', () => {
-  it('opens the card of a host or a cluster', () => {
-    expect(levelOf(system.nodes['host:vmnwp01-id'])).toBe(2);
-    expect(levelOf(system.nodes['cluster:nwp_cluster-id'])).toBe(2);
-  });
-
-  it('stays at the level of the system for anything else', () => {
-    expect(levelOf(null)).toBe(1);
-    expect(levelOf(system.nodes['tier:app'])).toBe(1);
-    expect(levelOf(HOSTS_NODE)).toBe(1);
-    expect(levelOf(nodeOf(system, 'piece:cluster:nwp_cluster-id'))).toBe(1);
-    expect(levelOf(system.nodes['app:nwp-id:vmnwp02-id:10'])).toBe(1);
+  it('spotlights a cluster with its hosts and the instances on them', () => {
+    expect(spotlight('cluster:nwp_cluster-id')).toEqual(
+      spotlight('piece:cluster:nwp_cluster-id')
+    );
   });
 });
 
@@ -124,8 +107,10 @@ describe('in the cluster view', () => {
     topologies
   );
 
-  it('stays at the level of the whole drawing for a host', () => {
-    expect(levelOf(view.nodes['host:vmnwp01-id'], view)).toBe(1);
+  it('spotlights a host with the roles it holds', () => {
+    expect(new Set(spotlightOf(view, view.nodes['host:vmnwp02-id']))).toEqual(
+      new Set(['host:vmnwp02-id', 'app:nwp-id:vmnwp02-id:10'])
+    );
   });
 
   it('takes the cluster itself for no focus', () => {

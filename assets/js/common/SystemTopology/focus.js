@@ -35,29 +35,31 @@ export const spotlightOf = (system, node) => {
     case 'app':
     case 'db':
       return [node.key, `tier:${node.tier}`, `host:${node.instance.host_id}`];
-    case 'piece': {
-      const { hostIDs } = node.target;
+    case 'host':
+      return [
+        node.key,
+        ...Object.values(system.nodes)
+          .filter(
+            ({ instance, hostKey }) =>
+              instance?.host_id === node.host.id || hostKey === node.key
+          )
+          .map(({ key }) => key),
+      ];
+    case 'cluster': {
+      const { hostIDs } = node;
       const instanceKeys = Object.values(system.nodes)
         .filter(
           ({ instance }) => instance && hostIDs.includes(instance.host_id)
         )
         .map(({ key }) => key);
-      return [
-        node.target.key,
-        ...hostIDs.map((id) => `host:${id}`),
-        ...instanceKeys,
-      ];
+      return [node.key, ...hostIDs.map((id) => `host:${id}`), ...instanceKeys];
     }
+    case 'piece':
+      return spotlightOf(system, node.target);
     default:
       return [node.key];
   }
 };
-
-export const levelOf = (node, system) =>
-  system?.mode !== 'cluster' &&
-  (node?.kind === 'host' || node?.kind === 'cluster')
-    ? 2
-    : 1;
 
 export const upFrom = (focus) =>
   focus.nodeKey || focus.problemKey ? NO_FOCUS : focus;

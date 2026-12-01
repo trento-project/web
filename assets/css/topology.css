@@ -12,7 +12,6 @@
   font-family: inherit;
 }
 
-.tn-l2,
 .tn-body {
   transition: opacity 0.35s;
 }
@@ -33,15 +32,6 @@
 .tn-sep {
   stroke: #e7ecea;
   stroke-width: 1;
-}
-.tn-l2 {
-  opacity: 0;
-  pointer-events: none;
-}
-.tn-l2.tn-on {
-  opacity: 1;
-  pointer-events: auto;
-  cursor: default;
 }
 
 .tn-edge {
@@ -385,57 +375,6 @@
   fill: #b91c1c;
 }
 
-.tn-card {
-  fill: #fff;
-  stroke-width: 3;
-}
-.tn-card.tn-h-passing {
-  stroke: #98ddbc;
-}
-.tn-card.tn-h-warning {
-  stroke: #eab308;
-}
-.tn-card.tn-h-critical {
-  stroke: #ef4444;
-}
-.tn-card.tn-h-unknown {
-  stroke: #cbd5e1;
-}
-.tn-c-title {
-  font-size: 26px;
-  font-weight: 700;
-  fill: #1f2a27;
-}
-.tn-c-sub {
-  font-size: 14px;
-  fill: #6b7280;
-}
-.tn-c-lab {
-  font-size: 15px;
-  font-weight: 700;
-  fill: #1f2a27;
-}
-.tn-c-val {
-  font-size: 13.5px;
-  fill: #4b5563;
-}
-.tn-c-val.tn-sm {
-  font-size: 11.5px;
-  fill: #6b7280;
-}
-.tn-c-res {
-  font-size: 14px;
-  fill: #1f2a27;
-}
-.tn-c-sep {
-  stroke: #e7ecea;
-  stroke-width: 1.2;
-}
-.tn-c-col {
-  fill: #f7f9f8;
-  stroke: #e2e8e5;
-}
-
 .tn-legend-flow {
   stroke: #ef4444;
   stroke-width: 2;
@@ -454,7 +393,6 @@
   .tn-legend-flow {
     animation: none;
   }
-  .tn-l2,
   .tn-body {
     transition: none;
   }
