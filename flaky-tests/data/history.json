@@ -1,16 +1,5 @@
 [
   {
-    "timestamp": "2026-10-03T20:42:58Z",
-    "commit": "ee40d9d10350169ef8b28c9f6f8c8fa51315af6f",
-    "run_id": "37150611467",
-    "suite": "Jest — Node 20.20.0",
-    "metrics": {
-      "completed_runs": 50,
-      "failed_runs": 0
-    },
-    "top_flaky_tests": []
-  },
-  {
     "timestamp": "2026-10-04T00:36:03Z",
     "commit": "ee40d9d10350169ef8b28c9f6f8c8fa51315af6f",
     "run_id": "37154515485",
@@ -4824,6 +4813,22 @@
       {
         "name": "should reload all settings data after refresh token flow::Settings page Page reload after refresh token flow should reload all settings data after refresh token flow",
         "score": 0.02501
+      }
+    ]
+  },
+  {
+    "timestamp": "2026-12-01T08:28:25Z",
+    "commit": "fea693a0585b04a2caf9e211a59ecc8471e3c276",
+    "run_id": "46607248032",
+    "suite": "Backend — Elixir 1.19.5-otp-27, OTP 27.3.4.11",
+    "metrics": {
+      "completed_runs": 42,
+      "failed_runs": 1
+    },
+    "top_flaky_tests": [
+      {
+        "name": "Elixir.TrentoWeb.AIAssistantChannelTest::test handle_in send_message/3 — access_token validation replies {-error, -unauthorized} when token sub does not match the socket user",
+        "score": 0.05001
       }
     ]
   }
