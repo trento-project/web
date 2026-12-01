@@ -26,11 +26,11 @@ defmodule Trento.Release.Backfill.Clusters do
   @spec backfill(pid(), keyword()) :: {:ok, non_neg_integer()}
   def backfill(task_supervisor, opts \\ []) do
     timeout = Keyword.get(opts, :timeout, default_timeout())
-    unknown_cluster_type = ClusterType.unknown()
+    excluded_cluster_types = [ClusterType.unknown(), ClusterType.hana_ascs_ers()]
 
     query =
       from(c in ClusterReadModel,
-        where: is_nil(c.health_details) and c.type != ^unknown_cluster_type
+        where: is_nil(c.health_details) and c.type not in ^excluded_cluster_types
       )
 
     case Repo.all(query) do
