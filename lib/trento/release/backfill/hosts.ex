@@ -30,20 +30,21 @@ defmodule Trento.Release.Backfill.Hosts do
         {:ok, 0}
 
       hosts ->
-        backfilled =
-          Enum.reduce(hosts, 0, fn host, count ->
-            case load_aggregate_isolated(task_supervisor, Host, host.id, timeout) do
-              {:ok, %Host{health_details: aggregate_health_details}} ->
-                backfill_host(host, aggregate_health_details)
-                count + 1
-
-              :error ->
-                count
-            end
-          end)
+        backfilled = Enum.reduce(hosts, 0, &try_backfill_host(&1, &2, task_supervisor, timeout))
 
         Logger.info("Backfilled the health details of #{backfilled} hosts")
         {:ok, backfilled}
+    end
+  end
+
+  defp try_backfill_host(host, count, task_supervisor, timeout) do
+    case load_aggregate_isolated(task_supervisor, Host, host.id, timeout) do
+      {:ok, %Host{health_details: aggregate_health_details}} ->
+        backfill_host(host, aggregate_health_details)
+        count + 1
+
+      :error ->
+        count
     end
   end
 

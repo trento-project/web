@@ -29,27 +29,27 @@ defmodule Trento.Release.Backfill.Databases do
 
       databases ->
         backfilled =
-          Enum.reduce(databases, 0, fn database, count ->
-            case load_aggregate_isolated(task_supervisor, Database, database.id, timeout) do
-              {:ok, %Database{instances: instances}} ->
-                backfill_database(database, instances)
-                count + 1
-
-              :error ->
-                count
-            end
-          end)
+          Enum.reduce(databases, 0, &try_backfill_database(&1, &2, task_supervisor, timeout))
 
         Logger.info("Backfilled the health details of #{backfilled} databases")
         {:ok, backfilled}
     end
   end
 
+  defp try_backfill_database(database, count, task_supervisor, timeout) do
+    case load_aggregate_isolated(task_supervisor, Database, database.id, timeout) do
+      {:ok, %Database{instances: instances}} ->
+        backfill_database(database, instances)
+        count + 1
+
+      :error ->
+        count
+    end
+  end
+
   defp backfill_database(database, instances) do
     database
-    |> Ecto.Changeset.change(
-      health_details: to_health_details_projection(instances)
-    )
+    |> Ecto.Changeset.change(health_details: to_health_details_projection(instances))
     |> Repo.update!()
   end
 

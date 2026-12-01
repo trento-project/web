@@ -29,19 +29,25 @@ defmodule Trento.Release.Backfill.SapSystems do
 
       sap_systems ->
         backfilled =
-          Enum.reduce(sap_systems, 0, fn sap_system, count ->
-            case load_aggregate_isolated(task_supervisor, SapSystem, sap_system.id, timeout) do
-              {:ok, %SapSystem{} = aggregate} ->
-                backfill_sap_system(sap_system, aggregate)
-                count + 1
-
-              :error ->
-                count
-            end
-          end)
+          Enum.reduce(
+            sap_systems,
+            0,
+            &try_backfill_sap_system(&1, &2, task_supervisor, timeout)
+          )
 
         Logger.info("Backfilled the health details of #{backfilled} SAP systems")
         {:ok, backfilled}
+    end
+  end
+
+  defp try_backfill_sap_system(sap_system, count, task_supervisor, timeout) do
+    case load_aggregate_isolated(task_supervisor, SapSystem, sap_system.id, timeout) do
+      {:ok, %SapSystem{} = aggregate} ->
+        backfill_sap_system(sap_system, aggregate)
+        count + 1
+
+      :error ->
+        count
     end
   end
 

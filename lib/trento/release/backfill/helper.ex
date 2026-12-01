@@ -15,7 +15,7 @@ defmodule Trento.Release.Backfill.Helper do
   def load_aggregate_isolated(task_supervisor, aggregate_module, id, timeout) do
     task =
       Task.Supervisor.async_nolink(task_supervisor, fn ->
-        Trento.Commanded.aggregate_state(aggregate_module, id, :infinity)
+        commanded().aggregate_state(aggregate_module, id, :infinity)
       end)
 
     case Task.yield(task, timeout) do
@@ -41,9 +41,11 @@ defmodule Trento.Release.Backfill.Helper do
   end
 
   defp resource_name(module) do
-    case Module.split(module) |> List.last() do
+    case List.last(Module.split(module)) do
       "SapSystem" -> "SAP System"
       name -> name
     end
   end
+
+  defp commanded, do: Application.fetch_env!(:trento, Trento.Commanded)[:adapter]
 end

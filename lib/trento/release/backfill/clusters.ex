@@ -14,11 +14,15 @@ defmodule Trento.Release.Backfill.Clusters do
   import Trento.Release.Backfill.Helper
 
   alias Trento.Clusters.Cluster
+
   alias Trento.Clusters.Projections.AscsErsClusterHealthDetails,
     as: AscsErsClusterHealthDetailsProjection
+
   alias Trento.Clusters.Projections.ClusterReadModel
+
   alias Trento.Clusters.Projections.HanaClusterHealthDetails,
     as: HanaClusterHealthDetailsProjection
+
   alias Trento.Clusters.ValueObjects.{AscsErsClusterHealthDetails, HanaClusterHealthDetails}
   alias Trento.Repo
   alias Trento.Support.HealthValueDetails
@@ -39,19 +43,21 @@ defmodule Trento.Release.Backfill.Clusters do
 
       clusters ->
         backfilled =
-          Enum.reduce(clusters, 0, fn cluster, count ->
-            case load_aggregate_isolated(task_supervisor, Cluster, cluster.id, timeout) do
-              {:ok, %Cluster{health_details: aggregate_health_details}} ->
-                backfill_cluster(cluster, aggregate_health_details)
-                count + 1
-
-              :error ->
-                count
-            end
-          end)
+          Enum.reduce(clusters, 0, &try_backfill_cluster(&1, &2, task_supervisor, timeout))
 
         Logger.info("Backfilled the health details of #{backfilled} clusters")
         {:ok, backfilled}
+    end
+  end
+
+  defp try_backfill_cluster(cluster, count, task_supervisor, timeout) do
+    case load_aggregate_isolated(task_supervisor, Cluster, cluster.id, timeout) do
+      {:ok, %Cluster{health_details: aggregate_health_details}} ->
+        backfill_cluster(cluster, aggregate_health_details)
+        count + 1
+
+      :error ->
+        count
     end
   end
 
