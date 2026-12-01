@@ -340,6 +340,36 @@ describe('buildTopologies', () => {
       expect(nwp.health).toBe('critical');
     });
 
+    it('gives the database bar the health of the database itself, and still marks the path of a failing instance', () => {
+      const nwq = build((lists) => ({
+        ...lists,
+        databases: lists.databases.map((database) =>
+          database.sid === 'HDQ' ? { ...database, health: 'passing' } : database
+        ),
+        databaseInstances: lists.databaseInstances.map((instance) =>
+          instance.host_id === 'vmhdq02-id'
+            ? { ...instance, status: 'red' }
+            : instance
+        ),
+      })).byID['nwq-id'];
+      const causeOf = (key) => nwq.edges.find((edge) => edge.key === key).cause;
+
+      expect(nwq.nodes['tier:db'].health).toBe('passing');
+      expect(nwq.pieces.db).toBe('passing');
+      expect(nwq.nodes['db:hdq-id:vmhdq02-id:00'].health).toBe('critical');
+      expect(causeOf('tier:db>db:hdq-id:vmhdq02-id:00')).toBe('critical');
+      expect(causeOf('sys>tier:db')).toBe('critical');
+      expect(nwq.nodes['tier:app'].health).toBe('passing');
+    });
+
+    it('gives the database bar an unknown health for a database missing from the list', () => {
+      const nwq = build((lists) => ({ ...lists, databases: [] })).byID[
+        'nwq-id'
+      ];
+
+      expect(nwq.nodes['tier:db'].health).toBe('unknown');
+    });
+
     it('takes the health of the SAP system itself, and still marks the path of a failing host', () => {
       const nwd = build((lists) => ({
         ...lists,

@@ -108,11 +108,13 @@ const columnGroups = (
 const indexLists = ({
   applicationInstances,
   databaseInstances,
+  databases = [],
   hosts,
   clusters,
 }) => ({
   applicationInstancesBySystem: groupBy(applicationInstances, 'sap_system_id'),
   databaseInstancesByDatabase: groupBy(databaseInstances, 'database_id'),
+  databasesByID: keyBy(databases, 'id'),
   hostsByID: keyBy(hosts, 'id'),
   clustersByID: keyBy(clusters, 'id'),
 });
@@ -126,6 +128,7 @@ export const buildSystem = (
   const {
     applicationInstancesBySystem,
     databaseInstancesByDatabase,
+    databasesByID,
     hostsByID,
     clustersByID,
   } = indexes;
@@ -302,15 +305,15 @@ export const buildSystem = (
     }
   );
 
-  ['app', 'db'].forEach((tier) => {
-    const node = nodes[`tier:${tier}`];
-    if (!node) return;
-    node.health = worst(
+  if (nodes['tier:app'])
+    nodes['tier:app'].health = worst(
       Object.values(nodes)
-        .filter(({ kind }) => kind === tier)
+        .filter(({ kind }) => kind === 'app')
         .map(({ health }) => health)
     );
-  });
+  if (nodes['tier:db'])
+    nodes['tier:db'].health =
+      databasesByID[sapSystem.database_id]?.health || 'unknown';
 
   const severity = {};
   const mark = (edgeKey, health) => {
@@ -569,14 +572,14 @@ export const buildDatabaseView = (id, { lists, problems }, users = []) => {
   );
   if (instances.length === 0) return null;
   const { sid } = instances[0];
-  const health =
-    lists.databases.find((database) => database.id === id)?.health || 'unknown';
+  const databasesByID = keyBy(lists.databases, 'id');
   const drawn = buildSystem(
     { id, sid, database_id: id, database_sid: sid },
     null,
     {
       applicationInstancesBySystem: {},
       databaseInstancesByDatabase: { [id]: instances },
+      databasesByID,
       hostsByID: keyBy(lists.hosts, 'id'),
       clustersByID: keyBy(lists.clusters, 'id'),
     },
@@ -587,15 +590,11 @@ export const buildDatabaseView = (id, { lists, problems }, users = []) => {
       ...drawn,
       mode: 'database',
       sapSystem: null,
-      nodes: {
-        ...drawn.nodes,
-        'tier:db': { ...drawn.nodes['tier:db'], health },
-      },
       edges: drawn.edges.filter(({ from }) => from !== 'sys'),
       problemKeys: problems
         .filter(({ key }) => drawn.nodes[key])
         .map(({ key }) => key),
-      health,
+      health: drawn.nodes['tier:db'].health,
     },
     users,
     `SAP systems using ${sid}`,
@@ -636,7 +635,13 @@ export const buildTopologies = ({
   hosts,
   clusters,
 }) => {
-  const context = { applicationInstances, databaseInstances, hosts, clusters };
+  const context = {
+    applicationInstances,
+    databaseInstances,
+    databases,
+    hosts,
+    clusters,
+  };
   const indexes = indexLists(context);
   const built = sortBy(sapSystems, 'sid').map((sapSystem) =>
     buildSystem(sapSystem, context, indexes)

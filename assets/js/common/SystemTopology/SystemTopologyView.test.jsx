@@ -685,6 +685,41 @@ describe('SystemTopologyView', () => {
     ).toContainElement(legend);
   });
 
+  it('shows the health of the database itself on the database bar, and a failing instance by its path', () => {
+    const lists = demoTopologyLists();
+    renderView('nwq-id', {
+      lists: {
+        ...lists,
+        databases: lists.databases.map((database) =>
+          database.sid === 'HDQ' ? { ...database, health: 'passing' } : database
+        ),
+        databaseInstances: lists.databaseInstances.map((instance) =>
+          instance.host_id === 'vmhdq02-id'
+            ? { ...instance, status: 'red' }
+            : instance
+        ),
+      },
+    });
+    const tile = within(tileOf('NWQ'));
+
+    expect(tile.getByRole('button', { name: 'Database HDQ' })).toHaveClass(
+      'tn-h-passing'
+    );
+    expect(
+      tile.getByRole('button', { name: 'Instance HDB00 on vmhdq02' })
+    ).toHaveClass('tn-h-critical');
+    expect(
+      tileOf('NWQ').querySelector(
+        '[data-edge="tier:db>db:hdq-id:vmhdq02-id:00"]'
+      )
+    ).toHaveClass('tn-cause', 'tn-c-critical');
+    expect(
+      panelButton('NWQ', /^Database HDQ/)
+        .querySelector('use')
+        .getAttribute('href')
+    ).toMatch(/-passing$/);
+  });
+
   it('shows the health of the SAP system itself in its header, and a failing host by its path', () => {
     const lists = demoTopologyLists();
     renderView('nwd-id', {
