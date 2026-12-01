@@ -15,7 +15,7 @@ defmodule Trento.Release.Backfill.Helper do
   def load_aggregate_isolated(task_supervisor, aggregate_module, id, timeout) do
     task =
       Task.Supervisor.async_nolink(task_supervisor, fn ->
-        Trento.Commanded.aggregate_state(aggregate_module, id, timeout)
+        Trento.Commanded.aggregate_state(aggregate_module, id, :infinity)
       end)
 
     case Task.yield(task, timeout) do
