@@ -55,5 +55,6 @@ defmodule TrentoWeb.Endpoint do
   plug Pow.Plug.Session, otp_app: :trento
   # TODO: change to something better than a Cookie
   plug PowPersistentSession.Plug.Cookie
+  plug TrentoWeb.Plugs.EmbeddedWandaPlug
   plug TrentoWeb.Router
 end
