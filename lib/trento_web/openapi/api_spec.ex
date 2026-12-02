@@ -23,6 +23,10 @@ defmodule TrentoWeb.OpenApi.ApiSpec do
 
   alias OpenApiSpex.Paths
 
+  # Wanda is embedded: its routes are documented along with web's ones.
+  # Routes already exposed by web, or not forwarded to wanda, are skipped.
+  @embedded_excluded_paths ["/api", "/api/healthz", "/api/readyz"]
+
   defmacro __using__(opts) do
     api_version =
       Keyword.get(opts, :api_version) || raise ArgumentError, "expected :api_version option"
@@ -95,6 +99,11 @@ defmodule TrentoWeb.OpenApi.ApiSpec do
                 "Offers features for running automated checks and validations to ensure system compliance and reliability."
             },
             %Tag{
+              name: "Checks Engine",
+              description:
+                "Endpoints for managing and executing checks, including configuration and results retrieval."
+            },
+            %Tag{
               name: "MCP",
               description:
                 "Exposes endpoints as tools for Model Context Protocol (MCP) integration, enabling those endpoints to be consumed by any LLM."
@@ -103,6 +112,11 @@ defmodule TrentoWeb.OpenApi.ApiSpec do
               name: "Operations",
               description:
                 "Supports a variety of operations for SAP systems and infrastructure, including resource management and workflow execution."
+            },
+            %Tag{
+              name: "Operations Engine",
+              description:
+                "Endpoints for managing and executing operations and related information."
             },
             %Tag{
               name: "Platform",
@@ -169,9 +183,20 @@ defmodule TrentoWeb.OpenApi.ApiSpec do
   def build_version("all"), do: to_string(Application.spec(:trento, :vsn))
   def build_version(version), do: to_string(Application.spec(:trento, :vsn)) <> "-" <> version
 
-  def build_paths_for_version("all", router), do: Paths.from_router(router)
+  def build_paths_for_version(version, TrentoWeb.Router = router) do
+    embedded_paths =
+      version
+      |> paths_for_version(WandaWeb.Router)
+      |> Map.drop(@embedded_excluded_paths)
 
-  def build_paths_for_version(version, router) do
+    Map.merge(embedded_paths, paths_for_version(version, router))
+  end
+
+  def build_paths_for_version(version, router), do: paths_for_version(version, router)
+
+  defp paths_for_version("all", router), do: Paths.from_router(router)
+
+  defp paths_for_version(version, router) do
     available_versions = router.available_api_versions()
 
     router
