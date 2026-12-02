@@ -9,6 +9,8 @@ be installed:
 . link:https://elixir-lang.org/[Elixir] - 1.15.7 preferred
 . link:https://www.erlang.org/[Erlang OTP] - 26.1.2 preferred
 . link:https://nodejs.org/en/[Node.js] - 20.20.0 preferred
+. link:https://www.rust-lang.org/tools/install[Rust] - required to build
+  the expressions engine used by the embedded Wanda
 . link:https://docs.docker.com/get-docker/[Docker]
 . link:https://docs.docker.com/compose/install/[Docker Compose]
 
@@ -72,18 +74,42 @@ command:
 mix setup
 ....
 
-== Connect Trento Web with Wanda
+== Embedded Wanda
 
-By default, link:https://github.com/trento-project/wanda[Wanda] can be accessed on port 4001.
+link:https://github.com/trento-project/wanda[Wanda], the checks and operations
+engine, runs embedded in Trento Web: it is a dependency of the project,
+configured in `+mix.exs+` as a path dependency, so the Wanda repository must be
+cloned next to the web one (`+../wanda+`).
 
-The wanda url is provided with the configuration parameter
-`+:trento, :checks_service, :base_url+`.
+There is no separate Wanda process to start, and the `+wanda+` docker compose
+profile is not needed. Wanda uses what the web application already uses:
 
-*Guide* how to set up
-link:https://github.com/trento-project/wanda/blob/main/guides/development/hack-on-wanda.adoc[Wanda].
+* Its API is served by the Trento Web endpoint, so it is available on
+  http://localhost:4000, along with the rest of the API. The routes are listed
+  in the Swagger UI at http://localhost:4000/api/doc.
+* Its database, `+wanda_dev+`, is created and migrated by `+mix setup+`
+  in the same Postgres instance, together with the web databases.
+* It connects to the same RabbitMQ instance, using the same configuration as the
+  web application.
 
-Note: If the Wanda service is running on a different port, change the
-default 4001 port in the .env file.
+If a standalone Wanda is running, for example the docker compose one, stop it:
+both would consume the same queues and each would process only part of the
+messages.
+
+=== Checks catalog
+
+Wanda reads the checks from the catalog directories configured with
+`+:wanda, Wanda.Catalog, :catalog_paths+`, which in development is
+`+../wanda/priv/catalog+`. Place the checks you want to work with in that
+directory, for example from the
+link:https://github.com/trento-project/checks[checks] repository.
+
+The checks version shown in the About page is read from a `+VERSION+` file in
+the first catalog directory. It is available when the catalog comes from the
+checks package or container, and shown as `+N/A+` if the file does not exist.
+
+*Guide* about Wanda internals:
+link:https://github.com/trento-project/wanda/blob/main/guides/Development/hack-on-wanda.adoc[Wanda].
 
 == Install the JavaScript frontend packages
 
