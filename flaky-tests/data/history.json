@@ -1,21 +1,5 @@
 [
   {
-    "timestamp": "2026-10-05T23:13:38Z",
-    "commit": "855940592aa8f90234bc1027896d748cb2453705",
-    "run_id": "37386564975",
-    "suite": "Backend — Elixir 1.19.5-otp-27, OTP 27.3.4.11",
-    "metrics": {
-      "completed_runs": 32,
-      "failed_runs": 1
-    },
-    "top_flaky_tests": [
-      {
-        "name": "Elixir.Trento.SoftwareUpdates.DiscoveryTest::test Discovering software updates for a collection of hosts should complete discovery",
-        "score": 0.05001
-      }
-    ]
-  },
-  {
     "timestamp": "2026-10-05T23:51:10Z",
     "commit": "855940592aa8f90234bc1027896d748cb2453705",
     "run_id": "37387966962",
@@ -4741,5 +4725,25 @@
       "failed_runs": 0
     },
     "top_flaky_tests": []
+  },
+  {
+    "timestamp": "2026-12-02T15:37:01Z",
+    "commit": "69f27f2e8b482ea6b8bca9e89e2046146a66a5b1",
+    "run_id": "46916766597",
+    "suite": "E2E",
+    "metrics": {
+      "completed_runs": 99,
+      "failed_runs": 6
+    },
+    "top_flaky_tests": [
+      {
+        "name": "should not load the page twice::Activity Log page Navigation should not load the page twice",
+        "score": 0.05108
+      },
+      {
+        "name": "should mark the application instances and hosts health as stale when a non clustered application instance agent stops reporting::Homepage Stale data should mark the application instances and hosts health as stale when a non clustered application instance agent stops reporting",
+        "score": 0.02501
+      }
+    ]
   }
 ]
