@@ -210,6 +210,7 @@ defmodule Trento.Release do
 
   defp load_app do
     Application.load(@app)
+    Application.load(:wanda)
   end
 
   defp create_certificates_content(name, hostnames) do

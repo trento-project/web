@@ -40,6 +40,23 @@ if config_env() in [:prod, :demo] do
     url: database_url,
     pool_size: String.to_integer(System.get_env("DATABASE_POOL_SIZE") || "10")
 
+  # Wanda uses its own database in the same postgres deployment.
+  # By default it is the DATABASE_URL one with the database name replaced by "trento_wanda".
+  wanda_database_url =
+    System.get_env("WANDA_DATABASE_URL") ||
+      (fn url ->
+         uri = URI.parse(url)
+
+         URI.to_string(%{
+           uri
+           | path: "/" <> System.get_env("WANDA_DATABASE_NAME", "trento_wanda")
+         })
+       end).(database_url)
+
+  config :wanda, Wanda.Repo,
+    url: wanda_database_url,
+    pool_size: String.to_integer(System.get_env("WANDA_DATABASE_POOL_SIZE") || "10")
+
   evenstore_url =
     System.get_env("EVENTSTORE_URL") ||
       raise """
@@ -143,6 +160,25 @@ if config_env() in [:prod, :demo] do
       publisher: [
         connection: amqp_url
       ]
+    ]
+
+  config :wanda, Wanda.Messaging.Adapters.AMQP,
+    checks: [
+      consumer: [connection: amqp_url],
+      publisher: [connection: amqp_url]
+    ],
+    operations: [
+      consumer: [connection: amqp_url],
+      publisher: [connection: amqp_url]
+    ],
+    catalog: [
+      publisher: [connection: amqp_url]
+    ]
+
+  config :wanda, Wanda.Catalog,
+    catalog_paths: [
+      "/usr/share/trento/checks",
+      System.get_env("CATALOG_PATH", Application.app_dir(:wanda, "priv/catalog"))
     ]
 
   config :trento, :checks_service, base_url: System.get_env("CHECKS_SERVICE_BASE_URL") || ""
