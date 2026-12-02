@@ -644,13 +644,11 @@ defmodule TrentoWeb.SessionControllerTest do
       )
 
       stub(Joken.CurrentTime.Mock, :current_time, fn -> 1_671_715_992 end)
-      Application.put_env(:trento, :checks_service, base_url: "http://localhost:4001")
       stub(Trento.AI.ApplicationConfigLoader.Mock, :load_config, fn -> [enabled: false] end)
 
       on_exit(fn ->
         Application.put_env(:trento, :oauth2, oauth2_config)
         Application.put_env(:trento, :pow_assent, pow_assent_config)
-        Application.delete_env(:trento, :checks_service)
       end)
     end
 

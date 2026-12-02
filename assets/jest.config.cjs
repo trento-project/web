@@ -5,7 +5,6 @@ module.exports = {
   clearMocks: true,
   globals: {
     config: {
-      checksServiceBaseUrl: '',
       adminUsername: 'admin',
       ssoEnabled: false,
       ssoLoginUrl: 'http://localhost:4000/auth/oidc_callback',

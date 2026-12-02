@@ -5,10 +5,9 @@ import { isEmpty } from 'lodash';
 
 import { networkClient, post } from '@lib/network';
 
-// eslint-disable-next-line no-undef
-const baseURL = config.checksServiceBaseUrl;
-
-const defaultConfig = { baseURL };
+// The checks and operations engine API is served by the same origin,
+// outside of the default network client base url.
+const defaultConfig = { baseURL: '' };
 
 export const requestHostOperation = (hostID, operation, params) =>
   post(`/hosts/${hostID}/operations/${operation}`, params);

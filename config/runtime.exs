@@ -173,8 +173,6 @@ if config_env() in [:prod, :demo] do
       System.get_env("CATALOG_PATH", Application.app_dir(:wanda, "priv/catalog"))
     ]
 
-  config :trento, :checks_service, base_url: System.get_env("CHECKS_SERVICE_BASE_URL") || ""
-
   config :trento, Trento.Infrastructure.Prometheus.PrometheusApi,
     url: System.get_env("PROMETHEUS_URL") || "http://localhost:9090"
 

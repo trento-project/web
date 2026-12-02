@@ -12,7 +12,6 @@ defmodule TrentoWeb.PageController do
   @version Mix.Project.config()[:version]
 
   def index(conn, _params) do
-    check_service_base_url = Application.fetch_env!(:trento, :checks_service)[:base_url]
     charts_enabled = Application.fetch_env!(:trento, Trento.Charts)[:enabled]
     deregistration_debounce = Application.fetch_env!(:trento, :deregistration_debounce)
     admin_username = Application.fetch_env!(:trento, :admin_user)
@@ -25,7 +24,6 @@ defmodule TrentoWeb.PageController do
     {sso_enabled, callback_url, login_url, enrollment_url} = sso_details()
 
     render(conn, :index,
-      check_service_base_url: check_service_base_url,
       charts_enabled: charts_enabled,
       deregistration_debounce: deregistration_debounce,
       admin_username: admin_username,

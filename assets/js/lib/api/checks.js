@@ -3,10 +3,9 @@
 
 import { networkClient } from '@lib/network';
 
-// eslint-disable-next-line no-undef
-const baseURL = config.checksServiceBaseUrl;
-
-const defaultConfig = { baseURL };
+// The checks and operations engine API is served by the same origin,
+// outside of the default network client base url.
+const defaultConfig = { baseURL: '' };
 
 export const getExecutionResult = (executionID) =>
   networkClient.get(`/api/v2/checks/executions/${executionID}`, defaultConfig);

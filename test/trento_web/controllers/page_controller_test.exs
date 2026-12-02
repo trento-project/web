@@ -39,10 +39,9 @@ defmodule TrentoWeb.PageControllerTest do
 
   describe "index" do
     setup do
-      Application.put_env(:trento, :checks_service, base_url: "http://localhost:4001")
       Mox.stub(Trento.AI.ApplicationConfigLoader.Mock, :load_config, fn -> [enabled: false] end)
 
-      on_exit(fn -> Application.delete_env(:trento, :checks_service) end)
+      :ok
     end
 
     test "should point the single sign-on login to the authorize route", %{conn: conn} do
