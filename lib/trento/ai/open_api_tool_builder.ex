@@ -18,10 +18,9 @@ defmodule Trento.AI.OpenApiToolBuilder do
      argument map into a `{resolved_path, body_args}` pair, respecting
      each parameter's declared `in:` location.
 
-  Both `TrentoWeb.AI.ControllerTool` (local Plug.Test dispatch) and
-  `Trento.AI.RemoteHttpTool` (remote HTTP dispatch) consume these helpers,
-  so the OpenAPI surface drives both transports identically. The only
-  thing that differs is how the resolved request is actually executed.
+  `TrentoWeb.AI.ControllerTool` (local Plug.Test dispatch) consumes these
+  helpers, so the OpenAPI surface drives the tools of both web and the
+  embedded wanda.
   """
 
   alias OpenApiSpex.{OpenApi, Operation, Parameter, RequestBody}

@@ -16,10 +16,15 @@ defmodule TrentoWeb.AI.McpRouteIndex do
   used by the trento MCP server, so the AI assistant's tool set and
   the MCP server's stay aligned automatically.
 
+  Routes are discovered in `TrentoWeb.Router` and in the router of the embedded
+  wanda, `WandaWeb.Router`.
+
   `tool_name` defaults to `<ControllerStem>_<action>` (snake_case via
   `Macro.underscore/1`) and `display_text` defaults to
   `operation.summary`. Either can be overridden per action via the
-  `ai_tool/2` macro from `Trento.AI.ControllerSpecs`.
+  `ai_tool/2` macro from `Trento.AI.ControllerSpecs`, or via the
+  `x-ai-tool` operation extension (`name` and `display_text`), which is
+  what wanda's controllers use.
 
   Each entry carries its HTTP verb + path template so dispatchers
   don't need to re-scan the router per tool call.
@@ -27,13 +32,19 @@ defmodule TrentoWeb.AI.McpRouteIndex do
 
   alias TrentoWeb.AI.McpRouteIndex.Entry
 
-  @default_router TrentoWeb.Router
+  @x_ai_tool_extension "x-ai-tool"
 
-  @spec entries(module()) :: [Entry.t()]
-  def entries(router \\ @default_router) do
-    router
-    |> extract_mcp_routes()
-    |> Enum.map(&build_entry/1)
+  @default_routers [TrentoWeb.Router, WandaWeb.Router]
+
+  @spec entries(module() | [module()]) :: [Entry.t()]
+  def entries(routers \\ @default_routers) do
+    routers
+    |> List.wrap()
+    |> Enum.flat_map(fn router ->
+      router
+      |> extract_mcp_routes()
+      |> Enum.map(&build_entry(&1, router))
+    end)
   end
 
   defp extract_mcp_routes(router) do
@@ -46,13 +57,16 @@ defmodule TrentoWeb.AI.McpRouteIndex do
         do: {route, operation}
   end
 
-  defp build_entry({%{plug: controller, plug_opts: action, verb: verb, path: path}, operation}) do
+  defp build_entry(
+         {%{plug: controller, plug_opts: action, verb: verb, path: path}, operation},
+         router
+       ) do
     # Normalize operation to match OpenApiSpex.Operation.t() — the struct's
     # :deprecated field is typed `boolean` but defaults to `nil` when not set
     # in the controller's operation/2 block, which trips dialyzer.
     normalized_operation = %{operation | deprecated: operation.deprecated || false}
 
-    overrides = get_ai_tool_options(controller, action)
+    overrides = get_ai_tool_options(controller, action, normalized_operation)
 
     %Entry{
       controller: controller,
@@ -61,7 +75,8 @@ defmodule TrentoWeb.AI.McpRouteIndex do
       display_text: compute_display_text(overrides, normalized_operation),
       operation: normalized_operation,
       verb: verb,
-      path: path
+      path: path,
+      router: router
     }
   end
 
@@ -74,12 +89,26 @@ defmodule TrentoWeb.AI.McpRouteIndex do
 
   defp compute_display_text(_, operation), do: derived_display_text(operation)
 
-  defp get_ai_tool_options(controller, action) do
+  defp get_ai_tool_options(controller, action, operation) do
     case function_exported?(controller, :__ai_tool__, 1) do
       true -> controller.__ai_tool__(action)
-      false -> %{}
+      false -> extension_options(operation)
     end
   end
+
+  defp extension_options(%OpenApiSpex.Operation{extensions: %{@x_ai_tool_extension => options}})
+       when is_map(options) do
+    for {key, value} <- options,
+        key in [:name, :display_text, "name", "display_text"],
+        is_binary(value) and value != "",
+        into: %{},
+        do: {to_atom_key(key), value}
+  end
+
+  defp extension_options(_), do: %{}
+
+  defp to_atom_key(key) when is_atom(key), do: key
+  defp to_atom_key(key) when is_binary(key), do: String.to_existing_atom(key)
 
   defp derived_name(controller, action) do
     controller

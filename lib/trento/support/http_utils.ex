@@ -3,8 +3,7 @@
 
 defmodule Trento.Support.HttpUtils do
   @moduledoc """
-  HTTP-related utilities shared across infrastructure adapters and the
-  AI tool dispatchers.
+  HTTP-related utilities shared across infrastructure adapters.
 
   Two concerns live here:
 

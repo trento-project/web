@@ -298,12 +298,7 @@ config :trento, :ai,
   agent_supervisor_adapter: Trento.Infrastructure.AI.SagentsDynamicSupervisor,
   ai_configuration_events_adapter: Trento.Infrastructure.AI.PubSubConfigurationEvents,
   llm_builder_adapter: Trento.AI.LLMBuilder,
-  tool_sources: [
-    TrentoWeb.AI.ControllerToolSource,
-    {Trento.AI.RemoteOpenApiToolSource,
-     name: :wanda, spec_url: "http://localhost:4001/api/all/openapi"}
-  ],
-  http_client: Trento.Support.HttpClient
+  tool_sources: [TrentoWeb.AI.ControllerToolSource]
 
 # Import environment specific config. This must remain at the bottom
 # of this file so it overrides the configuration defined above.

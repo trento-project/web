@@ -77,6 +77,40 @@ defmodule TrentoWeb.AI.McpRouteIndexTest do
     end
   end
 
+  describe "embedded wanda routes" do
+    test "includes the MCP-tagged wanda routes, named after their x-ai-tool extension" do
+      wanda_entries = Enum.filter(McpRouteIndex.entries(), &(&1.router == WandaWeb.Router))
+
+      assert wanda_entries
+             |> Enum.map(&{&1.tool_name, &1.display_text})
+             |> Enum.sort() ==
+               Enum.sort([
+                 {"selectable_checks", "Selectable Checks"},
+                 {"operations_list", "Operations List"},
+                 {"operations_details", "Operation Details"},
+                 {"checks_executions_list", "List Checks Executions"},
+                 {"check_execution_details", "Check Execution Details"},
+                 {"last_check_execution", "Last Check Execution"},
+                 {"catalog_list", "Checks Catalog"}
+               ])
+    end
+
+    test "keeps the real wanda paths so they can be dispatched through the web endpoint" do
+      entry = find_entry(WandaWeb.V3.CatalogController, :catalog)
+
+      assert entry.verb == :get
+      assert entry.path == "/api/v3/checks/catalog"
+    end
+
+    test "marks the web routes with the web router" do
+      assert find_entry(V1.HostController, :list).router == TrentoWeb.Router
+    end
+
+    test "can index a single router" do
+      assert Enum.all?(McpRouteIndex.entries(WandaWeb.Router), &(&1.router == WandaWeb.Router))
+    end
+  end
+
   describe "Entry carries verb + path from the route" do
     test "host_list → GET /api/v1/hosts" do
       entry = find_entry(V1.HostController, :list)

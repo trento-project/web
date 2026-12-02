@@ -26,6 +26,11 @@ defmodule TrentoWeb.AI.ControllerTool do
   `Bodyguard.Plug.Authorize` / `OperationsPolicyPlug` authorise
   against the loaded user. ControllerTool itself owns no auth logic.
 
+  The routes of the embedded wanda (`WandaWeb.Router`) authenticate with a
+  bearer token instead: the user's access token, forwarded through
+  `tool_context.access_token`, is sent as the `Authorization` header and
+  validated in-process by `TrentoWeb.Auth.WandaAuthClient`.
+
   Args are routed by the operation's declared `:in` field
   (`:path` / `:query` / body) via `Trento.AI.OpenApiToolBuilder`.
   Query-tagged args are appended to the request URL, not passed via
@@ -65,15 +70,18 @@ defmodule TrentoWeb.AI.ControllerTool do
            controller: controller,
            action: action,
            verb: verb,
-           path: path_template
+           path: path_template,
+           router: router
          },
          tool_args,
-         %{scope: %User{id: user_id}} = _context
+         %{scope: %User{id: user_id}} = context
        ) do
-    {resolved_path, body_args} =
-      OpenApiToolBuilder.resolve_path_and_body(path_template, operation, tool_args)
+    with {:ok, bearer_token} <- fetch_bearer_token(router, context) do
+      {resolved_path, body_args} =
+        OpenApiToolBuilder.resolve_path_and_body(path_template, operation, tool_args)
 
-    dispatch_request(verb, resolved_path, body_args, user_id)
+      dispatch_request(verb, resolved_path, body_args, user_id, bearer_token)
+    end
   rescue
     exception ->
       Logger.error(
@@ -84,12 +92,22 @@ defmodule TrentoWeb.AI.ControllerTool do
       {:error, "tool invocation failed (#{Exception.message(exception)})"}
   end
 
-  defp dispatch_request(verb, resolved_path, body_args, user_id) do
+  defp fetch_bearer_token(WandaWeb.Router, %{tool_context: %{access_token: token}})
+       when is_binary(token) and token != "",
+       do: {:ok, token}
+
+  defp fetch_bearer_token(WandaWeb.Router, _context),
+    do: {:error, "tool invocation failed (missing access_token in tool context)"}
+
+  defp fetch_bearer_token(_router, _context), do: {:ok, nil}
+
+  defp dispatch_request(verb, resolved_path, body_args, user_id, bearer_token) do
     body_value = encode_request_body(verb, body_args)
 
     verb
     |> Plug.Test.conn(resolved_path, body_value)
     |> Plug.Conn.put_req_header("accept", "application/json")
+    |> maybe_put_bearer_token(bearer_token)
     |> maybe_put_json_content_type(body_value)
     |> Pow.Plug.put_config(otp_app: :trento)
     |> Pow.Plug.assign_current_user(%{"user_id" => user_id}, otp_app: :trento)
@@ -111,6 +129,11 @@ defmodule TrentoWeb.AI.ControllerTool do
 
   defp body_args_or_nil(body_args) when map_size(body_args) == 0, do: nil
   defp body_args_or_nil(body_args), do: body_args
+
+  defp maybe_put_bearer_token(conn, nil), do: conn
+
+  defp maybe_put_bearer_token(conn, token),
+    do: Plug.Conn.put_req_header(conn, "authorization", "Bearer #{token}")
 
   defp maybe_put_json_content_type(conn, body) when is_binary(body) do
     Plug.Conn.put_req_header(conn, "content-type", "application/json")

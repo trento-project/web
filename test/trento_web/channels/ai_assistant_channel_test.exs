@@ -787,8 +787,8 @@ defmodule TrentoWeb.AIAssistantChannelTest do
       assert_push("ag_ui_event", %{"type" => "RUN_STARTED"})
     end
 
-    test "forwards :request_origin into the agent's tool_context",
-         %{socket: socket, user_id: user_id, request_origin: request_origin} do
+    test "forwards the :access_token into the agent's tool_context",
+         %{socket: socket, user_id: user_id} do
       jwt = generate_jwt(user_id)
       test_pid = self()
 
@@ -803,7 +803,7 @@ defmodule TrentoWeb.AIAssistantChannelTest do
 
       push(socket, "send_message", %{
         "message" => "hi",
-        "run_id" => "r-origin",
+        "run_id" => "r-token",
         "thread_id" => "t1",
         "access_token" => jwt
       })
@@ -812,47 +812,7 @@ defmodule TrentoWeb.AIAssistantChannelTest do
 
       assert_receive {:agent_opts, opts}, 1_000
 
-      assert %Sagents.Agent{
-               tool_context: %{request_origin: ^request_origin}
-             } = opts[:agent]
-    end
-
-    test "tolerates :request_origin = nil and still starts the run", %{user_id: user_id} do
-      jwt = generate_jwt(user_id)
-
-      {:ok, _, socket} =
-        UserSocket
-        |> socket("user_id", %{current_user_id: user_id, request_origin: nil})
-        |> subscribe_and_join(AIAssistantChannel, "ai_assistant:#{user_id}", %{
-          "access_token" => jwt,
-          "thread_id" => "t1"
-        })
-
-      test_pid = self()
-
-      expect(Trento.AI.Agent.Supervisor.Mock, :start_agent_sync, fn opts ->
-        send(test_pid, {:agent_opts, opts})
-        {:ok, self()}
-      end)
-
-      stub(Trento.AI.Agent.Server.Mock, :get_agent, fn _ -> {:error, :not_found} end)
-      expect(Trento.AI.Agent.Server.Mock, :subscribe, fn _ -> {:ok, self(), make_ref()} end)
-      expect(Trento.AI.Agent.Server.Mock, :add_message, fn _, _ -> :ok end)
-
-      push(socket, "send_message", %{
-        "message" => "hi",
-        "run_id" => "r-no-origin",
-        "thread_id" => "t1",
-        "access_token" => jwt
-      })
-
-      assert_push("ag_ui_event", %{"type" => "RUN_STARTED"})
-
-      assert_receive {:agent_opts, opts}, 1_000
-
-      assert %Sagents.Agent{
-               tool_context: %{access_token: ^jwt, request_origin: nil}
-             } = opts[:agent]
+      assert %Sagents.Agent{tool_context: %{access_token: ^jwt}} = opts[:agent]
     end
   end
 
@@ -1796,12 +1756,11 @@ defmodule TrentoWeb.AIAssistantChannelTest do
   # Joins as `user_id` on the context's thread, "t1" by default.
   defp join_channel(user_id, context) do
     jwt = generate_jwt(user_id)
-    request_origin = "https://trento.test"
     thread_id = Map.get(context, :thread_id, "t1")
 
     {:ok, _, socket} =
       UserSocket
-      |> socket("user_id", %{current_user_id: user_id, request_origin: request_origin})
+      |> socket("user_id", %{current_user_id: user_id})
       |> subscribe_and_join(AIAssistantChannel, "ai_assistant:#{user_id}", %{
         "access_token" => jwt,
         "thread_id" => thread_id
@@ -1811,7 +1770,6 @@ defmodule TrentoWeb.AIAssistantChannelTest do
       socket: socket,
       user_id: user_id,
       access_token: jwt,
-      request_origin: request_origin,
       thread_id: thread_id
     }
   end

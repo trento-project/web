@@ -2,13 +2,15 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 defmodule TrentoWeb.AI.ControllerToolTest do
-  use Trento.DataCase, async: true
+  use Trento.DataCase, async: false
 
   import Mox
   import Trento.Factory
 
   alias LangChain.Function
   alias TrentoWeb.AI.{ControllerTool, McpRouteIndex}
+  alias Trento.Users.User
+  alias TrentoWeb.TokensCase
   alias TrentoWeb.V1
 
   setup :verify_on_exit!
@@ -260,6 +262,56 @@ defmodule TrentoWeb.AI.ControllerToolTest do
 
       assert {:error, reason} = invoke(entry, %{"id" => "123"}, %{scope: caller})
       assert reason =~ "tool invocation failed"
+    end
+  end
+
+  describe "build/1 |> Function.execute/3 — embedded wanda routes" do
+    setup do
+      previous = Application.fetch_env!(:wanda, :token_authentication_enabled)
+      Application.put_env(:wanda, :token_authentication_enabled, true)
+      on_exit(fn -> Application.put_env(:wanda, :token_authentication_enabled, previous) end)
+
+      stub(Joken.CurrentTime.Mock, :current_time, fn -> 1_671_715_992 end)
+
+      {token, %{"sub" => user_id}} = TokensCase.valid_user_bound_access_token()
+
+      %{token: token, user: Repo.get!(User, user_id)}
+    end
+
+    test "dispatches a wanda tool in-process with the user access token", %{
+      token: token,
+      user: user
+    } do
+      assert {:ok, body} =
+               {WandaWeb.V3.CatalogController, :catalog}
+               |> entry_for()
+               |> invoke(%{}, %{scope: user, tool_context: %{access_token: token}})
+
+      assert {:ok, %{"items" => [_ | _]}} = Jason.decode(body)
+    end
+
+    test "fails when the access token is missing from the tool context", %{user: user} do
+      assert {:error, "tool invocation failed (missing access_token in tool context)"} =
+               {WandaWeb.V3.CatalogController, :catalog}
+               |> entry_for()
+               |> invoke(%{}, %{scope: user, tool_context: %{}})
+    end
+
+    test "fails with unauthorized when the access token is not valid", %{user: user} do
+      assert {:error, "401" <> _} =
+               {WandaWeb.V3.CatalogController, :catalog}
+               |> entry_for()
+               |> invoke(%{}, %{
+                 scope: user,
+                 tool_context: %{access_token: TokensCase.token(:malformed)}
+               })
+    end
+
+    test "does not require an access token for the web routes", %{user: user} do
+      assert {:ok, _} =
+               {V1.HostController, :list}
+               |> entry_for()
+               |> invoke(%{}, %{scope: user})
     end
   end
 end
