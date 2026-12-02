@@ -8,9 +8,12 @@ defmodule Trento.HealthControllerTest do
 
   import OpenApiSpex.TestAssertions
 
+  alias Ecto.Adapters.SQL.Sandbox
   alias TrentoWeb.OpenApi.Unversioned.ApiSpec
 
   setup do
+    Sandbox.checkout(Wanda.Repo)
+
     %{api_spec: ApiSpec.spec()}
   end
 
@@ -25,6 +28,7 @@ defmodule Trento.HealthControllerTest do
         |> json_response(200)
 
       assert_schema(response, "HealthV1", api_spec)
+      assert %{"database" => "pass", "wanda_database" => "pass"} = response
     end
 
     test "report healthy state for /readyz endpoint", %{

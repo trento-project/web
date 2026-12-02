@@ -17,13 +17,21 @@ defmodule TrentoWeb.OpenApi.V1.Schema.Health do
         "Represents the status response for a platform health check, including the state of critical system components such as the database.",
       type: :object,
       example: %{
-        database: "pass"
+        database: "pass",
+        wanda_database: "pass"
       },
       additionalProperties: false,
       properties: %{
         database: %Schema{
           description:
             "Indicates the current status of the database connection, showing whether the platform can access its data store successfully.",
+          type: :string,
+          enum: ["pass", "fail"],
+          example: "pass"
+        },
+        wanda_database: %Schema{
+          description:
+            "Indicates the current status of the connection to the database of the embedded checks and operations engine (Wanda).",
           type: :string,
           enum: ["pass", "fail"],
           example: "pass"

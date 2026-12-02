@@ -34,7 +34,7 @@ defmodule TrentoWeb.HealthController do
     summary: "Trento Web health.",
     tags: ["Platform"],
     description:
-      "Retrieves the overall health status of the Trento Web platform, including database connectivity and service availability. Use this endpoint to verify system health for diagnostics and monitoring purposes.",
+      "Retrieves the overall health status of the Trento Web platform, including the connectivity to the database of Trento Web and to the one of the embedded checks and operations engine (Wanda). Use this endpoint to verify system health for diagnostics and monitoring purposes.",
     security: [],
     responses: [
       ok:
@@ -43,14 +43,20 @@ defmodule TrentoWeb.HealthController do
     ]
 
   def health(conn, _) do
-    db_status =
-      case SQL.query(Trento.Repo, "SELECT 1", []) do
-        {:ok, _} -> :pass
-        {:error, _} -> :fail
-      end
+    health = %{
+      database: database_status(Trento.Repo),
+      wanda_database: database_status(Wanda.Repo)
+    }
 
     conn
-    |> put_status(if db_status == :pass, do: 200, else: 500)
-    |> render(:health, health: %{database: db_status})
+    |> put_status(if Enum.all?(Map.values(health), &(&1 == :pass)), do: 200, else: 500)
+    |> render(:health, health: health)
+  end
+
+  defp database_status(repo) do
+    case SQL.query(repo, "SELECT 1", []) do
+      {:ok, _} -> :pass
+      {:error, _} -> :fail
+    end
   end
 end
