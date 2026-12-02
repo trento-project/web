@@ -88,6 +88,18 @@ defmodule TrentoWeb.Plugs.EmbeddedWandaPlugTest do
       |> json_response(200)
     end
 
+    test "should make the authenticated user available to the endpoint", %{conn: conn} do
+      {token, %{"sub" => user_id}} = TokensCase.valid_user_bound_access_token()
+
+      conn =
+        conn
+        |> put_req_header("accept", "application/json")
+        |> put_req_header("authorization", "Bearer #{token}")
+        |> get("/api/v1/checks/catalog")
+
+      assert %{"user_id" => ^user_id} = Pow.Plug.current_user(conn)
+    end
+
     test "should accept requests with a valid personal access token", %{conn: conn} do
       {token, _} = TokensCase.valid_pat()
 

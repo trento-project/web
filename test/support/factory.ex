@@ -230,8 +230,6 @@ defmodule Trento.Factory do
     OperationRequestFailedDetails
   }
 
-  alias Trento.Checks.V1.{CheckCustomizationApplied, CheckCustomizationReset, CheckCustomValue}
-
   alias TrentoWeb.Auth.PersonalAccessToken, as: PAT
 
   alias Trento.AI.{LLMRegistry, UserConfiguration}
@@ -1943,28 +1941,6 @@ defmodule Trento.Factory do
            %OperationRequestFailedDetails{
              error: error
            }}
-    }
-  end
-
-  def check_customization_applied_v1_factory do
-    %CheckCustomizationApplied{
-      check_id: Faker.UUID.v4(),
-      group_id: Faker.UUID.v4(),
-      target_type: Enum.random(["host", "cluster"]),
-      custom_values: [
-        %CheckCustomValue{
-          name: Faker.Pokemon.name(),
-          value: {:string_value, Faker.Pokemon.name()}
-        }
-      ]
-    }
-  end
-
-  def check_customization_reset_v1_factory do
-    %CheckCustomizationReset{
-      check_id: Faker.UUID.v4(),
-      group_id: Faker.UUID.v4(),
-      target_type: Enum.random(["host", "cluster"])
     }
   end
 

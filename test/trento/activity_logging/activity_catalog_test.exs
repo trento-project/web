@@ -53,7 +53,9 @@ defmodule Trento.ActivityLog.ActivityCatalogTest do
         :database_bulk_operation_requested,
         :ai_configuration_creation,
         :ai_configuration_modification,
-        :ai_configuration_deletion
+        :ai_configuration_deletion,
+        :check_customization_applied,
+        :check_customization_reset
       ]
 
       connection_activity_catalog = ActivityCatalog.connection_activities()
@@ -139,11 +141,7 @@ defmodule Trento.ActivityLog.ActivityCatalogTest do
     end
 
     test "should expose queue event related activities" do
-      queue_events = [
-        :operation_completed,
-        :check_customization_applied,
-        :check_customization_reset
-      ]
+      queue_events = [:operation_completed]
 
       queue_activity_catalog = ActivityCatalog.queue_event_activities()
 
@@ -478,6 +476,18 @@ defmodule Trento.ActivityLog.ActivityCatalogTest do
         connection_info: {TrentoWeb.V1.AIConfigurationController, :clear_ai_configuration},
         interesting_statuses: 204,
         not_interesting_statuses: [400, 401, 403, 404, 500]
+      },
+      %{
+        activity: :check_customization_applied,
+        connection_info: {WandaWeb.V1.ChecksCustomizationsController, :apply_custom_values},
+        interesting_statuses: 200,
+        not_interesting_statuses: [400, 401, 403, 404, 422, 500]
+      },
+      %{
+        activity: :check_customization_reset,
+        connection_info: {WandaWeb.V1.ChecksCustomizationsController, :reset_customization},
+        interesting_statuses: 204,
+        not_interesting_statuses: [400, 401, 403, 404, 500]
       }
     ]
 
@@ -573,9 +583,7 @@ defmodule Trento.ActivityLog.ActivityCatalogTest do
 
     test "should detect activity from queue events" do
       events = [
-        {build(:operation_completed_v1), :operation_completed},
-        {build(:check_customization_applied_v1), :check_customization_applied},
-        {build(:check_customization_reset_v1), :check_customization_reset}
+        {build(:operation_completed_v1), :operation_completed}
       ]
 
       for {event, expected_activity_type} <- events do

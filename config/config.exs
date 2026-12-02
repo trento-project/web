@@ -200,16 +200,6 @@ config :trento, Trento.Infrastructure.Messaging.Adapter.AMQP,
     ],
     processor: Trento.Infrastructure.Operations.AMQP.Processor
   ],
-  catalog: [
-    consumer: [
-      queue: "trento.catalog.checks_customization",
-      exchange: "trento.catalog",
-      routing_key: "customizations",
-      prefetch_count: "10",
-      connection: "amqp://guest:guest@localhost:5672"
-    ],
-    processor: Trento.Infrastructure.Catalog.AMQP.Processor
-  ],
   discoveries: [
     publisher: [
       exchange: "trento.discoveries",
@@ -319,8 +309,7 @@ config :wanda,
     Wanda.Executions.Messaging.Publisher,
     Wanda.Executions.Messaging.Consumer,
     Wanda.Operations.Messaging.Publisher,
-    Wanda.Operations.Messaging.Consumer,
-    Wanda.Catalog.Messaging.Publisher
+    Wanda.Operations.Messaging.Consumer
   ]
 
 config :wanda, :messaging, adapter: Wanda.Messaging.Adapters.AMQP
@@ -353,12 +342,6 @@ config :wanda, Wanda.Messaging.Adapters.AMQP,
       connection: "amqp://guest:guest@localhost:5672"
     ],
     processor: Wanda.Messaging.Adapters.AMQP.Processor
-  ],
-  catalog: [
-    publisher: [
-      exchange: "trento.catalog",
-      connection: "amqp://guest:guest@localhost:5672"
-    ]
   ]
 
 config :wanda, Wanda.Catalog, catalog_paths: ["../wanda/priv/catalog"]

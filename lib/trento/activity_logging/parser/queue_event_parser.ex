@@ -11,11 +11,6 @@ defmodule Trento.ActivityLog.Logger.Parser.QueueEventParser do
 
   alias Trento.Hosts
 
-  alias Trento.Checks.V1.{
-    CheckCustomizationApplied,
-    CheckCustomizationReset
-  }
-
   alias Trento.Operations.V1.{
     OperationCompleted,
     OperationErrorDetails,
@@ -87,45 +82,6 @@ defmodule Trento.ActivityLog.Logger.Parser.QueueEventParser do
       end
 
     maybe_put_error_details(metadata, event)
-  end
-
-  def get_activity_metadata(
-        :check_customization_applied,
-        %{
-          queue_event: %CheckCustomizationApplied{
-            check_id: check_id,
-            group_id: group_id,
-            target_type: target_type,
-            custom_values: custom_values
-          }
-        }
-      ) do
-    %{
-      check_id: check_id,
-      group_id: group_id,
-      target_type: target_type,
-      custom_values:
-        Enum.map(custom_values, fn %{name: name, value: {_, value}} ->
-          %{name: name, value: value}
-        end)
-    }
-  end
-
-  def get_activity_metadata(
-        :check_customization_reset,
-        %{
-          queue_event: %CheckCustomizationReset{
-            check_id: check_id,
-            group_id: group_id,
-            target_type: target_type
-          }
-        }
-      ) do
-    %{
-      check_id: check_id,
-      group_id: group_id,
-      target_type: target_type
-    }
   end
 
   def get_activity_metadata(_, _), do: %{}

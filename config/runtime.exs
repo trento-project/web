@@ -151,11 +151,6 @@ if config_env() in [:prod, :demo] do
         connection: amqp_url
       ]
     ],
-    catalog: [
-      consumer: [
-        connection: amqp_url
-      ]
-    ],
     discoveries: [
       publisher: [
         connection: amqp_url
@@ -169,9 +164,6 @@ if config_env() in [:prod, :demo] do
     ],
     operations: [
       consumer: [connection: amqp_url],
-      publisher: [connection: amqp_url]
-    ],
-    catalog: [
       publisher: [connection: amqp_url]
     ]
 

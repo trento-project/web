@@ -29,11 +29,6 @@ config :trento, Trento.Infrastructure.Messaging.Adapter.AMQP,
       connection: amqp_connection
     ]
   ],
-  catalog: [
-    consumer: [
-      connection: amqp_connection
-    ]
-  ],
   discoveries: [
     publisher: [
       connection: amqp_connection
@@ -47,8 +42,5 @@ config :wanda, Wanda.Messaging.Adapters.AMQP,
   ],
   operations: [
     consumer: [connection: amqp_connection],
-    publisher: [connection: amqp_connection]
-  ],
-  catalog: [
     publisher: [connection: amqp_connection]
   ]

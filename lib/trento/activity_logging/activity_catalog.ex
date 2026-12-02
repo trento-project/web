@@ -8,11 +8,6 @@ defmodule Trento.ActivityLog.ActivityCatalog do
 
   alias Phoenix.Controller
 
-  alias Trento.Checks.V1.{
-    CheckCustomizationApplied,
-    CheckCustomizationReset
-  }
-
   alias Trento.Operations.V1.OperationCompleted
 
   alias Trento.Support.OperationsHelper
@@ -256,7 +251,11 @@ defmodule Trento.ActivityLog.ActivityCatalog do
         {TrentoWeb.V1.AIConfigurationController, :update_ai_configuration} =>
           {:ai_configuration_modification, 200},
         {TrentoWeb.V1.AIConfigurationController, :clear_ai_configuration} =>
-          {:ai_configuration_deletion, 204}
+          {:ai_configuration_deletion, 204},
+        {WandaWeb.V1.ChecksCustomizationsController, :apply_custom_values} =>
+          {:check_customization_applied, 200},
+        {WandaWeb.V1.ChecksCustomizationsController, :reset_customization} =>
+          {:check_customization_reset, 204}
       },
       get_connection_operation_activities()
     )
@@ -273,9 +272,7 @@ defmodule Trento.ActivityLog.ActivityCatalog do
 
   defp get_queue_events_activities do
     %{
-      OperationCompleted => {:operation_completed, :always},
-      CheckCustomizationApplied => {:check_customization_applied, :always},
-      CheckCustomizationReset => {:check_customization_reset, :always}
+      OperationCompleted => {:operation_completed, :always}
     }
   end
 end

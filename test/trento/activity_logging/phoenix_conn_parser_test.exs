@@ -551,6 +551,85 @@ defmodule Trento.ActivityLog.PhoenixConnParserTest do
     end
   end
 
+  describe "check customization metadata" do
+    setup do
+      catalog_path = Path.join(System.tmp_dir!(), "checks-#{System.unique_integer([:positive])}")
+      File.mkdir_p!(catalog_path)
+
+      File.write!(Path.join(catalog_path, "cluster_check.yaml"), """
+      id: cluster_check
+      name: Test check
+      group: Test
+      description: Just a check
+      remediation: Remediation text
+      metadata:
+        target_type: cluster
+      facts:
+        - name: jedi
+          gatherer: wandalorian
+      values:
+        - name: expected_value
+          default: 5
+      expectations:
+        - name: expectation
+          expect: facts.jedi == values.expected_value
+      """)
+
+      original = Application.fetch_env!(:wanda, Wanda.Catalog)
+      Application.put_env(:wanda, Wanda.Catalog, catalog_paths: [catalog_path])
+
+      on_exit(fn ->
+        Application.put_env(:wanda, Wanda.Catalog, original)
+        File.rm_rf!(catalog_path)
+      end)
+
+      %{group_id: Faker.UUID.v4()}
+    end
+
+    test "should get the metadata of an applied customization", %{conn: conn, group_id: group_id} do
+      conn = %{
+        conn
+        | params: %{check_id: "cluster_check", group_id: group_id},
+          resp_body:
+            Jason.encode!(%{
+              values: [
+                %{name: "value_1", value: "string_value"},
+                %{name: "value_2", value: 1},
+                %{name: "value_3", value: true}
+              ]
+            })
+      }
+
+      assert %{
+               check_id: "cluster_check",
+               group_id: ^group_id,
+               target_type: "cluster",
+               custom_values: [
+                 %{name: "value_1", value: "string_value"},
+                 %{name: "value_2", value: 1},
+                 %{name: "value_3", value: true}
+               ]
+             } = PhoenixConnParser.get_activity_metadata(:check_customization_applied, conn)
+    end
+
+    test "should get the metadata of a reset customization", %{conn: conn, group_id: group_id} do
+      conn = %{conn | params: %{check_id: "cluster_check", group_id: group_id}}
+
+      assert %{check_id: "cluster_check", group_id: group_id, target_type: "cluster"} ==
+               PhoenixConnParser.get_activity_metadata(:check_customization_reset, conn)
+    end
+
+    test "should use an unknown target type when the check is not in the catalog", %{
+      conn: conn,
+      group_id: group_id
+    } do
+      conn = %{conn | params: %{check_id: "not_existing", group_id: group_id}}
+
+      assert %{target_type: "unknown"} =
+               PhoenixConnParser.get_activity_metadata(:check_customization_reset, conn)
+    end
+  end
+
   defp scenario_setup(:api_key_generation, correlation_id) do
     key0 = UUID.uuid4()
     Process.put(:correlation_key, key0)

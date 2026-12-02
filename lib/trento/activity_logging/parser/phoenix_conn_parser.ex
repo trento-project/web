@@ -336,7 +336,39 @@ defmodule Trento.ActivityLog.Logger.Parser.PhoenixConnParser do
     redact(request_body, :api_key)
   end
 
+  def get_activity_metadata(
+        :check_customization_applied,
+        %Plug.Conn{params: %{check_id: check_id, group_id: group_id}, resp_body: resp_body}
+      ) do
+    %{"values" => values} = Jason.decode!(resp_body)
+
+    %{
+      check_id: check_id,
+      group_id: group_id,
+      target_type: get_check_target_type(check_id),
+      custom_values: Enum.map(values, &%{name: &1["name"], value: &1["value"]})
+    }
+  end
+
+  def get_activity_metadata(
+        :check_customization_reset,
+        %Plug.Conn{params: %{check_id: check_id, group_id: group_id}}
+      ) do
+    %{
+      check_id: check_id,
+      group_id: group_id,
+      target_type: get_check_target_type(check_id)
+    }
+  end
+
   def get_activity_metadata(_, _), do: %{}
+
+  defp get_check_target_type(check_id) do
+    case Wanda.Catalog.get_check(check_id) do
+      {:ok, %{metadata: metadata}} -> Map.get(metadata, "target_type", "unknown")
+      _ -> "unknown"
+    end
+  end
 
   defp redact(request_body, key) do
     case Map.has_key?(request_body, key) && Map.fetch!(request_body, key) != nil do

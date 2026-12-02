@@ -10,9 +10,6 @@ defmodule Trento.ActivityLog.QueueEventParserTest do
   import Trento.Factory
 
   alias Trento.ActivityLog.Logger.Parser.QueueEventParser
-  alias Trento.Checks.V1.CheckCustomValue
-  alias Trento.Users
-  alias Trento.Users.User
 
   describe "operation completed" do
     test "should get actor if operation requested is logged" do
@@ -235,107 +232,6 @@ defmodule Trento.ActivityLog.QueueEventParserTest do
                  QueueEventParser.get_activity_metadata(:operation_completed, %{
                    queue_event: operation_completed
                  })
-      end
-    end
-  end
-
-  describe "checks customization" do
-    test "should get correct actor" do
-      %{id: active_user_id, username: active_username} = insert(:user)
-
-      %{id: deleted_user_id, username: original_username} = user = insert(:user)
-
-      {:ok, %User{username: deleted_username}} = Users.delete_user(user)
-
-      messages =
-        [
-          {:check_customization_applied, build(:check_customization_applied_v1)},
-          {:check_customization_reset, build(:check_customization_reset_v1)}
-        ]
-
-      for {activity, message} <- messages do
-        assert "system" == QueueEventParser.get_activity_actor(activity, %{queue_event: message})
-
-        assert "system" ==
-                 QueueEventParser.get_activity_actor(activity, %{
-                   queue_event: message,
-                   metadata: %{}
-                 })
-
-        assert active_username ==
-                 QueueEventParser.get_activity_actor(activity, %{
-                   queue_event: message,
-                   metadata: %{user_id: active_user_id}
-                 })
-
-        refute original_username == deleted_username
-
-        assert original_username ==
-                 QueueEventParser.get_activity_actor(activity, %{
-                   queue_event: message,
-                   metadata: %{user_id: deleted_user_id}
-                 })
-      end
-    end
-
-    test "should get correct metadata" do
-      check_id = Faker.UUID.v4()
-      group_id = Faker.UUID.v4()
-      target_type = "host"
-
-      check_customization_applied =
-        build(:check_customization_applied_v1,
-          check_id: check_id,
-          group_id: group_id,
-          target_type: target_type,
-          custom_values: [
-            %CheckCustomValue{
-              name: "value_1",
-              value: {:string_value, "string_value"}
-            },
-            %CheckCustomValue{name: "value_2", value: {:int_value, 1}},
-            %CheckCustomValue{name: "value_3", value: {:bool_value, true}}
-          ]
-        )
-
-      check_customization_reset =
-        build(:check_customization_reset_v1,
-          check_id: check_id,
-          group_id: group_id,
-          target_type: target_type
-        )
-
-      messages =
-        [
-          %{
-            activity: :check_customization_applied,
-            message: check_customization_applied,
-            expected_metadata: %{
-              check_id: check_id,
-              group_id: group_id,
-              target_type: target_type,
-              custom_values: [
-                %{name: "value_1", value: "string_value"},
-                %{name: "value_2", value: 1},
-                %{name: "value_3", value: true}
-              ]
-            }
-          },
-          %{
-            activity: :check_customization_reset,
-            message: check_customization_reset,
-            expected_metadata: %{
-              check_id: check_id,
-              group_id: group_id,
-              target_type: target_type
-            }
-          }
-        ]
-
-      for %{activity: activity, message: message, expected_metadata: expected_metadata} <-
-            messages do
-        assert expected_metadata ==
-                 QueueEventParser.get_activity_metadata(activity, %{queue_event: message})
       end
     end
   end
