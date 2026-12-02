@@ -11,7 +11,8 @@
 import Config
 
 config :trento,
-  ecto_repos: [Trento.Repo]
+  # Wanda.Repo is listed so ecto mix tasks and releases also create/migrate wanda's database
+  ecto_repos: [Trento.Repo, Wanda.Repo]
 
 # Number of rows deleted per individual statement when pruning discovery
 # events. Pruning is performed in batches so that, when a large backlog of
@@ -306,4 +307,80 @@ config :trento, :ai,
 
 # Import environment specific config. This must remain at the bottom
 # of this file so it overrides the configuration defined above.
+# Wanda (checks engine and operations) embedded as a dependency.
+# The wanda endpoint is not started, its router is mounted in TrentoWeb.Endpoint.
+config :wanda,
+  ecto_repos: [Wanda.Repo],
+  endpoint_enabled: false,
+  token_authentication_enabled: true,
+  operations_enabled: true,
+  date_service: Wanda.Support.DateService,
+  oas_server_url: nil
+
+config :wanda, Wanda.Messaging.Publisher, adapter: Wanda.Messaging.Adapters.AMQP
+
+config :wanda,
+  children: [
+    Wanda.Executions.Messaging.Publisher,
+    Wanda.Executions.Messaging.Consumer,
+    Wanda.Operations.Messaging.Publisher,
+    Wanda.Operations.Messaging.Consumer,
+    Wanda.Catalog.Messaging.Publisher
+  ]
+
+config :wanda, :messaging, adapter: Wanda.Messaging.Adapters.AMQP
+
+config :wanda, Wanda.Messaging.Adapters.AMQP,
+  checks: [
+    consumer: [
+      queue: "trento.checks.executions",
+      exchange: "trento.checks",
+      routing_key: "executions",
+      prefetch_count: "10",
+      connection: "amqp://guest:guest@localhost:5672"
+    ],
+    publisher: [
+      exchange: "trento.checks",
+      connection: "amqp://guest:guest@localhost:5672"
+    ],
+    processor: Wanda.Messaging.Adapters.AMQP.Processor
+  ],
+  operations: [
+    consumer: [
+      queue: "trento.operations.requests",
+      exchange: "trento.operations",
+      routing_key: "requests",
+      prefetch_count: "10",
+      connection: "amqp://guest:guest@localhost:5672"
+    ],
+    publisher: [
+      exchange: "trento.operations",
+      connection: "amqp://guest:guest@localhost:5672"
+    ],
+    processor: Wanda.Messaging.Adapters.AMQP.Processor
+  ],
+  catalog: [
+    publisher: [
+      exchange: "trento.catalog",
+      connection: "amqp://guest:guest@localhost:5672"
+    ]
+  ]
+
+config :wanda, Wanda.Catalog, catalog_paths: ["../wanda/priv/catalog"]
+
+config :wanda, Wanda.Policy,
+  execution_server_impl: Wanda.Executions.Server,
+  operation_server_impl: Wanda.Operations.Server
+
+config :wanda, Wanda.Executions.Server, facts_gathering_impl: Wanda.Executions.FactsGathering.AMQP
+
+config :wanda, auth_client: TrentoWeb.Auth.WandaAuthClient
+
+config :wanda, WandaWeb.Endpoint,
+  url: [host: "localhost"],
+  render_errors: [formats: [json: WandaWeb.ErrorJSON], layout: false]
+
+# Build the rhai NIF from source, as wanda does
+config :rustler_precompiled, :force_build, rhai_rustler: true
+
 import_config "#{config_env()}.exs"

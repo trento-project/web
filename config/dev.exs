@@ -14,6 +14,15 @@ config :trento, Trento.Repo,
   pool_size: 5,
   log: false
 
+config :wanda, Wanda.Repo,
+  username: "postgres",
+  password: "postgres",
+  database: "wanda_dev",
+  hostname: "localhost",
+  port: 5433,
+  show_sensitive_data_on_connection_error: true,
+  pool_size: 5
+
 config :trento, Trento.EventStore,
   username: "postgres",
   password: "postgres",
@@ -159,6 +168,29 @@ config :trento, Trento.Infrastructure.Messaging.Adapter.AMQP,
     ]
   ]
 
+config :wanda, Wanda.Messaging.Adapters.AMQP,
+  checks: [
+    consumer: [
+      connection: amqp_connection
+    ],
+    publisher: [
+      connection: amqp_connection
+    ]
+  ],
+  operations: [
+    consumer: [
+      connection: amqp_connection
+    ],
+    publisher: [
+      connection: amqp_connection
+    ]
+  ],
+  catalog: [
+    publisher: [
+      connection: amqp_connection
+    ]
+  ]
+
 config :trento, Trento.Infrastructure.Prometheus,
   adapter: Trento.Infrastructure.Prometheus.MockPrometheusApi
 
@@ -185,7 +217,8 @@ config :joken,
   access_token_signer: "s2ZdE+3+ke1USHEJ5O45KT364KiXPYaB9cJPdH3p60t8yT0nkLexLBNw8TFSzC7k",
   refresh_token_signer: "L0wvcZh3ACQpibVhV/nh5jd/NaZWL4ijZxTxGJMGpacuXIBc4In3YCwXeVM98ygp"
 
-config :trento, :checks_service, base_url: "http://localhost:4001"
+# Wanda is embedded: its API is served by the web endpoint, same origin
+config :trento, :checks_service, base_url: ""
 
 config :unplug, :init_mode, :runtime
 

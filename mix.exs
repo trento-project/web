@@ -119,7 +119,8 @@ defmodule Trento.MixProject do
       {:trento_contracts,
        github: "trento-project/contracts",
        ref: "6c64b180d0c1e4c97655a5043d714e5661c7fafc",
-       sparse: "elixir"},
+       sparse: "elixir",
+       override: true},
       {:unplug, "~> 1.1.0"},
       {:proper_case, "~> 1.3.1"},
       {:polymorphic_embed, "~> 5.0"},
@@ -137,7 +138,11 @@ defmodule Trento.MixProject do
       {:pow_assent, "~> 0.4.18"},
       # pow_assent 0.4.18 still requires assent ~> 0.2.8
       {:assent, "~> 0.3.2", override: true},
-      {:samly, "~> 1.0"}
+      {:samly, "~> 1.0"},
+      # see: https://github.com/pma/amqp/issues/231#issuecomment-2445049446
+      {:ranch, "~> 2.4.0", override: true},
+      # PoC: wanda embedded as a dependency
+      {:wanda, path: "../wanda"}
     ]
   end
 
