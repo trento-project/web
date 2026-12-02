@@ -9,7 +9,6 @@ defmodule Trento.Infrastructure.ComponentVersions do
   @behaviour Trento.Infrastructure.ComponentVersions.Gen
 
   alias Ecto.Adapters.SQL
-  alias Trento.Support.HttpUtils
 
   require Logger
 
@@ -24,12 +23,12 @@ defmodule Trento.Infrastructure.ComponentVersions do
   }
 
   @impl true
-  def get_versions(origin \\ nil) do
+  def get_versions do
     fetchers = [
       {:postgres, &fetch_postgres_version/0},
       {:rabbitmq, &fetch_rabbitmq_version/0},
       {:prometheus, &fetch_prometheus_version/0},
-      {:wanda, fn -> fetch_wanda_info(origin) end}
+      {:wanda, &fetch_wanda_info/0}
     ]
 
     results =
@@ -130,41 +129,12 @@ defmodule Trento.Infrastructure.ComponentVersions do
     end
   end
 
-  defp fetch_wanda_info(origin) do
-    "/api"
-    |> resolve_checks_url(origin)
-    |> http_client().get([{"Accept", "application/json"}],
-      recv_timeout: @timeout,
-      follow_redirect: true
-    )
-    |> case do
-      {:ok, %HTTPoison.Response{status_code: 200, body: body}} ->
-        case Jason.decode(body) do
-          {:ok, %{"version" => version} = data} ->
-            {:ok,
-             %{
-               wanda_version: version,
-               checks_version: Map.get(data, "checks_version")
-             }}
-
-          _ ->
-            {:error, :unexpected_response}
-        end
-
-      {:error, reason} ->
-        Logger.error("Failed to fetch Wanda version: #{inspect(reason)}")
-        {:error, :unreachable}
-
-      _ ->
-        {:error, :unexpected_response}
-    end
-  end
-
-  @doc false
-  def resolve_checks_url(path, origin) do
-    base_url = Application.fetch_env!(:trento, :checks_service)[:base_url] || ""
-
-    HttpUtils.resolve_url(base_url, path, origin)
+  defp fetch_wanda_info do
+    {:ok,
+     %{
+       wanda_version: to_string(Application.spec(:wanda, :vsn)),
+       checks_version: Wanda.Catalog.checks_version()
+     }}
   end
 
   defp http_client,

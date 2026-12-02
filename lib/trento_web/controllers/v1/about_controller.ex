@@ -10,8 +10,6 @@ defmodule TrentoWeb.V1.AboutController do
 
   alias TrentoWeb.OpenApi.V1.Schema
 
-  alias Trento.Support.HttpUtils
-
   @version Mix.Project.config()[:version]
 
   operation :info,
@@ -29,10 +27,7 @@ defmodule TrentoWeb.V1.AboutController do
 
   @spec info(Plug.Conn.t(), map) :: Plug.Conn.t()
   def info(conn, _) do
-    versions =
-      conn
-      |> HttpUtils.request_origin()
-      |> component_versions().get_versions()
+    versions = component_versions().get_versions()
 
     render(conn, :about,
       about_info:
