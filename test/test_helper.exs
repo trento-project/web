@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: SUSE LLC
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-Mox.defmock(Trento.Commanded.Mock, for: Commanded.Application)
+Mox.defmock(Trento.Commanded.Mock, for: [Commanded.Application, Trento.Commanded.Gen])
 
 Application.put_env(:trento, Trento.Commanded, adapter: Trento.Commanded.Mock)
 
