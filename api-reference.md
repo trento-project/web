@@ -99,6 +99,8 @@ every 5, 15 or 30 minutes, every 1, 6, 12 or 24 hours, or every 1, 2 or 4 weeks.
 
 - [Trento.Commanded](Trento.Commanded.md): Trento Commanded Application
 
+- [Trento.Commanded.Gen](Trento.Commanded.Gen.md): Additional behaviour callbacks for Commanded application in Trento.
+
 - [Trento.DataCase](Trento.DataCase.md): This module defines the setup for tests requiring
 access to the application's data layer.
 - [Trento.Databases](Trento.Databases.md): Provides a set of functions to interact with databases.
@@ -227,6 +229,16 @@ tests that require setting an event store.
 
 - [Trento.Release](Trento.Release.md): Used for executing DB release tasks when run in production without Mix
 installed.
+
+- [Trento.Release.Backfill.Clusters](Trento.Release.Backfill.Clusters.md): Backfills health details into the read model for clusters from the aggregate state.
+
+- [Trento.Release.Backfill.Databases](Trento.Release.Backfill.Databases.md): Backfills health details into the read model for databases from the aggregate state.
+
+- [Trento.Release.Backfill.Helper](Trento.Release.Backfill.Helper.md): Helper functions for release backfill operations.
+
+- [Trento.Release.Backfill.Hosts](Trento.Release.Backfill.Hosts.md): Backfills health details into the read model for hosts from the aggregate state.
+
+- [Trento.Release.Backfill.SapSystems](Trento.Release.Backfill.SapSystems.md): Backfills health details into the read model for SAP systems from the aggregate state.
 
 - [Trento.Repo](Trento.Repo.md)
 - [Trento.Router](Trento.Router.md)

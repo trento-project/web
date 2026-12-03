@@ -4,6 +4,8 @@
 Used for executing DB release tasks when run in production without Mix
 installed.
 
+# `backfill_health_details`
+
 # `dump_scenario`
 
 # `init`

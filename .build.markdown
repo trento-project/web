@@ -112,6 +112,7 @@ Trento.Clusters.ValueObjects.HostExecution.md
 Trento.Clusters.ValueObjects.SapInstance.md
 Trento.Clusters.ValueObjects.SbdDevice.md
 Trento.Clusters.md
+Trento.Commanded.Gen.md
 Trento.Commanded.md
 Trento.DataCase.md
 Trento.Databases.Commands.DeregisterDatabaseInstance.md
@@ -415,6 +416,11 @@ Trento.Operations.SapSystemPolicy.md
 Trento.PersonalAccessTokens.PersonalAccessToken.md
 Trento.PersonalAccessTokens.md
 Trento.ProjectorTestHelper.md
+Trento.Release.Backfill.Clusters.md
+Trento.Release.Backfill.Databases.md
+Trento.Release.Backfill.Helper.md
+Trento.Release.Backfill.Hosts.md
+Trento.Release.Backfill.SapSystems.md
 Trento.Release.md
 Trento.Repo.md
 Trento.Router.md
