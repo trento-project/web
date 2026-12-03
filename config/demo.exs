@@ -10,6 +10,10 @@ config :trento, TrentoWeb.Endpoint,
 
 config :swoosh, local: false
 
+config :wanda, Wanda.Executions.Server, facts_gathering_impl: Wanda.Executions.FactsGathering.Fake
+config :wanda, Wanda.Executions.FakeGatheredFacts,
+  demo_facts_config: "../wanda/priv/demo/fake_facts.yaml"
+
 # Do not print debug messages in production
 # config :logger, level: :info
 
