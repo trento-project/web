@@ -23,6 +23,7 @@ defmodule Trento.Release do
     migrate()
     init_event_store()
     migrate_event_store()
+    backfill_health_details()
     init_admin_user()
     init_default_api_key()
     init_default_activity_log_retention_time()
@@ -74,6 +75,26 @@ defmodule Trento.Release do
     load_app()
 
     Mix.Tasks.PruneEvents.run(args)
+  end
+
+  def backfill_health_details(opts \\ []) do
+    load_app()
+
+    {:ok, _} =
+      Application.ensure_all_started([:postgrex, :ecto, :ssl, :eventstore, :commanded])
+
+    Trento.Repo.start_link()
+    Trento.Commanded.start_link()
+
+    {:ok, task_supervisor} = Task.Supervisor.start_link()
+
+    {:ok, _} = Trento.Release.Backfill.Hosts.backfill(task_supervisor, opts)
+    {:ok, _} = Trento.Release.Backfill.Clusters.backfill(task_supervisor, opts)
+    {:ok, _} = Trento.Release.Backfill.SapSystems.backfill(task_supervisor, opts)
+    {:ok, _} = Trento.Release.Backfill.Databases.backfill(task_supervisor, opts)
+
+    Supervisor.stop(task_supervisor)
+    :ok
   end
 
   def init_admin_user do
