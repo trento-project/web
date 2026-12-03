@@ -448,4 +448,72 @@ describe('HanaClusterDetails component', () => {
       '11 Jan 2024, 13:30:00'
     );
   });
+
+  describe('topology', () => {
+    const renderHana = (props = {}) => {
+      const {
+        clusterID,
+        cib_last_written: cibLastWritten,
+        type: clusterType,
+        sap_instances: [{ sid }],
+        provider,
+        details,
+      } = clusterFactory.build();
+
+      renderWithRouter(
+        <HanaClusterDetails
+          clusterID={clusterID}
+          hosts={hostFactory.buildList(2, { cluster_id: clusterID })}
+          clusterType={clusterType}
+          cibLastWritten={cibLastWritten}
+          clusterSids={[sid]}
+          provider={provider}
+          sapSystems={[]}
+          details={details}
+          lastExecution={null}
+          {...props}
+        />
+      );
+    };
+
+    it('clips the topology to the rounded corners of its card', () => {
+      renderHana({ topology: <div>topology content</div> });
+
+      expect(screen.getByText('topology content').parentElement).toHaveClass(
+        'rounded-lg',
+        'overflow-hidden'
+      );
+    });
+
+    it('draws the topology section as a card like the other sections', () => {
+      renderHana({ topology: <div>topology content</div> });
+
+      expect(screen.getByText('topology content').parentElement).toHaveClass(
+        'bg-white',
+        'shadow',
+        'rounded-lg'
+      );
+    });
+
+    it('shows the topology section before the site details', () => {
+      renderHana({ topology: <div>topology content</div> });
+
+      const topology = screen.getByRole('heading', { name: 'Topology' });
+      const sites = screen.getByRole('heading', { name: 'Site details' });
+
+      expect(screen.getByText('topology content')).toBeInTheDocument();
+      expect(
+        topology.compareDocumentPosition(sites) &
+          Node.DOCUMENT_POSITION_FOLLOWING
+      ).toBeTruthy();
+    });
+
+    it('has no topology section without the prop', () => {
+      renderHana();
+
+      expect(
+        screen.queryByRole('heading', { name: 'Topology' })
+      ).not.toBeInTheDocument();
+    });
+  });
 });

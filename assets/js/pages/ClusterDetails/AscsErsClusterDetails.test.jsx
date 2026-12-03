@@ -292,4 +292,72 @@ describe('ClusterDetails AscsErsClusterDetails component', () => {
       '11 Jan 2024, 13:30:00'
     );
   });
+
+  describe('topology', () => {
+    const renderAscsErs = (props = {}) => {
+      const {
+        cib_last_written: cibLastWritten,
+        provider,
+        details,
+      } = clusterFactory.build({ type: 'ascs_ers' });
+
+      renderWithRouter(
+        <AscsErsClusterDetails
+          cibLastWritten={cibLastWritten}
+          provider={provider}
+          hosts={buildHostsFromAscsErsClusterDetails(details)}
+          sapSystems={buildSapSystemsFromAscsErsClusterDetails(details)}
+          details={details}
+          {...props}
+        />
+      );
+    };
+
+    it('shows the topology section before the node table', () => {
+      renderAscsErs({ topology: <div>topology content</div> });
+
+      const topology = screen.getByRole('heading', { name: 'Topology' });
+
+      expect(screen.getByText('topology content')).toBeInTheDocument();
+      expect(
+        topology.compareDocumentPosition(screen.getByRole('table')) &
+          Node.DOCUMENT_POSITION_FOLLOWING
+      ).toBeTruthy();
+    });
+
+    it('keeps a space between the topology section and the node table', () => {
+      renderAscsErs({ topology: <div>topology content</div> });
+
+      expect(screen.getByText('topology content').parentElement).toHaveClass(
+        'mb-8'
+      );
+    });
+
+    it('clips the topology to the rounded corners of its card', () => {
+      renderAscsErs({ topology: <div>topology content</div> });
+
+      expect(screen.getByText('topology content').parentElement).toHaveClass(
+        'rounded-lg',
+        'overflow-hidden'
+      );
+    });
+
+    it('draws the topology section as a card like the other sections', () => {
+      renderAscsErs({ topology: <div>topology content</div> });
+
+      expect(screen.getByText('topology content').parentElement).toHaveClass(
+        'bg-white',
+        'shadow',
+        'rounded-lg'
+      );
+    });
+
+    it('has no topology section without the prop', () => {
+      renderAscsErs();
+
+      expect(
+        screen.queryByRole('heading', { name: 'Topology' })
+      ).not.toBeInTheDocument();
+    });
+  });
 });

@@ -18,6 +18,7 @@ import {
 } from '@state/runningOperations';
 
 import BackButton from '@common/BackButton';
+import SystemTopology from '@common/SystemTopology';
 import { GenericSystemDetails } from '@pages/SapSystemDetails';
 
 import {
@@ -52,6 +53,7 @@ function SapSystemDetails() {
         title="SAP System Details"
         type={APPLICATION_TYPE}
         system={sapSystem}
+        topology={<SystemTopology sapSystemID={id} />}
         userAbilities={abilities}
         userTimezone={timezone}
         cleanUpPermittedFor={['cleanup:application_instance']}

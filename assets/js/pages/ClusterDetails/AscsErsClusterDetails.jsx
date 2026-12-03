@@ -95,6 +95,7 @@ function AscsErsClusterDetails({
   timezone,
   navigate = () => {},
   getClusterHostOperations = noop,
+  topology = null,
 }) {
   const [enrichedSapSystems, setEnrichedSapSystems] = useState([]);
   const [currentSapSystem, setCurrentSapSystem] = useState(null);
@@ -212,6 +213,15 @@ function AscsErsClusterDetails({
           />
         </div>
       </div>
+
+      {topology && (
+        <>
+          <h2 className="mt-8 text-2xl font-bold">Topology</h2>
+          <div className="mt-2 mb-8 bg-white shadow rounded-lg overflow-hidden">
+            {topology}
+          </div>
+        </>
+      )}
 
       <div className="mt-2">
         <Table
