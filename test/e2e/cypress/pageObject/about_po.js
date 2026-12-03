@@ -6,7 +6,10 @@ import semver from 'semver';
 export * from './base_po';
 import * as basePage from './base_po';
 
-const hostToDeregister = '7269ee51-5007-5849-aaa7-7c4a98b0c9ce';
+const hostToDeregister = {
+  id: '7269ee51-5007-5849-aaa7-7c4a98b0c9ce',
+  name: 'vmnwdev01',
+};
 
 const url = '/about';
 const pageTitle = 'h2';
@@ -61,5 +64,8 @@ export const expectedSlesForSapSubscriptionsAreDisplayed = (subscriptions) =>
     .get(amountOfSlesForSapSubscriptionsLabel)
     .should('have.text', `${subscriptions} found`);
 
-export const apiDeregisterHost = () =>
-  basePage.apiDeregisterHost(hostToDeregister);
+// The agent stops first. Otherwise it registers the host again within seconds.
+export const apiDeregisterHost = () => {
+  cy.fleet.stopAgent(hostToDeregister.name);
+  return basePage.apiDeregisterHost(hostToDeregister.id);
+};

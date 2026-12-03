@@ -4,7 +4,7 @@
 import * as hanaClusterDetailsPage from '../pageObject/hana_cluster_details_po';
 
 context('HANA cluster details', () => {
-  before(() => hanaClusterDetailsPage.preloadTestData());
+  before(() => cy.fleet.reset());
 
   describe('HANA cluster details should be consistent with the state of the cluster', () => {
     beforeEach(() => {
@@ -103,7 +103,7 @@ context('HANA cluster details', () => {
 
     states.forEach((state) => {
       it(`should show the expected cluster ${state} state`, () => {
-        hanaClusterDetailsPage.loadScenario(`cluster-state-${state}`);
+        hanaClusterDetailsPage.setClusterState(state);
         hanaClusterDetailsPage.expectedClusterStateIsDisplayed(state);
       });
     });
@@ -152,6 +152,10 @@ context('HANA cluster details', () => {
   });
 
   describe('Cluster SBD should have the expected devices with the correct status', () => {
+    before(() => hanaClusterDetailsPage.configureAllSbdDevices());
+
+    after(() => hanaClusterDetailsPage.restoreSbdDevices());
+
     beforeEach(() => {
       hanaClusterDetailsPage.interceptLastExecutionRequestMocked();
       hanaClusterDetailsPage.interceptCatalogRequestMocked();
@@ -159,14 +163,12 @@ context('HANA cluster details', () => {
       hanaClusterDetailsPage.waitForInitialEndpoints();
     });
 
-    after(() => hanaClusterDetailsPage.loadScenario('cluster-sbd-healthy'));
-
     it('should have SBD expected device name & status', () => {
       hanaClusterDetailsPage.sbdClusterHasExpectedNameAndStatus();
     });
 
     it('should have SBD with unhealthy status after change', () => {
-      hanaClusterDetailsPage.loadScenario('cluster-sbd-unhealthy');
+      hanaClusterDetailsPage.breakSbdDevice(1);
       hanaClusterDetailsPage.criticalClusterHealthIsDisplayedInHeader();
       hanaClusterDetailsPage.sbdClusterHasExpectedNameAndStatus([
         {},
@@ -176,17 +178,11 @@ context('HANA cluster details', () => {
   });
 
   describe('HANA cluster details in a cost optimized scenario should be consistent with the state of the cluster', () => {
-    before(() => {
-      hanaClusterDetailsPage.loadScenario('hana-scale-up-cost-opt');
-    });
+    before(() => hanaClusterDetailsPage.startHanaClusterCostOptHosts());
 
     beforeEach(() => {
       hanaClusterDetailsPage.visitAvailableHanaClusterCostOpt();
       hanaClusterDetailsPage.validateAvailableHanaClusterCostOptUrl();
-    });
-
-    after(() => {
-      hanaClusterDetailsPage.deregisterHanaClusterCostOptHosts();
     });
 
     it('should have expected name in header', () => {
@@ -247,16 +243,10 @@ context('HANA cluster details', () => {
   });
 
   describe('Angi architecture', () => {
-    before(() => {
-      hanaClusterDetailsPage.loadScenario('hana-scale-up-angi');
-    });
+    before(() => hanaClusterDetailsPage.startHanaAngiClusterHosts());
 
     beforeEach(() => {
       hanaClusterDetailsPage.visitHanaAngiCluster();
-    });
-
-    after(() => {
-      hanaClusterDetailsPage.deregisterAngiClusterCostOptHosts();
     });
 
     it('should have expected name in header', () => {
@@ -309,9 +299,7 @@ context('HANA cluster details', () => {
     });
 
     it('should discover a Angi cluster with failover', () => {
-      hanaClusterDetailsPage.loadScenario(
-        'cluster-hana-scale-up-angi-failover'
-      );
+      hanaClusterDetailsPage.failOverHanaAngiCluster();
       hanaClusterDetailsPage.expectedHanaSecondarySyncStateIsDisplayed('SFAIL');
       hanaClusterDetailsPage.hanaAngiSitesHaveExpectedStateAfterFailover();
     });
@@ -356,9 +344,7 @@ context('HANA cluster details', () => {
   });
 
   describe('Cluster with unknown provider', () => {
-    before(() =>
-      hanaClusterDetailsPage.loadScenario('cluster-unknown-provider')
-    );
+    before(() => hanaClusterDetailsPage.setClusterProvider('unknown'));
 
     beforeEach(() => hanaClusterDetailsPage.visitAvailableHanaCluster());
 
@@ -383,7 +369,7 @@ context('HANA cluster details', () => {
 
   describe('Cluster with kvm provider', () => {
     before(() => {
-      hanaClusterDetailsPage.loadScenario('cluster-kvm-provider');
+      hanaClusterDetailsPage.setClusterProvider('kvm');
       hanaClusterDetailsPage.visitAvailableHanaCluster();
     });
 
@@ -399,7 +385,7 @@ context('HANA cluster details', () => {
 
   describe('Cluster with vmware provider', () => {
     beforeEach(() => {
-      hanaClusterDetailsPage.loadScenario('cluster-vmware-provider');
+      hanaClusterDetailsPage.setClusterProvider('vmware');
       hanaClusterDetailsPage.visitAvailableHanaCluster();
     });
 
@@ -411,7 +397,7 @@ context('HANA cluster details', () => {
 
   describe('Cluster with nutanix provider', () => {
     before(() => {
-      hanaClusterDetailsPage.loadScenario('cluster-nutanix-provider');
+      hanaClusterDetailsPage.setClusterProvider('nutanix');
       hanaClusterDetailsPage.visitAvailableHanaCluster();
     });
 
@@ -454,22 +440,16 @@ context('HANA cluster details', () => {
   });
 
   describe('Stale data', () => {
-    before(() => {
-      hanaClusterDetailsPage.startHanaClusterAgentsHeartbeat();
-      hanaClusterDetailsPage.visitAvailableHanaCluster();
-    });
-
-    after(() => hanaClusterDetailsPage.stopAgentsHeartbeat());
+    before(() => hanaClusterDetailsPage.visitAvailableHanaCluster());
 
     it('should mark cluster data as stale when an agent composing the cluster stops reporting', () => {
-      hanaClusterDetailsPage.stopHanaClusterAgentHeartbeat();
+      hanaClusterDetailsPage.stopHanaClusterAgent();
       hanaClusterDetailsPage.hanaClusterHealthIsMarkedAsStale();
       hanaClusterDetailsPage.hanaClusterStaleBannerIsDisplayed();
     });
 
     it('should mark cluster data as sync when the agent starts reporting data again', () => {
-      hanaClusterDetailsPage.startHanaClusterAgentHeartbeat();
-      hanaClusterDetailsPage.apiRestoreWdfHost();
+      hanaClusterDetailsPage.startHanaClusterAgent();
       hanaClusterDetailsPage.hanaClusterHealthIsMarkedInSync();
       hanaClusterDetailsPage.hanaClusterStaleBannerIsNotDisplayed();
     });

@@ -5,15 +5,12 @@ import * as databasesOverviewPage from '../pageObject/databases_overview_po';
 
 context('Databases Overview', () => {
   before(() => {
-    databasesOverviewPage.preloadTestData();
+    cy.fleet.reset();
     databasesOverviewPage.visit();
     databasesOverviewPage.validateUrl('/databases');
   });
 
-  beforeEach(() => {
-    cy.clearAllSessionStorage();
-    databasesOverviewPage.restoreHdqDatabasePrimaryInstance();
-  });
+  beforeEach(() => cy.clearAllSessionStorage());
 
   describe('Persistent filters', () => {
     const sid = databasesOverviewPage.hdqDatabase.sid;
@@ -84,6 +81,8 @@ context('Databases Overview', () => {
 
   describe('Deregistration', () => {
     beforeEach(() => {
+      // Starting the agent again is harmless, and a retried test needs the row.
+      databasesOverviewPage.restoreHdqDatabasePrimaryInstance();
       databasesOverviewPage.visit();
       databasesOverviewPage.expandHdqDatabaseRow();
     });
@@ -93,29 +92,29 @@ context('Databases Overview', () => {
       databasesOverviewPage.hdqDatabaseIsNotDisplayed();
     });
 
-    it(`should display DB ${databasesOverviewPage.hdqDatabase.sid} again after restoring the primary instance`, () => {
-      databasesOverviewPage.hdqDatabaseIsDisplayed();
-    });
+    describe('After restoring the primary instance', () => {
+      it(`should display DB ${databasesOverviewPage.hdqDatabase.sid} again after restoring the primary instance`, () => {
+        databasesOverviewPage.hdqDatabaseIsDisplayed();
+      });
 
-    it(`should include both instances in DB ${databasesOverviewPage.hdqDatabase.sid} after restoring the primary instance`, () => {
-      databasesOverviewPage.bothDatabaseInstancesAreDisplayed();
-    });
+      it(`should include both instances in DB ${databasesOverviewPage.hdqDatabase.sid} after restoring the primary instance`, () => {
+        databasesOverviewPage.bothDatabaseInstancesAreDisplayed();
+      });
 
-    it('should show the ACTIVE pill in the right host', () => {
-      databasesOverviewPage.activePillIsDisplayedInTheRightHost();
-    });
+      it('should show the ACTIVE pill in the right host', () => {
+        databasesOverviewPage.activePillIsDisplayedInTheRightHost();
+      });
 
-    it('should not deregister database instances if the SAP system using the database is deregistered', () => {
-      databasesOverviewPage.deregisterNwqSystemAscsInstance();
-      databasesOverviewPage.deletedSapSystemToasterIsDisplayed();
-      databasesOverviewPage.databaseInstancesAreStillTheSame();
+      it('should not deregister database instances if the SAP system using the database is deregistered', () => {
+        databasesOverviewPage.deregisterNwqSystemAscsInstance();
+        databasesOverviewPage.deletedSapSystemToasterIsDisplayed();
+        databasesOverviewPage.databaseInstancesAreStillTheSame();
+      });
     });
   });
 
   describe('Instance deregistration', () => {
     before(() => databasesOverviewPage.expandHddDatabaseRow());
-
-    after(() => databasesOverviewPage.markHddDatabaseAsPresent());
 
     beforeEach(() => databasesOverviewPage.markHddDatabaseAsAbsent());
 
@@ -134,22 +133,19 @@ context('Databases Overview', () => {
 
   describe('Stale data', () => {
     before(() => {
-      databasesOverviewPage.startAllDatabasesAgentsHeartbeat();
+      cy.fleet.reset();
       databasesOverviewPage.visit();
       databasesOverviewPage.expandHddDatabaseRow();
     });
 
-    after(() => databasesOverviewPage.stopAgentsHeartbeat());
-
     it('should mark database data as stale when an agent composing the database stops reporting', () => {
-      databasesOverviewPage.stopHddDatabaseAgentHeartbeat();
+      databasesOverviewPage.stopHddDatabaseAgent();
       databasesOverviewPage.hddDatabaseDataIsMarkedAsStale();
       databasesOverviewPage.hddDatabaseInstanceRowIsMarkedAsStale();
     });
 
     it('should mark database data as sync when the agent starts reporting data again', () => {
-      databasesOverviewPage.startHddDatabaseAgentHeartbeat();
-      databasesOverviewPage.markHddDatabaseAsPresent();
+      databasesOverviewPage.startHddDatabaseAgent();
       databasesOverviewPage.hddDatabaseDataIsMarkedInSync();
       databasesOverviewPage.hddDatabaseInstanceRowIsMarkedInSync();
     });
@@ -187,10 +183,7 @@ context('Databases Overview', () => {
     });
 
     describe('Database instance clean up', () => {
-      before(() => {
-        databasesOverviewPage.markHddDatabaseAsPresent();
-        databasesOverviewPage.markHddDatabaseAsAbsent();
-      });
+      before(() => databasesOverviewPage.markHddDatabaseAsAbsent());
 
       it('should forbid database instance cleanup', () => {
         databasesOverviewPage.apiCreateUserWithoutAbilities();

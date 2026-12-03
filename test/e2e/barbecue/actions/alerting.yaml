@@ -1,0 +1,21 @@
+# SPDX-FileCopyrightText: SUSE LLC
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+# Actions of the alerting spec. Every name starts with `alerting-`, so it cannot clash with an
+# action of another area or with barbecue's library. The spec also runs actions of the other
+# areas: `hosts-saptune-netweaver` (hosts.yaml) and `sap-instance-status` (sap.yaml).
+
+# SAPHanaSR on node `node` of the HANA scale-up `cluster` reports, for system `sid`, the SR
+# health state `sr_health_state` (the first field of hana_<sid>_roles: 4 OK, 3 INFO,
+# 2 WARNING, 1 ERROR, 0 FATAL) and the sync state `sync_state` (SOK, SFAIL, ...). Web shows
+# the replication of the cluster as passing only for 4 and SOK, and as critical otherwise
+# (derive_replication_health in lib/trento/clusters/cluster.ex). The other fields of the roles
+# are the ones of a secondary node of the fleet. In the fleet, the secondary node vmhdbdev01
+# of hana_cluster_1 reports 1 and SFAIL.
+alerting-hana-sr-health:
+  - set:
+      path: 'clusters[name={{ params.cluster }}].crm_mon.node_attributes.node[name={{ params.node }}].attribute[name=hana_{{ params.sid | lower }}_roles].@value'
+      value: '{{ params.sr_health_state }}:P:master1::worker:'
+  - set:
+      path: 'clusters[name={{ params.cluster }}].crm_mon.node_attributes.node[name={{ params.node }}].attribute[name=hana_{{ params.sid | lower }}_sync_state].@value'
+      value: '{{ params.sync_state }}'

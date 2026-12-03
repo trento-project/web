@@ -131,7 +131,7 @@ xref:./environment-variables.adoc[environment_variables].
 == Scenario loading with Photofinish
 
 The Trento project includes a tool called link:https://github.com/trento-project/photofinish[photofinish], which is
-used to load different scenarios for development and debugging purposes.
+used to load different scenarios for development and debugging purposes. It now feeds only the demo and PR environments.
 
 ....
 photofinish run --url "http://localhost:4000/api/v1/collect" healthy-27-node-SAP-cluster
@@ -143,7 +143,7 @@ It's possible to use Photofinish' docker image too:
 docker run -v "$PWD":/data --network host ghcr.io/trento-project/photofinish run healthy-27-node-SAP-cluster -u http://localhost:4000/api/v1/collect
 ....
 
-Several useful scenario fixtures are available in link:https://github.com/trento-project/web/tree/main/test/fixtures/scenarios[./test/fixtures/scenarios],
-the same ones used in e2e tests.
+The scenario fixtures in link:https://github.com/trento-project/web/tree/main/test/fixtures/scenarios[./test/fixtures/scenarios]
+feed the demo and PR environments. The e2e tests do not use them: they run on link:https://github.com/trento-project/barbecue[barbecue].
 
 See also link:https://github.com/trento-project/web/blob/main/.photofinish.toml[.photofinish.toml].

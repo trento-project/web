@@ -627,18 +627,13 @@ const _validateCell = (tableName, header, rowIndex, expectedValue) => {
 };
 
 // API
-export const interceptSoftwareUpdatesRequestsMockedForProdInstance = () => {
-  const isTrentoProdInstance = Cypress.expose('web_mode') === 'prod';
-
-  if (isTrentoProdInstance) {
-    return cy
-      .intercept('GET', '/api/v1/hosts/*/software_updates', {
-        statusCode: 422,
-        body: smlmMocks.getHostNotFoundError(),
-      })
-      .as('getSoftwareUpdatesNotFound');
-  }
-};
+export const interceptSoftwareUpdatesRequestsHostNotFound = () =>
+  cy
+    .intercept('GET', '/api/v1/hosts/*/software_updates', {
+      statusCode: 422,
+      body: smlmMocks.getHostNotFoundError(),
+    })
+    .as('getSoftwareUpdatesNotFound');
 
 export const interceptSmlmRequestsMockedForProdInstance = () => {
   const isTrentoProdInstance = Cypress.expose('web_mode') === 'prod';
@@ -676,20 +671,46 @@ export const interceptNodeExporterStatusMockedForProdInstance = () => {
 };
 
 export const startAgentHeartbeat = () =>
-  basePage.startAgentsHeartbeat([selectedHost.agentId]);
+  cy.fleet.startAgent(selectedHost.hostName);
+
+export const stopAgentHeartbeat = () =>
+  cy.fleet.stopAgent(selectedHost.hostName);
 
 export const loadSaptuneScenario = (state) => {
   const { hostName } = selectedHost;
-  return basePage.loadScenario(`host-${hostName}-saptune-${state}`);
+  switch (state) {
+    case 'uninstalled':
+      return cy.fleet.act('hosts-saptune-uninstalled', { host: hostName });
+    case 'unsupported':
+      return cy.fleet.act('hosts-saptune-unsupported', { host: hostName });
+    default:
+      return cy.fleet.act('hosts-saptune-netweaver', {
+        host: hostName,
+        tuning_state: state,
+      });
+  }
 };
 
-export const markHdpDatabaseAsPresent = () =>
-  basePage.loadScenario(
-    `sap-systems-overview-${selectedHost.sapInstance.sid}-${selectedHost.sapInstance.instanceNumber}-present`
-  );
+// The cloud of the selected host. Only AWS and GCP give metadata.
+export const loadCloudProvider = (provider) => {
+  const host = selectedHost.hostName;
+  switch (provider) {
+    case 'aws':
+    case 'gcp':
+      return cy.fleet.act(`hosts-cloud-${provider}`, { host });
+    case 'aws-no-metadata':
+      return cy.fleet.act('hosts-cloud-provider', { host, provider: 'aws' });
+    case 'unknown':
+      return cy.fleet.act('hosts-cloud-provider', { host, provider: 'xen' });
+    default:
+      return cy.fleet.act('hosts-cloud-provider', { host, provider });
+  }
+};
 
-export const restoreHost = () =>
-  basePage.loadScenario(`host-details-${selectedHost.hostName}`);
+// The selected host is back in web after its clean up: its agent runs again.
+export const restoreHost = () => startAgentHeartbeat();
+
+export const resetFleet = () => cy.fleet.reset();
 
 export const interceptDeleteHost = () =>
   cy

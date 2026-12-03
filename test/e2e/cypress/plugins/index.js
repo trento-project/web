@@ -20,16 +20,14 @@
  */
 
 import { exec } from 'node:child_process';
-import http from 'node:http';
-import https from 'node:https';
 import { promisify } from 'node:util';
 import cypressSplit from 'cypress-split';
 import webpack from '@cypress/webpack-preprocessor';
 
 import webpackConfig from '../../webpack.config.js';
+import fleetTasks from './fleet.js';
 
 const execAsync = promisify(exec);
-let heartbeatsIntervals = {};
 
 const EXEC_DEFAULT_TIMEOUT = 60000;
 
@@ -46,45 +44,7 @@ export default (on, config) => {
       return searchEmailInMailpit(subject, options);
     },
     deleteAllEmailsFromMailpit,
-    startAgentHeartbeat({ agents, apiKey }) {
-      const url = new URL(config.baseUrl);
-      const isHttps = url.protocol === 'https:';
-      const transport = isHttps ? https : http;
-
-      const heartbeat = (agentId) => {
-        transport
-          .request({
-            host: url.hostname,
-            path: `/api/v1/hosts/${agentId}/heartbeat`,
-            port: url.port || (isHttps ? 443 : 80),
-            method: 'POST',
-            headers: apiKey ? { 'X-Trento-ApiKey': apiKey } : {},
-          })
-          .end();
-      };
-
-      agents.forEach((agentId) => {
-        heartbeat(agentId);
-        clearInterval(heartbeatsIntervals[agentId]);
-        heartbeatsIntervals[agentId] = setInterval(
-          () => heartbeat(agentId),
-          config.env.heartbeat_interval
-        );
-      });
-
-      return null;
-    },
-    stopAgentsHeartbeat({ agents = [] }) {
-      const agentIds = agents.length
-        ? agents
-        : Object.keys(heartbeatsIntervals);
-      agentIds.forEach((agentId) => {
-        clearInterval(heartbeatsIntervals[agentId]);
-        delete heartbeatsIntervals[agentId];
-      });
-
-      return null;
-    },
+    ...fleetTasks(config),
   });
 
   const preprocessorOptions = {

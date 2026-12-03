@@ -28,6 +28,27 @@ env:
   NODEJS_BC: "20.20.0"
   OPENAPI_DIFF_VERSION: "2.1.7" # https://github.com/OpenAPITools/openapi-diff/releases
   PHOTOFINISH_VERSION: "v1.4.2" # https://github.com/trento-project/photofinish/releases
+  # The Cypress jobs run web in dev mode. The dev code reloader serializes every
+  # request, so the agents' discovery posts would queue the UI's API calls.
+  TRENTO_CODE_RELOADER: "false"
+  # barbecue runs the real trento-agent on fake SAP hosts for the Cypress jobs
+  # (https://github.com/trento-project/barbecue, .github/actions/start-barbecue-fleet).
+  # The release of barbecue that the start-barbecue-fleet action installs. Its
+  # images come from the registry in BARBECUE_IMAGES, with the tag of the release.
+  # To use a newer release, change BARBECUE_VERSION
+  # (https://github.com/trento-project/barbecue/releases) and the three pins below
+  # with it. The action checks the content against them, not only the name:
+  # BARBECUE_SHA256 is the line of barbecue-x86_64-unknown-linux-gnu.tar.gz in the
+  # sha256sums.txt of the release. The two digests are the digests of the image index
+  # on ghcr.io/trento-project for barbecue-controller:<version> and
+  # barbecue-fakehost:<version>-agent-<agent version> (package pages or
+  # `docker buildx imagetools inspect <image>`).
+  BARBECUE_VERSION: "0.1.0-rc.1"
+  BARBECUE_SHA256: "7dd23824982af01923c49a28826bf318529c351486e1dbcea56c59d2c9476fd5"
+  BARBECUE_CONTROLLER_DIGEST: "sha256:70640cc791ced43878da14bbf3cc2a2c118d80d15fc2773835677f4b7294e99a"
+  BARBECUE_FAKEHOST_DIGEST: "sha256:8373cc271d303985793d71dc926a8e94be6e7ce88be9ba154db6146878a979fc"
+  BARBECUE_IMAGES: ghcr.io/trento-project
+  BARBECUE_PROJECT: e2e
   K3S_VERSION: "v1.36.1+k3s1" # https://hub.docker.com/r/rancher/k3s/tags
   CERT_MANAGER_VERSION: "v1.20.2" # https://github.com/cert-manager/cert-manager/releases
   HELM_VERSION: "v4.2.0" # https://github.com/helm/helm/releases
@@ -664,22 +685,10 @@ jobs:
       - name: Mix setup
         run: mix setup
       - name: Run trento detached
-        run: mix phx.server &
-      - name: Install photofinish
-        uses: jaxxstorm/action-install-gh-release@b82b2052fdf822192f2119b7e289a6f63e668bc8 # v4.0.0
-        with:
-          repo: trento-project/photofinish
-          tag: ${{ env.PHOTOFINISH_VERSION }}
-          cache: enable
-          chmod: 0755
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      - name: Get photofinish path
-        id: photofinish-path
-        run: |
-          set -euo pipefail
-          photofinish_path="$(command -v photofinish)"
-          echo "path=$photofinish_path" >> "$GITHUB_OUTPUT"
+        run: mix phx.server > "$RUNNER_TEMP/web.log" 2>&1 &
+      - name: Start the barbecue fleet
+        id: barbecue
+        uses: ./.github/actions/start-barbecue-fleet
       - name: Read pinned Chrome version
         id: chrome-version
         run: echo "version=$(tr -d '[:space:]' < test/e2e/.chrome-version)" >> "$GITHUB_OUTPUT"
@@ -700,13 +709,57 @@ jobs:
           browser: ${{ steps.setup-chrome.outputs.chrome-path }}
           wait-on-timeout: 30
           config: baseUrl=http://localhost:4000,retries=1
-          expose: photofinish_binary=${{ steps.photofinish-path.outputs.path }}
+          expose: barbecue_binary=${{ steps.barbecue.outputs.binary }},barbecue_project=${{ env.BARBECUE_PROJECT }},barbecue_state_dir=${{ env.BARBECUE_STATE_DIR }}
+      # Why web stopped, if it did: its log, the runner state and counts of near-misses.
+      - name: Collect the web diagnostics
+        if: always()
+        env:
+          JOB_STATUS: ${{ job.status }}
+        run: |
+          {
+            echo "## free -m"; free -m || true
+            echo "## ss -ltnp sport = :4000"; ss -ltnp 'sport = :4000' || true
+            echo "## pgrep -af beam.smp"; pgrep -af beam.smp || true
+            echo "## docker stats"; docker stats --no-stream || true
+            echo "## dmesg oom"; sudo dmesg | grep -i -E 'oom|killed process' || true
+          } > "$RUNNER_TEMP/runner-state.txt" 2>&1
+          touch "$RUNNER_TEMP/web.log"
+          for pattern in 'exited: shutdown' 'terminating' 'DBConnection'; do
+            echo "web.log, lines matching '$pattern': $(grep -c -- "$pattern" "$RUNNER_TEMP/web.log" || true)"
+          done
+          sed -i -E 's/eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/<jwt>/g' "$RUNNER_TEMP/web.log" || true
+          if [ "$JOB_STATUS" != success ]; then
+            echo "Last 40 lines of web.log:"
+            tail -n 40 "$RUNNER_TEMP/web.log"
+          fi
+      # After a failure, the log of the fleet goes with the screenshots.
+      - name: Stop the barbecue fleet
+        if: always()
+        env:
+          JOB_STATUS: ${{ job.status }}
+        run: |
+          if [ "$JOB_STATUS" != success ]; then
+            mkdir -p test/e2e/cypress/screenshots
+            docker compose --project-name "barbecue-$BARBECUE_PROJECT" logs --no-color --timestamps \
+              > test/e2e/cypress/screenshots/barbecue-fleet.log 2>&1 || true
+          fi
+          barbecue down --project "$BARBECUE_PROJECT" || true
       - name: Upload cypress test screenshots
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: failure()
         with:
           name: e2e-screenshots-${{ matrix.containers }}
           path: test/e2e/cypress/screenshots/
+      - name: Upload the web diagnostics
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: failure() || cancelled()
+        with:
+          name: e2e-web-diagnostics-${{ matrix.containers }}
+          path: |
+            ${{ runner.temp }}/web.log
+            ${{ runner.temp }}/runner-state.txt
+          if-no-files-found: ignore
+          retention-days: 7
 
   test-regression:
     name: Regression tests
@@ -792,22 +845,10 @@ jobs:
       - name: Run DB seed
         run: mix run priv/repo/seeds.exs
       - name: Run trento detached
-        run: mix phx.server &
-      - name: Install photofinish
-        uses: jaxxstorm/action-install-gh-release@b82b2052fdf822192f2119b7e289a6f63e668bc8 # v4.0.0
-        with:
-          repo: trento-project/photofinish
-          tag: ${{ env.PHOTOFINISH_VERSION }}
-          cache: enable
-          chmod: 0755
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      - name: Get photofinish path
-        id: photofinish-path
-        run: |
-          set -euo pipefail
-          photofinish_path="$(command -v photofinish)"
-          echo "path=$photofinish_path" >> "$GITHUB_OUTPUT"
+        run: mix phx.server > "$RUNNER_TEMP/web.log" 2>&1 &
+      - name: Start the barbecue fleet
+        id: barbecue
+        uses: ./.github/actions/start-barbecue-fleet
       - name: Read pinned Chrome version
         id: chrome-version
         run: echo "version=$(tr -d '[:space:]' < test/e2e/.chrome-version)" >> "$GITHUB_OUTPUT"
@@ -826,13 +867,57 @@ jobs:
           spec: ${{ matrix.cypress_spec }}
           wait-on-timeout: 30
           config: baseUrl=http://localhost:4000,retries=1
-          expose: photofinish_binary=${{ steps.photofinish-path.outputs.path }}
+          expose: barbecue_binary=${{ steps.barbecue.outputs.binary }},barbecue_project=${{ env.BARBECUE_PROJECT }},barbecue_state_dir=${{ env.BARBECUE_STATE_DIR }}
+      # Why web stopped, if it did: its log, the runner state and counts of near-misses.
+      - name: Collect the web diagnostics
+        if: always()
+        env:
+          JOB_STATUS: ${{ job.status }}
+        run: |
+          {
+            echo "## free -m"; free -m || true
+            echo "## ss -ltnp sport = :4000"; ss -ltnp 'sport = :4000' || true
+            echo "## pgrep -af beam.smp"; pgrep -af beam.smp || true
+            echo "## docker stats"; docker stats --no-stream || true
+            echo "## dmesg oom"; sudo dmesg | grep -i -E 'oom|killed process' || true
+          } > "$RUNNER_TEMP/runner-state.txt" 2>&1
+          touch "$RUNNER_TEMP/web.log"
+          for pattern in 'exited: shutdown' 'terminating' 'DBConnection'; do
+            echo "web.log, lines matching '$pattern': $(grep -c -- "$pattern" "$RUNNER_TEMP/web.log" || true)"
+          done
+          sed -i -E 's/eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/<jwt>/g' "$RUNNER_TEMP/web.log" || true
+          if [ "$JOB_STATUS" != success ]; then
+            echo "Last 40 lines of web.log:"
+            tail -n 40 "$RUNNER_TEMP/web.log"
+          fi
+      # After a failure, the log of the fleet goes with the screenshots.
+      - name: Stop the barbecue fleet
+        if: always()
+        env:
+          JOB_STATUS: ${{ job.status }}
+        run: |
+          if [ "$JOB_STATUS" != success ]; then
+            mkdir -p test/e2e/cypress/screenshots
+            docker compose --project-name "barbecue-$BARBECUE_PROJECT" logs --no-color --timestamps \
+              > test/e2e/cypress/screenshots/barbecue-fleet.log 2>&1 || true
+          fi
+          barbecue down --project "$BARBECUE_PROJECT" || true
       - name: Upload cypress test screenshots
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: failure()
         with:
           name: regression-${{ matrix.test }}-e2e-screenshots
           path: test/e2e/cypress/screenshots/
+      - name: Upload the web diagnostics
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: failure() || cancelled()
+        with:
+          name: regression-${{ matrix.test }}-web-diagnostics
+          path: |
+            ${{ runner.temp }}/web.log
+            ${{ runner.temp }}/runner-state.txt
+          if-no-files-found: ignore
+          retention-days: 7
 
   test-integration:
     name: Integration tests
@@ -884,6 +969,7 @@ jobs:
               MIX_ENV: dev
               NODEJS_VERSION: ${{ needs.setup-matrix-env.outputs.NODEJS_DEV }}
           - test: alerting_db
+            fleet: true
             cypress_spec: |
               cypress/e2e/settings_integration.cy.js
               cypress/e2e/alerting.cy.js
@@ -901,6 +987,7 @@ jobs:
               MIX_ENV: dev
               NODEJS_VERSION: ${{ needs.setup-matrix-env.outputs.NODEJS_DEV }}
           - test: alerting_from_env
+            fleet: true
             cypress_spec: |
               cypress/e2e/alerting.cy.js
             cypress_expose: ALERTING_TESTS=true
@@ -961,21 +1048,6 @@ jobs:
           path: |
             test/e2e/node_modules
           key: nodejs-${{steps.setup-node.outputs.node-version }}-${{ hashFiles('test/e2e/package-lock.json') }}
-      - name: Install photofinish
-        uses: jaxxstorm/action-install-gh-release@b82b2052fdf822192f2119b7e289a6f63e668bc8 # v4.0.0
-        with:
-          repo: trento-project/photofinish
-          tag: ${{ env.PHOTOFINISH_VERSION }}
-          cache: enable
-          chmod: 0755
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      - name: Get photofinish path
-        id: photofinish-path
-        run: |
-          set -euo pipefail
-          photofinish_path="$(command -v photofinish)"
-          echo "path=$photofinish_path" >> "$GITHUB_OUTPUT"
       - name: "Pull docker compose images"
         uses: nick-fields/retry@ad984534de44a9489a53aefd81eb77f87c70dc60 # v4.0.0
         with:
@@ -994,7 +1066,11 @@ jobs:
       - name: Mix setup
         run: mix setup
       - name: Run trento detached
-        run: mix phx.server &
+        run: mix phx.server > "$RUNNER_TEMP/web.log" 2>&1 &
+      - name: Start the barbecue fleet
+        id: barbecue
+        if: matrix.fleet
+        uses: ./.github/actions/start-barbecue-fleet
       - name: Read pinned Chrome version
         id: chrome-version
         run: echo "version=$(tr -d '[:space:]' < test/e2e/.chrome-version)" >> "$GITHUB_OUTPUT"
@@ -1013,13 +1089,57 @@ jobs:
           spec: ${{ matrix.cypress_spec }}
           wait-on-timeout: 30
           config: baseUrl=http://localhost:4000,retries=1
-          expose: photofinish_binary=${{ steps.photofinish-path.outputs.path }},${{ matrix.cypress_expose }}
+          expose: barbecue_binary=${{ steps.barbecue.outputs.binary }},barbecue_project=${{ env.BARBECUE_PROJECT }},barbecue_state_dir=${{ env.BARBECUE_STATE_DIR }},${{ matrix.cypress_expose }}
+      # Why web stopped, if it did: its log, the runner state and counts of near-misses.
+      - name: Collect the web diagnostics
+        if: always()
+        env:
+          JOB_STATUS: ${{ job.status }}
+        run: |
+          {
+            echo "## free -m"; free -m || true
+            echo "## ss -ltnp sport = :4000"; ss -ltnp 'sport = :4000' || true
+            echo "## pgrep -af beam.smp"; pgrep -af beam.smp || true
+            echo "## docker stats"; docker stats --no-stream || true
+            echo "## dmesg oom"; sudo dmesg | grep -i -E 'oom|killed process' || true
+          } > "$RUNNER_TEMP/runner-state.txt" 2>&1
+          touch "$RUNNER_TEMP/web.log"
+          for pattern in 'exited: shutdown' 'terminating' 'DBConnection'; do
+            echo "web.log, lines matching '$pattern': $(grep -c -- "$pattern" "$RUNNER_TEMP/web.log" || true)"
+          done
+          sed -i -E 's/eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/<jwt>/g' "$RUNNER_TEMP/web.log" || true
+          if [ "$JOB_STATUS" != success ]; then
+            echo "Last 40 lines of web.log:"
+            tail -n 40 "$RUNNER_TEMP/web.log"
+          fi
+      # After a failure, the log of the fleet goes with the screenshots.
+      - name: Stop the barbecue fleet
+        if: always() && matrix.fleet
+        env:
+          JOB_STATUS: ${{ job.status }}
+        run: |
+          if [ "$JOB_STATUS" != success ]; then
+            mkdir -p test/e2e/cypress/screenshots
+            docker compose --project-name "barbecue-$BARBECUE_PROJECT" logs --no-color --timestamps \
+              > test/e2e/cypress/screenshots/barbecue-fleet.log 2>&1 || true
+          fi
+          barbecue down --project "$BARBECUE_PROJECT" || true
       - name: Upload cypress test screenshots
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: failure()
         with:
           name: integration-${{ matrix.test }}-e2e-screenshots
           path: test/e2e/cypress/screenshots/
+      - name: Upload the web diagnostics
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: failure() || cancelled()
+        with:
+          name: integration-${{ matrix.test }}-web-diagnostics
+          path: |
+            ${{ runner.temp }}/web.log
+            ${{ runner.temp }}/runner-state.txt
+          if-no-files-found: ignore
+          retention-days: 7
 
   target-branch-deps:
     name: Rebuild target branch dependencies (Elixir ${{ matrix.toolchain.elixir }})

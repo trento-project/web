@@ -5,7 +5,7 @@ import * as hostsOverviewPage from '../pageObject/hosts_overview_po';
 import { availableHosts } from '../fixtures/hosts-overview/available_hosts';
 
 context('Hosts Overview', () => {
-  before(() => hostsOverviewPage.preloadTestData());
+  before(() => cy.fleet.reset());
 
   beforeEach(() => {
     cy.clearAllSessionStorage();
@@ -110,8 +110,6 @@ context('Hosts Overview', () => {
 
   describe('Health Detection', () => {
     describe('Health Container shows the health overview of the deployed landscape', () => {
-      beforeEach(() => hostsOverviewPage.startAgentsHeartbeat());
-
       it('should show health status of the entire cluster of 27 hosts with partial pagination', () => {
         hostsOverviewPage.expectedPassingHostCountIsDisplayed(11);
         hostsOverviewPage.expectedWarningHostCountIsDisplayed(12);
@@ -122,13 +120,9 @@ context('Hosts Overview', () => {
         hostsOverviewPage.expectedAmountOfPassingIconsIsDisplayed(8);
         hostsOverviewPage.expectedAmountOfWarningIconsIsDisplayed(2);
       });
-
-      afterEach(() => hostsOverviewPage.stopAgentsHeartbeat());
     });
 
     describe('Health is changed based on saptune status', () => {
-      before(() => hostsOverviewPage.startAgentsHeartbeat());
-
       it('should not change the health if saptune is not installed and a SAP workload is not running', () => {
         hostsOverviewPage.loadHostWithoutSaptune();
         hostsOverviewPage.hostWithSapHasExpectedStatus();
@@ -208,8 +202,7 @@ context('Hosts Overview', () => {
         hostsOverviewPage.apiRestoreCleanedUpHost();
         hostsOverviewPage.apiDeleteAllHostsTags();
         hostsOverviewPage.addTagToHost();
-        hostsOverviewPage.startAgentHeartbeat();
-        hostsOverviewPage.stopAgentsHeartbeat();
+        hostsOverviewPage.stopAgentHeartbeat();
         hostsOverviewPage.heartbeatFailingToasterIsDisplayed();
       });
 
@@ -243,7 +236,7 @@ context('Hosts Overview', () => {
           hostsOverviewPage.sapSystemHasExpectedAmountOfHosts(3);
         });
 
-        afterEach(() => hostsOverviewPage.restoreSapSystem());
+        afterEach(() => hostsOverviewPage.resetFleet());
 
         it('should associate instances to the correct host during deregistration', () => {
           hostsOverviewPage.apiDeregisterMovedHost();
@@ -289,6 +282,8 @@ context('Hosts Overview', () => {
     });
 
     describe('Clean up', () => {
+      beforeEach(() => hostsOverviewPage.stopAgentsHeartbeat());
+
       it('should forbid host clean up', () => {
         hostsOverviewPage.apiCreateUserWithoutAbilities();
         hostsOverviewPage.apiAcceptAnalyticsEula();

@@ -1,0 +1,1804 @@
+# SPDX-FileCopyrightText: SUSE LLC
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+# Imported by `barbecue import` from the photofinish fixture folder hana-scale-up-angi. Import
+# it again rather than edit it by hand.
+#
+# Each host keeps the agent ID of its fixture (agent.force_id) and holds the inputs that agent
+# 3.2.0 reads. `barbecue roundtrip --fixture <folder>` compares the payloads of the real agent
+# with the fixtures.
+#
+# The identities are pinned: the scenario holds every value that the agent hashes into an ID
+# (agent.force_id and machine_id of each host, authkey_hex of each cluster, the landscape_id and
+# the profile of each SAP system). barbecue up, barbecue photofinish and collector specs keep
+# them, and ids.yaml maps each fixture ID to the ID that the fake hosts send and web shows, and
+# lists the differences that the round-trip expects. A spec on a Trento server gets identities
+# from its salt instead, unless it says identities: fixed.
+#
+# Not invertible, so ids.yaml maps them and the round-trip compares them through it:
+# - ha_cluster_discovery $.Id: the MD5 of /etc/corosync/authkey
+#  (internal/core/cluster/cluster.go). The nodes of one fixture cluster share one model cluster
+#  and one authkey, which holds the fixture Id as text (authkey_hex), so the fake cluster sends
+#  the MD5 of the fixture Id.
+# - sap_system_discovery $[*].Id of a database: the MD5 of the landscape id in nameserver.ini
+#  (internal/core/sapsystem/sapsystem.go getUniqueIDHana). The import writes the fixture Id as
+#  the landscape id, so the hosts of one database share one Id.
+# - sap_system_discovery $[*].Id of an application: the MD5 of the sappfpar output. sappfpar
+#  prints the eight profile values of DEFAULT.PFL; the Ids that it does not give are listed
+#  below.
+
+name: hana-scale-up-angi
+hosts:
+- name: vmangi02
+  ip: 172.31.0.11
+  machine_id: 4b67842fccf746a4a3449e918648b117
+  sap_instances:
+  - '09'
+  agent:
+    force_id: 4b67842f-ccf7-46a4-a344-9e918648b117
+  hardware:
+    cpus: 4
+    memory_mb: 32043
+    sockets: 1
+  os:
+    release:
+      CPE_NAME: cpe:/o:suse:sles:15:sp5
+      ID: sles
+      ID_LIKE: suse
+      NAME: SLES
+      PRETTY_NAME: SUSE Linux Enterprise Server 15 SP5
+      VERSION: 15-SP5
+      VERSION_ID: '15.5'
+  network:
+    addresses:
+    - 10.70.1.5/24
+    hosts:
+    - ip: 10.70.1.5
+      names:
+      - vmangi02
+  units:
+    pacemaker.service:
+      unit_file_state: enabled
+  cloud:
+    metadata:
+      /metadata/instance:
+        compute:
+          name: vmangi02
+          azEnvironment: AzurePublicCloud
+          isHostCompatibilityLayerVm: 'true'
+          licenseType: SLES_BYOS
+          location: westeurope
+          offer: sles-sap-15-sp5-byos
+          osProfile:
+            adminUsername: cloudadmin
+            computerName: vmangi02
+            disablePasswordAuthentication: 'true'
+          osType: Linux
+          plan: {}
+          platformFaultDomain: '0'
+          platformUpdateDomain: '0'
+          provider: Microsoft.Compute
+          publisher: suse
+          resourceGroupName: hana-scale-up-angi
+          resourceId: /subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/hana-scale-up-angi/providers/Microsoft.Compute/virtualMachines/vmangi02
+          securityProfile:
+            secureBootEnabled: 'true'
+            virtualTpmEnabled: 'true'
+          sku: gen2
+          storageProfile:
+            imageReference:
+              offer: sles-sap-15-sp5-byos
+              publisher: suse
+              sku: gen2
+              version: latest
+            osDisk:
+              name: vmangi02_OsDisk_1
+              caching: ReadWrite
+              createOption: FromImage
+              diffDiskSettings:
+                option: ''
+              diskSizeGB: '30'
+              encryptionSettings:
+                enabled: 'false'
+              image:
+                uri: ''
+              managedDisk:
+                id: /subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/hana-scale-up-angi/providers/Microsoft.Compute/disks/vmangi02_OsDisk_1
+                storageAccountType: Premium_LRS
+              osType: Linux
+              vhd:
+                uri: ''
+              writeAcceleratorEnabled: 'false'
+          subscriptionId: 00000000-0000-0000-0000-000000000000
+          tags: ''
+          version: 2024.05.08
+          vmId: d2239c71-086f-4375-ac20-a088a4411482
+          vmSize: Standard_E4s_v3
+        network:
+          interface:
+          - ipv4:
+              ipAddress:
+              - privateIpAddress: 10.70.1.5
+              subnet:
+              - address: 10.70.1.0
+                prefix: '24'
+            ipv6: {}
+            macAddress: CEF9CDAE7CEB
+    provider: azure
+  subscription:
+    products:
+    - arch: x86_64
+      expires_at: 2025-03-01 07:00:20 UTC
+      identifier: SLES_SAP
+      starts_at: 2021-10-18 06:23:46 UTC
+      status: Registered
+      subscription_status: ACTIVE
+      type: internal
+      version: '15.5'
+    - arch: x86_64
+      expires_at: 2025-03-01 07:00:20 UTC
+      identifier: sle-ha
+      starts_at: 2021-10-18 06:23:46 UTC
+      status: Registered
+      subscription_status: ACTIVE
+      type: internal
+      version: '15.5'
+    - arch: x86_64
+      identifier: sle-module-basesystem
+      status: Registered
+      version: '15.5'
+    - arch: x86_64
+      identifier: sle-module-containers
+      status: Not Registered
+      version: '15.5'
+    - arch: x86_64
+      identifier: sle-module-desktop-applications
+      status: Registered
+      version: '15.5'
+    - arch: x86_64
+      identifier: sle-module-development-tools
+      status: Not Registered
+      version: '15.5'
+    - arch: x86_64
+      identifier: sle-module-public-cloud
+      status: Registered
+      version: '15.5'
+    - arch: x86_64
+      identifier: sle-module-sap-applications
+      status: Registered
+      version: '15.5'
+    - arch: x86_64
+      identifier: sle-module-server-applications
+      status: Registered
+      version: '15.5'
+    - arch: x86_64
+      identifier: sle-module-python3
+      status: Registered
+      version: '15.5'
+  packages:
+    saptune:
+      version: 3.1.2
+  saptune:
+    status:
+      $schema: file:///usr/share/saptune/schemas/1.0/saptune_status.schema.json
+      argv: saptune --format json status
+      command: status
+      exit code: 0
+      messages:
+      - message: |
+          sysctl.go:75: Parameter 'fs.aio-max-nr' additional defined in the following sysctl config file /usr/lib/sysctl.d/99-sysctl.conf(18446744073709551615).
+        priority: WARNING
+      - message: |
+          ini.go:310: block device related section settings detected: Traversing all block devices can take a considerable amount of time.
+        priority: NOTICE
+      - message: |
+          sysctl.go:75: Parameter 'vm.dirty_bytes' additional defined in the following sysctl config file /usr/lib/sysctl.d/99-sysctl.conf(629145600).
+        priority: WARNING
+      - message: |
+          sysctl.go:75: Parameter 'vm.dirty_background_bytes' additional defined in the following sysctl config file /usr/lib/sysctl.d/99-sysctl.conf(314572800).
+        priority: WARNING
+      - message: |
+          sysctl.go:75: Parameter 'net.core.somaxconn' additional defined in the following sysctl config file /usr/lib/sysctl.d/99-sysctl.conf(4096).
+        priority: WARNING
+      - message: |
+          sysctl.go:75: Parameter 'net.ipv4.tcp_max_syn_backlog' additional defined in the following sysctl config file /usr/lib/sysctl.d/99-sysctl.conf(8192).
+        priority: WARNING
+      - message: |
+          sysctl.go:75: Parameter 'net.ipv4.tcp_slow_start_after_idle' additional defined in the following sysctl config file /usr/lib/sysctl.d/99-sysctl.conf(0).
+        priority: WARNING
+      - message: |
+          sysctl.go:75: Parameter 'net.ipv4.tcp_window_scaling' additional defined in the following sysctl config file /usr/lib/sysctl.d/99-sysctl.conf(1).
+        priority: WARNING
+      pid: 1892
+      publish time: 2024-06-10 12:57:13.784
+      result:
+        Notes applied:
+        - '941735'
+        - '1771258'
+        - '1868829'
+        - '1980196'
+        - '2578899'
+        - '2684254'
+        - '2382421'
+        - '2534844'
+        - '2993054'
+        - '1656250'
+        Notes applied by Solution:
+        - Note list:
+          - '941735'
+          - '1771258'
+          - '1868829'
+          - '1980196'
+          - '2578899'
+          - '2684254'
+          - '2382421'
+          - '2534844'
+          - '2993054'
+          - '1656250'
+          Solution ID: HANA
+        Notes enabled:
+        - '941735'
+        - '1771258'
+        - '1868829'
+        - '1980196'
+        - '2578899'
+        - '2684254'
+        - '2382421'
+        - '2534844'
+        - '2993054'
+        - '1656250'
+        Notes enabled additionally: []
+        Notes enabled by Solution:
+        - Note list:
+          - '941735'
+          - '1771258'
+          - '1868829'
+          - '1980196'
+          - '2578899'
+          - '2684254'
+          - '2382421'
+          - '2534844'
+          - '2993054'
+          - '1656250'
+          Solution ID: HANA
+        Solution applied:
+        - Solution ID: HANA
+          applied partially: false
+        Solution enabled:
+        - HANA
+        configured version: '3'
+        package version: 3.1.2
+        remember message: |2+
+
+
+        services:
+          sapconf:
+          - disabled
+          - inactive
+          saptune:
+          - enabled
+          - active
+          tuned:
+          - disabled
+          - inactive
+        staging:
+          Notes staged: []
+          Solutions staged: []
+          staging enabled: false
+        systemd system state: running
+        tuning state: compliant
+        virtualization: microsoft
+  sap:
+    systems:
+    - sid: HN9
+      profile:
+        HDB_LINKED_BINARIES: yes
+        HDB_SHARED_BINARIES: yes
+        SAPGLOBALHOST: vmangi02
+        SAPSYSTEMNAME: HN9
+        hdbConfigType: DEFAULT
+        ssl/ciphersuites: 545:PFS:HIGH::EC_X25519:EC_P256:EC_HIGH
+        ssl/client_ciphersuites: 150:PFS:HIGH::EC_X25519:EC_P256:EC_HIGH
+      landscape_id: b5e2378f560d932d1b8ceafa86751169
+      databases:
+      - Active: yes
+        Container: ''
+        Database: HN9
+        Group: ''
+        GroupId: ''
+        Host: vmangi02
+        SqlPort: '30915'
+        User: ''
+        UserId: ''
+      instances:
+      - name: HDB09
+        properties:
+        - property: Process List
+          propertytype: NodeWebmethod
+          value: GetProcessList
+        - property: Access Points
+          propertytype: NodeWebmethod
+          value: GetAccessPointList
+        - property: Parameter Documentation
+          propertytype: NodeURL
+          value: http://vmangi02:50913/sapparamEN.html
+        - property: Protected Webmethods
+          propertytype: Attribute
+          value: ABAPAcknowledgeAlerts,ABAPCheckRFCDestinations,ABAPGetComponentList,ABAPGetSystemWPTable,ABAPGetWPTable,ABAPReadRawSyslog,ABAPReadSyslog,ABAPSetServerInactive,AnalyseLogFiles,Bootstrap,CheckParameter,CheckPSE,CheckUpdateSystem,ConfigureLogFileList,CreatePSECredential,CreateSnapshot,DeletePSE,DeleteSnapshots,EnqGetLockTable,EnqGetStatistic,EnqRemoveLocks,EnqRemoveUserLocks,GetAccessPointList,GetAlerts,GetAlertTree,GetCallstack,GetEnvironment,GetLogFileList,GetProcessParameter,GetQueueStatistic,GetStartProfile,GetSystemUpdateList,GetTraceFile,GetVersionInfo,GWCancelConnections,GWDeleteClients,GWDeleteConnections,GWGetConnectionList,GWGetClientList,HACheckConfig,HACheckFailoverConfig,HACheckMaintenanceMode,HAFailoverToNode,HAGetFailoverConfig,HASetMaintenanceMode,ICMGetCacheEntries,ICMGetConnectionList,ICMGetProxyConnectionList,ICMGetThreadList,InstanceStart,InstanceStop,J2EEControlCluster,J2EEControlComponents,J2EEControlProcess,J2EEDisableDbgSession,J2EEEnableDbgSession,J2EEGetApplicationAliasList,J2EEGetCacheStatistic,J2EEGetCacheStatistic2,J2EEGetClusterMsgList,J2EEGetComponentList,J2EEGetEJBSessionList,J2EEGetProcessList,J2EEGetProcessList2,J2EEGetRemoteObjectList,J2EEGetSessionList,J2EEGetSharedTableInfo,J2EEGetThreadCallStack,J2EEGetThreadList,J2EEGetThreadList2,J2EEGetThreadTaskStack,J2EEGetVMGCHistory,J2EEGetVMGCHistory2,J2EEGetVMHeapInfo,J2EEGetWebSessionList,J2EEGetWebSessionList2,ListConfigFiles,ListDeveloperTraces,ListLogFiles,ListSnapshots,OSExecute,ParameterValue,ReadConfigFile,ReadDeveloperTrace,ReadLogFile,ReadSnapshot,RestartInstance,RestartService,RestartSystem,SendSignal,SetProcessParameter,SetProcessParameter2,ShmDetach,Shutdown,Start,StartBypassHA,StartSystem,Stop,StopBypassHA,StopService,StopSystem,StorePSE,UpdateInstancePSE,UpdateSCSInstance,UpdateSystem,UpdateSystemPKI,WebDispGetServerList,WebDispGetGroupList,WebDispGetVirtHostList,WebDispGetUrlPrefixList,GetAgentConfig,GetListOfMaByCusGrp,GetMcInLocalMs,GetMtesByRequestTable,GetMtListByMtclass,InfoGetTree,MscCustomizeWrite,MscDeleteLines,MscReadCache,MsGetLocalMsInfo,MsGetMteclsInLocalMs,MtChangeStatus,MtCustomizeWrite,MtDbsetToWpsetByTid,MtDestroyMarkNTry,MteGetByToolRunstatus,MtGetAllToCust,MtGetAllToolsToSet,MtGetMteinfo,MtGetTidByName,MtRead,MtReset,PerfCustomizeWrite,PerfRead,PerfReadSmoothData,ReadDirectory,ReadFile,ReadProfileParameters,ReferenceRead,Register,RequestLogonFile,SnglmgsCustomizeWrite,SystemObjectSetValue,TextAttrRead,ToolGetEffective,ToolSet,ToolSetRuntimeStatus,TriggerDataCollection,Unregister,UtilAlChangeStatus,UtilMtGetAidByTid,UtilMtGetTreeLocal,UtilMtReadAll,UtilReadRawalertByAid,UtilSnglmsgReadRawdata
+        - property: DBServices
+          propertytype: Attribute
+          value: YES
+        - property: HANA Roles
+          propertytype: Attribute
+          value: worker
+        - property: StartPriority
+          propertytype: Attribute
+          value: '0.3'
+        - property: SAPSYSTEM
+          propertytype: Attribute
+          value: '09'
+        - property: SAPSYSTEMNAME
+          propertytype: Attribute
+          value: HN9
+        - property: SAPLOCALHOST
+          propertytype: Attribute
+          value: vmangi02
+        - property: INSTANCE_NAME
+          propertytype: Attribute
+          value: HDB09
+        - property: Webmethods
+          propertytype: Attribute
+          value: Start,InstanceStart,StartBypassHA,Bootstrap,Stop,InstanceStop,StopBypassHA,Shutdown,ParameterValue,GetProcessList,GetStartProfile,GetTraceFile,GetAlertTree,GetAlerts,RestartService,StopService,GetEnvironment,ListDeveloperTraces,ReadDeveloperTrace,RestartInstance,SendSignal,GetVersionInfo,GetQueueStatistic,GetInstanceProperties,OSExecute,ReadLogFile,AnalyseLogFiles,ListLogFiles,GetAccessPointList,GetSystemInstanceList,GetSystemUpdateList,StartSystem,StopSystem,RestartSystem,UpdateSystem,UpdateSCSInstance,CheckUpdateSystem,AccessCheck,GetProcessParameter,SetProcessParameter,SetProcessParameter2,CheckParameter,ShmDetach,GetNetworkId,GetSecNetworkId,RequestLogonFile,CreateSnapshot,ReadSnapshot,ListSnapshots,DeleteSnapshots,GetCallstack,ABAPReadSyslog,ABAPReadRawSyslog,ABAPGetWPTable,ABAPAcknowledgeAlerts,ABAPGetComponentList,ABAPCheckRFCDestinations,ABAPGetSystemWPTable,ABAPSetServerInactive,J2EEGetProcessList,J2EEGetProcessList2,J2EEControlProcess,J2EEGetThreadList,J2EEGetThreadList2,J2EEGetThreadCallStack,J2EEGetThreadTaskStack,J2EEGetSessionList,J2EEGetWebSessionList,J2EEGetWebSessionList2,J2EEGetCacheStatistic,J2EEGetCacheStatistic2,J2EEGetApplicationAliasList,J2EEGetVMGCHistory,J2EEGetVMGCHistory2,J2EEGetVMHeapInfo,J2EEGetEJBSessionList,J2EEGetRemoteObjectList,J2EEGetClusterMsgList,J2EEGetSharedTableInfo,J2EEGetComponentList,J2EEControlComponents,ICMGetThreadList,ICMGetConnectionList,ICMGetCacheEntries,ICMGetProxyConnectionList,WebDispGetServerList,WebDispGetGroupList,WebDispGetVirtHostList,WebDispGetUrlPrefixList,EnqGetLockTable,EnqRemoveLocks,EnqRemoveUserLocks,EnqGetStatistic,GWCancelConnections,GWDeleteClients,GWDeleteConnections,GWGetConnectionList,GWGetClientList,UpdateSystemPKI,UpdateInstancePSE,StorePSE,DeletePSE,CheckPSE,HACheckConfig,HACheckFailoverConfig,HAGetFailoverConfig,HAFailoverToNode,HASetMaintenanceMode,HACheckMaintenanceMode,ListConfigFiles,ReadConfigFile
+        processes:
+        - name: hdbdaemon
+          description: HDB Daemon
+          dispstatus: SAPControl-GREEN
+          elapsedtime: 6:34:32
+          pid: 15526
+          starttime: 2024 06 10 06:30:04
+          textstatus: Running
+        - name: hdbcompileserver
+          description: HDB Compileserver
+          dispstatus: SAPControl-GREEN
+          elapsedtime: 6:33:55
+          pid: 15686
+          starttime: 2024 06 10 06:30:41
+          textstatus: Running
+        - name: hdbindexserver
+          description: HDB Indexserver-HN9
+          dispstatus: SAPControl-GREEN
+          elapsedtime: 6:33:55
+          pid: 15732
+          starttime: 2024 06 10 06:30:41
+          textstatus: Running
+        - name: hdbnameserver
+          description: HDB Nameserver
+          dispstatus: SAPControl-GREEN
+          elapsedtime: 6:34:32
+          pid: 15551
+          starttime: 2024 06 10 06:30:04
+          textstatus: Running
+        - name: hdbpreprocessor
+          description: HDB Preprocessor
+          dispstatus: SAPControl-GREEN
+          elapsedtime: 6:33:55
+          pid: 15697
+          starttime: 2024 06 10 06:30:41
+          textstatus: Running
+        - name: hdbwebdispatcher
+          description: HDB Web Dispatcher
+          dispstatus: SAPControl-GREEN
+          elapsedtime: 6:33:15
+          pid: 16004
+          starttime: 2024 06 10 06:31:21
+          textstatus: Running
+        - name: hdbxsengine
+          description: HDB XSEngine-HN9
+          dispstatus: SAPControl-GREEN
+          elapsedtime: 6:33:55
+          pid: 15735
+          starttime: 2024 06 10 06:30:41
+          textstatus: Running
+        system_instances:
+        - currentInstance: true
+          dispstatus: SAPControl-GREEN
+          features: HDB|HDB_WORKER
+          hostname: vmangi02
+          httpPort: 50913
+          httpsPort: 50914
+          instanceNr: 9
+          startPriority: '0.3'
+        system_replication:
+          local_site_id: '2'
+          site/2/PRIMARY_MASTERS: vmangi01
+          site/2/REPLICATION_MODE: SYNC
+          site/2/SITE_NAME: ROT
+          site/2/SOURCE_SITE_ID: '1'
+        host_configuration:
+          failoverActualGroup: default
+          failoverConfigGroup: default
+          failoverStatus: ''
+          host: vmangi02
+          hostActive: yes
+          hostActualRoles: worker
+          hostConfigRoles: worker
+          hostStatus: ok
+          indexServerActualRole: master
+          indexServerConfigRole: worker
+          nameServerActualRole: master
+          nameServerConfigRole: master 1
+          removeStatus: ''
+          storageActualPartition: '1'
+          storageConfigPartition: '1'
+          storagePartition: '1'
+          workerActualGroups: default
+          workerConfigGroups: default
+        sr_state:
+          active_primary_site: '1'
+          hasConsumers: 'false'
+          hintBasedRoutingSite: ''
+          isConsumer: 'true'
+          isPrimarySuspended: 'false'
+          isSource: 'false'
+          isTakeoverActive: 'false'
+          isTimetravelEnabled: 'false'
+          mapping/vmangi02:
+          - ROT/vmangi02
+          - WDF/vmangi01
+          mode: sync
+          online: 'true'
+          operation_mode: logreplay
+          primary_masters: vmangi01
+          replayMode: auto
+          siteMapping/WDF: ROT
+          siteOperationMode/ROT: logreplay
+          siteOperationMode/WDF: primary
+          siteReplicationMode/ROT: sync
+          siteReplicationMode/WDF: primary
+          siteTier/ROT: '2'
+          siteTier/WDF: '1'
+          site_id: '2'
+          site_name: ROT
+    sapservices:
+    - LD_LIBRARY_PATH=/usr/sap/HN9/HDB09/exe:$LD_LIBRARY_PATH;export LD_LIBRARY_PATH;/usr/sap/HN9/HDB09/exe/sapstartsrv pf=/usr/sap/HN9/SYS/profile/HN9_HDB09_vmangi02 -D -u hn9adm
+- name: vmangi01
+  ip: 172.31.0.12
+  machine_id: 851a4dd3969344c3a40bb32d22872e74
+  sap_instances:
+  - '09'
+  agent:
+    force_id: 851a4dd3-9693-44c3-a40b-b32d22872e74
+  hardware:
+    cpus: 4
+    memory_mb: 32043
+    sockets: 1
+  os:
+    release:
+      CPE_NAME: cpe:/o:suse:sles:15:sp5
+      ID: sles
+      ID_LIKE: suse
+      NAME: SLES
+      PRETTY_NAME: SUSE Linux Enterprise Server 15 SP5
+      VERSION: 15-SP5
+      VERSION_ID: '15.5'
+  network:
+    addresses:
+    - 10.70.1.4/24
+    - 10.70.1.13/24
+    hosts:
+    - ip: 10.70.1.4
+      names:
+      - vmangi01
+  units:
+    pacemaker.service:
+      unit_file_state: enabled
+  cloud:
+    metadata:
+      /metadata/instance:
+        compute:
+          name: vmangi01
+          azEnvironment: AzurePublicCloud
+          isHostCompatibilityLayerVm: 'true'
+          licenseType: SLES_BYOS
+          location: westeurope
+          offer: sles-sap-15-sp5-byos
+          osProfile:
+            adminUsername: cloudadmin
+            computerName: vmangi01
+            disablePasswordAuthentication: 'true'
+          osType: Linux
+          plan: {}
+          platformFaultDomain: '0'
+          platformUpdateDomain: '0'
+          provider: Microsoft.Compute
+          publisher: suse
+          resourceGroupName: hana-scale-up-angi
+          resourceId: /subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/hana-scale-up-angi/providers/Microsoft.Compute/virtualMachines/vmangi01
+          securityProfile:
+            secureBootEnabled: 'true'
+            virtualTpmEnabled: 'true'
+          sku: gen2
+          storageProfile:
+            imageReference:
+              offer: sles-sap-15-sp5-byos
+              publisher: suse
+              sku: gen2
+              version: latest
+            osDisk:
+              name: vmangi01_OsDisk_1
+              caching: ReadWrite
+              createOption: FromImage
+              diffDiskSettings:
+                option: ''
+              diskSizeGB: '30'
+              encryptionSettings:
+                enabled: 'false'
+              image:
+                uri: ''
+              managedDisk:
+                id: /subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/hana-scale-up-angi/providers/Microsoft.Compute/disks/vmangi01_OsDisk_1
+                storageAccountType: Premium_LRS
+              osType: Linux
+              vhd:
+                uri: ''
+              writeAcceleratorEnabled: 'false'
+          subscriptionId: 00000000-0000-0000-0000-000000000000
+          tags: ''
+          version: 2024.05.08
+          vmId: dba1605e-ed48-47fb-b392-f53e264877a0
+          vmSize: Standard_E4s_v3
+        network:
+          interface:
+          - ipv4:
+              ipAddress:
+              - privateIpAddress: 10.70.1.4
+              subnet:
+              - address: 10.70.1.0
+                prefix: '24'
+            ipv6: {}
+            macAddress: 0CF33B70FE37
+    provider: azure
+  subscription:
+    products:
+    - arch: x86_64
+      expires_at: 2025-03-01 07:00:20 UTC
+      identifier: SLES_SAP
+      starts_at: 2021-10-18 06:23:46 UTC
+      status: Registered
+      subscription_status: ACTIVE
+      type: internal
+      version: '15.5'
+    - arch: x86_64
+      expires_at: 2025-03-01 07:00:20 UTC
+      identifier: sle-ha
+      starts_at: 2021-10-18 06:23:46 UTC
+      status: Registered
+      subscription_status: ACTIVE
+      type: internal
+      version: '15.5'
+    - arch: x86_64
+      identifier: sle-module-basesystem
+      status: Registered
+      version: '15.5'
+    - arch: x86_64
+      identifier: sle-module-containers
+      status: Not Registered
+      version: '15.5'
+    - arch: x86_64
+      identifier: sle-module-desktop-applications
+      status: Registered
+      version: '15.5'
+    - arch: x86_64
+      identifier: sle-module-development-tools
+      status: Not Registered
+      version: '15.5'
+    - arch: x86_64
+      identifier: sle-module-public-cloud
+      status: Registered
+      version: '15.5'
+    - arch: x86_64
+      identifier: sle-module-sap-applications
+      status: Registered
+      version: '15.5'
+    - arch: x86_64
+      identifier: sle-module-server-applications
+      status: Registered
+      version: '15.5'
+    - arch: x86_64
+      identifier: sle-module-python3
+      status: Registered
+      version: '15.5'
+  packages:
+    saptune:
+      version: 3.1.2
+  saptune:
+    status:
+      $schema: file:///usr/share/saptune/schemas/1.0/saptune_status.schema.json
+      argv: saptune --format json status
+      command: status
+      exit code: 0
+      messages:
+      - message: |
+          sysctl.go:75: Parameter 'fs.aio-max-nr' additional defined in the following sysctl config file /usr/lib/sysctl.d/99-sysctl.conf(18446744073709551615).
+        priority: WARNING
+      - message: |
+          ini.go:310: block device related section settings detected: Traversing all block devices can take a considerable amount of time.
+        priority: NOTICE
+      - message: |
+          sysctl.go:75: Parameter 'vm.dirty_bytes' additional defined in the following sysctl config file /usr/lib/sysctl.d/99-sysctl.conf(629145600).
+        priority: WARNING
+      - message: |
+          sysctl.go:75: Parameter 'vm.dirty_background_bytes' additional defined in the following sysctl config file /usr/lib/sysctl.d/99-sysctl.conf(314572800).
+        priority: WARNING
+      - message: |
+          sysctl.go:75: Parameter 'net.core.somaxconn' additional defined in the following sysctl config file /usr/lib/sysctl.d/99-sysctl.conf(4096).
+        priority: WARNING
+      - message: |
+          sysctl.go:75: Parameter 'net.ipv4.tcp_max_syn_backlog' additional defined in the following sysctl config file /usr/lib/sysctl.d/99-sysctl.conf(8192).
+        priority: WARNING
+      - message: |
+          sysctl.go:75: Parameter 'net.ipv4.tcp_slow_start_after_idle' additional defined in the following sysctl config file /usr/lib/sysctl.d/99-sysctl.conf(0).
+        priority: WARNING
+      - message: |
+          sysctl.go:75: Parameter 'net.ipv4.tcp_window_scaling' additional defined in the following sysctl config file /usr/lib/sysctl.d/99-sysctl.conf(1).
+        priority: WARNING
+      pid: 4241
+      publish time: 2024-06-10 12:57:39.876
+      result:
+        Notes applied:
+        - '941735'
+        - '1771258'
+        - '1868829'
+        - '1980196'
+        - '2578899'
+        - '2684254'
+        - '2382421'
+        - '2534844'
+        - '2993054'
+        - '1656250'
+        Notes applied by Solution:
+        - Note list:
+          - '941735'
+          - '1771258'
+          - '1868829'
+          - '1980196'
+          - '2578899'
+          - '2684254'
+          - '2382421'
+          - '2534844'
+          - '2993054'
+          - '1656250'
+          Solution ID: HANA
+        Notes enabled:
+        - '941735'
+        - '1771258'
+        - '1868829'
+        - '1980196'
+        - '2578899'
+        - '2684254'
+        - '2382421'
+        - '2534844'
+        - '2993054'
+        - '1656250'
+        Notes enabled additionally: []
+        Notes enabled by Solution:
+        - Note list:
+          - '941735'
+          - '1771258'
+          - '1868829'
+          - '1980196'
+          - '2578899'
+          - '2684254'
+          - '2382421'
+          - '2534844'
+          - '2993054'
+          - '1656250'
+          Solution ID: HANA
+        Solution applied:
+        - Solution ID: HANA
+          applied partially: false
+        Solution enabled:
+        - HANA
+        configured version: '3'
+        package version: 3.1.2
+        remember message: |2+
+
+
+        services:
+          sapconf:
+          - disabled
+          - inactive
+          saptune:
+          - enabled
+          - active
+          tuned:
+          - disabled
+          - inactive
+        staging:
+          Notes staged: []
+          Solutions staged: []
+          staging enabled: false
+        systemd system state: running
+        tuning state: compliant
+        virtualization: microsoft
+  sap:
+    systems:
+    - sid: HN9
+      profile:
+        HDB_LINKED_BINARIES: yes
+        HDB_SHARED_BINARIES: yes
+        SAPGLOBALHOST: vmangi01
+        SAPSYSTEMNAME: HN9
+        hdbConfigType: DEFAULT
+        ssl/ciphersuites: 545:PFS:HIGH::EC_X25519:EC_P256:EC_HIGH
+        ssl/client_ciphersuites: 150:PFS:HIGH::EC_X25519:EC_P256:EC_HIGH
+      landscape_id: b5e2378f560d932d1b8ceafa86751169
+      databases:
+      - Active: yes
+        Container: ''
+        Database: HN9
+        Group: ''
+        GroupId: ''
+        Host: vmangi01
+        SqlPort: '30915'
+        User: ''
+        UserId: ''
+      instances:
+      - name: HDB09
+        properties:
+        - property: Process List
+          propertytype: NodeWebmethod
+          value: GetProcessList
+        - property: Access Points
+          propertytype: NodeWebmethod
+          value: GetAccessPointList
+        - property: Parameter Documentation
+          propertytype: NodeURL
+          value: http://vmangi01:50913/sapparamEN.html
+        - property: Protected Webmethods
+          propertytype: Attribute
+          value: ABAPAcknowledgeAlerts,ABAPCheckRFCDestinations,ABAPGetComponentList,ABAPGetSystemWPTable,ABAPGetWPTable,ABAPReadRawSyslog,ABAPReadSyslog,ABAPSetServerInactive,AnalyseLogFiles,Bootstrap,CheckParameter,CheckPSE,CheckUpdateSystem,ConfigureLogFileList,CreatePSECredential,CreateSnapshot,DeletePSE,DeleteSnapshots,EnqGetLockTable,EnqGetStatistic,EnqRemoveLocks,EnqRemoveUserLocks,GetAccessPointList,GetAlerts,GetAlertTree,GetCallstack,GetEnvironment,GetLogFileList,GetProcessParameter,GetQueueStatistic,GetStartProfile,GetSystemUpdateList,GetTraceFile,GetVersionInfo,GWCancelConnections,GWDeleteClients,GWDeleteConnections,GWGetConnectionList,GWGetClientList,HACheckConfig,HACheckFailoverConfig,HACheckMaintenanceMode,HAFailoverToNode,HAGetFailoverConfig,HASetMaintenanceMode,ICMGetCacheEntries,ICMGetConnectionList,ICMGetProxyConnectionList,ICMGetThreadList,InstanceStart,InstanceStop,J2EEControlCluster,J2EEControlComponents,J2EEControlProcess,J2EEDisableDbgSession,J2EEEnableDbgSession,J2EEGetApplicationAliasList,J2EEGetCacheStatistic,J2EEGetCacheStatistic2,J2EEGetClusterMsgList,J2EEGetComponentList,J2EEGetEJBSessionList,J2EEGetProcessList,J2EEGetProcessList2,J2EEGetRemoteObjectList,J2EEGetSessionList,J2EEGetSharedTableInfo,J2EEGetThreadCallStack,J2EEGetThreadList,J2EEGetThreadList2,J2EEGetThreadTaskStack,J2EEGetVMGCHistory,J2EEGetVMGCHistory2,J2EEGetVMHeapInfo,J2EEGetWebSessionList,J2EEGetWebSessionList2,ListConfigFiles,ListDeveloperTraces,ListLogFiles,ListSnapshots,OSExecute,ParameterValue,ReadConfigFile,ReadDeveloperTrace,ReadLogFile,ReadSnapshot,RestartInstance,RestartService,RestartSystem,SendSignal,SetProcessParameter,SetProcessParameter2,ShmDetach,Shutdown,Start,StartBypassHA,StartSystem,Stop,StopBypassHA,StopService,StopSystem,StorePSE,UpdateInstancePSE,UpdateSCSInstance,UpdateSystem,UpdateSystemPKI,WebDispGetServerList,WebDispGetGroupList,WebDispGetVirtHostList,WebDispGetUrlPrefixList,GetAgentConfig,GetListOfMaByCusGrp,GetMcInLocalMs,GetMtesByRequestTable,GetMtListByMtclass,InfoGetTree,MscCustomizeWrite,MscDeleteLines,MscReadCache,MsGetLocalMsInfo,MsGetMteclsInLocalMs,MtChangeStatus,MtCustomizeWrite,MtDbsetToWpsetByTid,MtDestroyMarkNTry,MteGetByToolRunstatus,MtGetAllToCust,MtGetAllToolsToSet,MtGetMteinfo,MtGetTidByName,MtRead,MtReset,PerfCustomizeWrite,PerfRead,PerfReadSmoothData,ReadDirectory,ReadFile,ReadProfileParameters,ReferenceRead,Register,RequestLogonFile,SnglmgsCustomizeWrite,SystemObjectSetValue,TextAttrRead,ToolGetEffective,ToolSet,ToolSetRuntimeStatus,TriggerDataCollection,Unregister,UtilAlChangeStatus,UtilMtGetAidByTid,UtilMtGetTreeLocal,UtilMtReadAll,UtilReadRawalertByAid,UtilSnglmsgReadRawdata
+        - property: DBServices
+          propertytype: Attribute
+          value: YES
+        - property: HANA Roles
+          propertytype: Attribute
+          value: worker
+        - property: StartPriority
+          propertytype: Attribute
+          value: '0.3'
+        - property: SAPSYSTEM
+          propertytype: Attribute
+          value: '09'
+        - property: SAPSYSTEMNAME
+          propertytype: Attribute
+          value: HN9
+        - property: SAPLOCALHOST
+          propertytype: Attribute
+          value: vmangi01
+        - property: INSTANCE_NAME
+          propertytype: Attribute
+          value: HDB09
+        - property: Webmethods
+          propertytype: Attribute
+          value: Start,InstanceStart,StartBypassHA,Bootstrap,Stop,InstanceStop,StopBypassHA,Shutdown,ParameterValue,GetProcessList,GetStartProfile,GetTraceFile,GetAlertTree,GetAlerts,RestartService,StopService,GetEnvironment,ListDeveloperTraces,ReadDeveloperTrace,RestartInstance,SendSignal,GetVersionInfo,GetQueueStatistic,GetInstanceProperties,OSExecute,ReadLogFile,AnalyseLogFiles,ListLogFiles,GetAccessPointList,GetSystemInstanceList,GetSystemUpdateList,StartSystem,StopSystem,RestartSystem,UpdateSystem,UpdateSCSInstance,CheckUpdateSystem,AccessCheck,GetProcessParameter,SetProcessParameter,SetProcessParameter2,CheckParameter,ShmDetach,GetNetworkId,GetSecNetworkId,RequestLogonFile,CreateSnapshot,ReadSnapshot,ListSnapshots,DeleteSnapshots,GetCallstack,ABAPReadSyslog,ABAPReadRawSyslog,ABAPGetWPTable,ABAPAcknowledgeAlerts,ABAPGetComponentList,ABAPCheckRFCDestinations,ABAPGetSystemWPTable,ABAPSetServerInactive,J2EEGetProcessList,J2EEGetProcessList2,J2EEControlProcess,J2EEGetThreadList,J2EEGetThreadList2,J2EEGetThreadCallStack,J2EEGetThreadTaskStack,J2EEGetSessionList,J2EEGetWebSessionList,J2EEGetWebSessionList2,J2EEGetCacheStatistic,J2EEGetCacheStatistic2,J2EEGetApplicationAliasList,J2EEGetVMGCHistory,J2EEGetVMGCHistory2,J2EEGetVMHeapInfo,J2EEGetEJBSessionList,J2EEGetRemoteObjectList,J2EEGetClusterMsgList,J2EEGetSharedTableInfo,J2EEGetComponentList,J2EEControlComponents,ICMGetThreadList,ICMGetConnectionList,ICMGetCacheEntries,ICMGetProxyConnectionList,WebDispGetServerList,WebDispGetGroupList,WebDispGetVirtHostList,WebDispGetUrlPrefixList,EnqGetLockTable,EnqRemoveLocks,EnqRemoveUserLocks,EnqGetStatistic,GWCancelConnections,GWDeleteClients,GWDeleteConnections,GWGetConnectionList,GWGetClientList,UpdateSystemPKI,UpdateInstancePSE,StorePSE,DeletePSE,CheckPSE,HACheckConfig,HACheckFailoverConfig,HAGetFailoverConfig,HAFailoverToNode,HASetMaintenanceMode,HACheckMaintenanceMode,ListConfigFiles,ReadConfigFile
+        processes:
+        - name: hdbdaemon
+          description: HDB Daemon
+          dispstatus: SAPControl-GREEN
+          elapsedtime: 6:34:28
+          pid: 16827
+          starttime: 2024 06 10 06:30:04
+          textstatus: Running
+        - name: hdbcompileserver
+          description: HDB Compileserver
+          dispstatus: SAPControl-GREEN
+          elapsedtime: 6:34:16
+          pid: 17013
+          starttime: 2024 06 10 06:30:16
+          textstatus: Running
+        - name: hdbindexserver
+          description: HDB Indexserver-HN9
+          dispstatus: SAPControl-GREEN
+          elapsedtime: 6:34:16
+          pid: 17049
+          starttime: 2024 06 10 06:30:16
+          textstatus: Running
+        - name: hdbnameserver
+          description: HDB Nameserver
+          dispstatus: SAPControl-GREEN
+          elapsedtime: 6:34:27
+          pid: 16852
+          starttime: 2024 06 10 06:30:05
+          textstatus: Running
+        - name: hdbpreprocessor
+          description: HDB Preprocessor
+          dispstatus: SAPControl-GREEN
+          elapsedtime: 6:34:16
+          pid: 17016
+          starttime: 2024 06 10 06:30:16
+          textstatus: Running
+        - name: hdbwebdispatcher
+          description: HDB Web Dispatcher
+          dispstatus: SAPControl-GREEN
+          elapsedtime: 6:33:56
+          pid: 17331
+          starttime: 2024 06 10 06:30:36
+          textstatus: Running
+        - name: hdbxsengine
+          description: HDB XSEngine-HN9
+          dispstatus: SAPControl-GREEN
+          elapsedtime: 6:34:16
+          pid: 17052
+          starttime: 2024 06 10 06:30:16
+          textstatus: Running
+        system_instances:
+        - currentInstance: true
+          dispstatus: SAPControl-GREEN
+          features: HDB|HDB_WORKER
+          hostname: vmangi01
+          httpPort: 50913
+          httpsPort: 50914
+          instanceNr: 9
+          startPriority: '0.3'
+        system_replication:
+          local_site_id: '1'
+          overall_in_sync_status: SYSTEM_IN_SYNC
+          overall_replication_status: ACTIVE
+          service/vmangi01/30901/CREATION_TIME: 2024-06-10 06:30:16.331405
+          service/vmangi01/30901/DATABASE: SYSTEMDB
+          service/vmangi01/30901/FULL_SYNC: DISABLED
+          service/vmangi01/30901/HOST: vmangi01
+          service/vmangi01/30901/LAST_LOG_POSITION: '62123648'
+          service/vmangi01/30901/LAST_LOG_POSITION_TIME: 2024-06-10 13:04:24.029291
+          service/vmangi01/30901/LAST_RESET_TIME: 2024-06-10 06:30:16.331405
+          service/vmangi01/30901/LAST_SAVEPOINT_LOG_POSITION: '62120898'
+          service/vmangi01/30901/LAST_SAVEPOINT_START_TIME: 2024-06-10 13:01:16.520336
+          service/vmangi01/30901/LAST_SAVEPOINT_VERSION: '501'
+          service/vmangi01/30901/OPERATION_MODE: logreplay
+          service/vmangi01/30901/PORT: '30901'
+          service/vmangi01/30901/REPLAYED_LOG_POSITION: '62123648'
+          service/vmangi01/30901/REPLAYED_LOG_POSITION_TIME: 2024-06-10 13:04:24.029291
+          service/vmangi01/30901/REPLICATION_MODE: SYNC
+          service/vmangi01/30901/REPLICATION_STATUS: ACTIVE
+          service/vmangi01/30901/REPLICATION_STATUS_DETAILS: ''
+          service/vmangi01/30901/RESET_COUNT: '0'
+          service/vmangi01/30901/SECONDARY_ACTIVE_STATUS: YES
+          service/vmangi01/30901/SECONDARY_CONNECT_TIME: 2024-06-10 06:30:40.954674
+          service/vmangi01/30901/SECONDARY_FAILOVER_COUNT: '0'
+          service/vmangi01/30901/SECONDARY_FULLY_SYNCED: 'True'
+          service/vmangi01/30901/SECONDARY_HOST: vmangi02
+          service/vmangi01/30901/SECONDARY_PORT: '30901'
+          service/vmangi01/30901/SECONDARY_RECONNECT_COUNT: '0'
+          service/vmangi01/30901/SECONDARY_SITE_ID: '2'
+          service/vmangi01/30901/SECONDARY_SITE_NAME: ROT
+          service/vmangi01/30901/SERVICE_NAME: nameserver
+          service/vmangi01/30901/SHIPPED_DELTA_REPLICA_COUNT: '0'
+          service/vmangi01/30901/SHIPPED_DELTA_REPLICA_DURATION: '0'
+          service/vmangi01/30901/SHIPPED_DELTA_REPLICA_SIZE: '0'
+          service/vmangi01/30901/SHIPPED_FULL_REPLICA_COUNT: '0'
+          service/vmangi01/30901/SHIPPED_FULL_REPLICA_DURATION: '0'
+          service/vmangi01/30901/SHIPPED_FULL_REPLICA_SIZE: '0'
+          service/vmangi01/30901/SHIPPED_LAST_DELTA_REPLICA_END_TIME: '-'
+          service/vmangi01/30901/SHIPPED_LAST_DELTA_REPLICA_SIZE: '0'
+          service/vmangi01/30901/SHIPPED_LAST_DELTA_REPLICA_START_TIME: '-'
+          service/vmangi01/30901/SHIPPED_LAST_FULL_REPLICA_END_TIME: '-'
+          service/vmangi01/30901/SHIPPED_LAST_FULL_REPLICA_SIZE: '0'
+          service/vmangi01/30901/SHIPPED_LAST_FULL_REPLICA_START_TIME: '-'
+          service/vmangi01/30901/SHIPPED_LOG_BUFFERS_COUNT: '5697'
+          service/vmangi01/30901/SHIPPED_LOG_BUFFERS_DURATION: '26259041'
+          service/vmangi01/30901/SHIPPED_LOG_BUFFERS_SIZE: '29237248'
+          service/vmangi01/30901/SHIPPED_LOG_POSITION: '62123648'
+          service/vmangi01/30901/SHIPPED_LOG_POSITION_TIME: 2024-06-10 13:04:24.029291
+          service/vmangi01/30901/SHIPPED_SAVEPOINT_LOG_POSITION: '0'
+          service/vmangi01/30901/SHIPPED_SAVEPOINT_START_TIME: '-'
+          service/vmangi01/30901/SHIPPED_SAVEPOINT_VERSION: '0'
+          service/vmangi01/30901/SITE_ID: '1'
+          service/vmangi01/30901/SITE_NAME: WDF
+          service/vmangi01/30901/VOLUME_ID: '1'
+          service/vmangi01/30903/CREATION_TIME: 2024-06-10 06:30:32.382926
+          service/vmangi01/30903/DATABASE: HN9
+          service/vmangi01/30903/FULL_SYNC: DISABLED
+          service/vmangi01/30903/HOST: vmangi01
+          service/vmangi01/30903/LAST_LOG_POSITION: '68898432'
+          service/vmangi01/30903/LAST_LOG_POSITION_TIME: 2024-06-10 13:04:33.369570
+          service/vmangi01/30903/LAST_RESET_TIME: 2024-06-10 06:30:32.382926
+          service/vmangi01/30903/LAST_SAVEPOINT_LOG_POSITION: '68886722'
+          service/vmangi01/30903/LAST_SAVEPOINT_START_TIME: 2024-06-10 13:01:49.641346
+          service/vmangi01/30903/LAST_SAVEPOINT_VERSION: '505'
+          service/vmangi01/30903/OPERATION_MODE: logreplay
+          service/vmangi01/30903/PORT: '30903'
+          service/vmangi01/30903/REPLAYED_LOG_POSITION: '68898432'
+          service/vmangi01/30903/REPLAYED_LOG_POSITION_TIME: 2024-06-10 13:04:33.369570
+          service/vmangi01/30903/REPLICATION_MODE: SYNC
+          service/vmangi01/30903/REPLICATION_STATUS: ACTIVE
+          service/vmangi01/30903/REPLICATION_STATUS_DETAILS: ''
+          service/vmangi01/30903/RESET_COUNT: '0'
+          service/vmangi01/30903/SECONDARY_ACTIVE_STATUS: YES
+          service/vmangi01/30903/SECONDARY_CONNECT_TIME: 2024-06-10 06:31:06.483101
+          service/vmangi01/30903/SECONDARY_FAILOVER_COUNT: '0'
+          service/vmangi01/30903/SECONDARY_FULLY_SYNCED: 'True'
+          service/vmangi01/30903/SECONDARY_HOST: vmangi02
+          service/vmangi01/30903/SECONDARY_PORT: '30903'
+          service/vmangi01/30903/SECONDARY_RECONNECT_COUNT: '0'
+          service/vmangi01/30903/SECONDARY_SITE_ID: '2'
+          service/vmangi01/30903/SECONDARY_SITE_NAME: ROT
+          service/vmangi01/30903/SERVICE_NAME: indexserver
+          service/vmangi01/30903/SHIPPED_DELTA_REPLICA_COUNT: '0'
+          service/vmangi01/30903/SHIPPED_DELTA_REPLICA_DURATION: '0'
+          service/vmangi01/30903/SHIPPED_DELTA_REPLICA_SIZE: '0'
+          service/vmangi01/30903/SHIPPED_FULL_REPLICA_COUNT: '0'
+          service/vmangi01/30903/SHIPPED_FULL_REPLICA_DURATION: '0'
+          service/vmangi01/30903/SHIPPED_FULL_REPLICA_SIZE: '0'
+          service/vmangi01/30903/SHIPPED_LAST_DELTA_REPLICA_END_TIME: '-'
+          service/vmangi01/30903/SHIPPED_LAST_DELTA_REPLICA_SIZE: '0'
+          service/vmangi01/30903/SHIPPED_LAST_DELTA_REPLICA_START_TIME: '-'
+          service/vmangi01/30903/SHIPPED_LAST_FULL_REPLICA_END_TIME: '-'
+          service/vmangi01/30903/SHIPPED_LAST_FULL_REPLICA_SIZE: '0'
+          service/vmangi01/30903/SHIPPED_LAST_FULL_REPLICA_START_TIME: '-'
+          service/vmangi01/30903/SHIPPED_LOG_BUFFERS_COUNT: '28505'
+          service/vmangi01/30903/SHIPPED_LOG_BUFFERS_DURATION: '80580707'
+          service/vmangi01/30903/SHIPPED_LOG_BUFFERS_SIZE: '151101440'
+          service/vmangi01/30903/SHIPPED_LOG_POSITION: '68898432'
+          service/vmangi01/30903/SHIPPED_LOG_POSITION_TIME: 2024-06-10 13:04:33.369570
+          service/vmangi01/30903/SHIPPED_SAVEPOINT_LOG_POSITION: '0'
+          service/vmangi01/30903/SHIPPED_SAVEPOINT_START_TIME: '-'
+          service/vmangi01/30903/SHIPPED_SAVEPOINT_VERSION: '0'
+          service/vmangi01/30903/SITE_ID: '1'
+          service/vmangi01/30903/SITE_NAME: WDF
+          service/vmangi01/30903/VOLUME_ID: '3'
+          service/vmangi01/30907/CREATION_TIME: 2024-06-10 06:30:36.088103
+          service/vmangi01/30907/DATABASE: HN9
+          service/vmangi01/30907/FULL_SYNC: DISABLED
+          service/vmangi01/30907/HOST: vmangi01
+          service/vmangi01/30907/LAST_LOG_POSITION: '1485952'
+          service/vmangi01/30907/LAST_LOG_POSITION_TIME: 2024-06-10 13:04:32.675056
+          service/vmangi01/30907/LAST_RESET_TIME: 2024-06-10 06:30:36.088103
+          service/vmangi01/30907/LAST_SAVEPOINT_LOG_POSITION: '1483843'
+          service/vmangi01/30907/LAST_SAVEPOINT_START_TIME: 2024-06-10 13:01:53.210930
+          service/vmangi01/30907/LAST_SAVEPOINT_VERSION: '503'
+          service/vmangi01/30907/OPERATION_MODE: logreplay
+          service/vmangi01/30907/PORT: '30907'
+          service/vmangi01/30907/REPLAYED_LOG_POSITION: '1485893'
+          service/vmangi01/30907/REPLAYED_LOG_POSITION_TIME: 2024-06-10 13:04:32.675056
+          service/vmangi01/30907/REPLICATION_MODE: SYNC
+          service/vmangi01/30907/REPLICATION_STATUS: ACTIVE
+          service/vmangi01/30907/REPLICATION_STATUS_DETAILS: ''
+          service/vmangi01/30907/RESET_COUNT: '0'
+          service/vmangi01/30907/SECONDARY_ACTIVE_STATUS: YES
+          service/vmangi01/30907/SECONDARY_CONNECT_TIME: 2024-06-10 06:31:07.207182
+          service/vmangi01/30907/SECONDARY_FAILOVER_COUNT: '0'
+          service/vmangi01/30907/SECONDARY_FULLY_SYNCED: 'True'
+          service/vmangi01/30907/SECONDARY_HOST: vmangi02
+          service/vmangi01/30907/SECONDARY_PORT: '30907'
+          service/vmangi01/30907/SECONDARY_RECONNECT_COUNT: '0'
+          service/vmangi01/30907/SECONDARY_SITE_ID: '2'
+          service/vmangi01/30907/SECONDARY_SITE_NAME: ROT
+          service/vmangi01/30907/SERVICE_NAME: xsengine
+          service/vmangi01/30907/SHIPPED_DELTA_REPLICA_COUNT: '0'
+          service/vmangi01/30907/SHIPPED_DELTA_REPLICA_DURATION: '0'
+          service/vmangi01/30907/SHIPPED_DELTA_REPLICA_SIZE: '0'
+          service/vmangi01/30907/SHIPPED_FULL_REPLICA_COUNT: '0'
+          service/vmangi01/30907/SHIPPED_FULL_REPLICA_DURATION: '0'
+          service/vmangi01/30907/SHIPPED_FULL_REPLICA_SIZE: '0'
+          service/vmangi01/30907/SHIPPED_LAST_DELTA_REPLICA_END_TIME: '-'
+          service/vmangi01/30907/SHIPPED_LAST_DELTA_REPLICA_SIZE: '0'
+          service/vmangi01/30907/SHIPPED_LAST_DELTA_REPLICA_START_TIME: '-'
+          service/vmangi01/30907/SHIPPED_LAST_FULL_REPLICA_END_TIME: '-'
+          service/vmangi01/30907/SHIPPED_LAST_FULL_REPLICA_SIZE: '0'
+          service/vmangi01/30907/SHIPPED_LAST_FULL_REPLICA_START_TIME: '-'
+          service/vmangi01/30907/SHIPPED_LOG_BUFFERS_COUNT: '5470'
+          service/vmangi01/30907/SHIPPED_LOG_BUFFERS_DURATION: '18132527'
+          service/vmangi01/30907/SHIPPED_LOG_BUFFERS_SIZE: '22405120'
+          service/vmangi01/30907/SHIPPED_LOG_POSITION: '1485952'
+          service/vmangi01/30907/SHIPPED_LOG_POSITION_TIME: 2024-06-10 13:04:32.675056
+          service/vmangi01/30907/SHIPPED_SAVEPOINT_LOG_POSITION: '0'
+          service/vmangi01/30907/SHIPPED_SAVEPOINT_START_TIME: '-'
+          service/vmangi01/30907/SHIPPED_SAVEPOINT_VERSION: '0'
+          service/vmangi01/30907/SITE_ID: '1'
+          service/vmangi01/30907/SITE_NAME: WDF
+          service/vmangi01/30907/VOLUME_ID: '2'
+          site/1/REPLICATION_MODE: PRIMARY
+          site/1/SITE_NAME: WDF
+          site/2/REPLICATION_MODE: SYNC
+          site/2/REPLICATION_STATUS: ACTIVE
+          site/2/SECONDARY_FULLY_SYNCED: 'True'
+          site/2/SITE_NAME: ROT
+          site/2/SOURCE_SITE_ID: '1'
+        host_configuration:
+          failoverActualGroup: default
+          failoverConfigGroup: default
+          failoverStatus: ''
+          host: vmangi01
+          hostActive: yes
+          hostActualRoles: worker
+          hostConfigRoles: worker
+          hostStatus: ok
+          indexServerActualRole: master
+          indexServerConfigRole: worker
+          nameServerActualRole: master
+          nameServerConfigRole: master 1
+          removeStatus: ''
+          storageActualPartition: '1'
+          storageConfigPartition: '1'
+          storagePartition: '1'
+          workerActualGroups: default
+          workerConfigGroups: default
+        sr_state:
+          hasConsumers: 'true'
+          hintBasedRoutingSite: ''
+          isConsumer: 'false'
+          isPrimarySuspended: 'false'
+          isSource: 'true'
+          isTakeoverActive: 'false'
+          mapping/vmangi01:
+          - ROT/vmangi02
+          - WDF/vmangi01
+          mode: primary
+          online: 'true'
+          operation_mode: primary
+          siteMapping/WDF: ROT
+          siteOperationMode/ROT: logreplay
+          siteOperationMode/WDF: primary
+          siteReplicationMode/ROT: sync
+          siteReplicationMode/WDF: primary
+          siteTier/ROT: '2'
+          siteTier/WDF: '1'
+          site_id: '1'
+          site_name: WDF
+    sapservices:
+    - LD_LIBRARY_PATH=/usr/sap/HN9/HDB09/exe:$LD_LIBRARY_PATH;export LD_LIBRARY_PATH;/usr/sap/HN9/HDB09/exe/sapstartsrv pf=/usr/sap/HN9/SYS/profile/HN9_HDB09_vmangi01 -D -u hn9adm
+clusters:
+- name: hana_angi
+  authkey_hex: '3034646366303165656664613065336234636338393739363831353031363965'
+  nodes:
+  - vmangi02
+  - vmangi01
+  corosync:
+    consensus: 36000
+    join: 60
+    max_messages: 20
+    token: 30000
+    token_retransmits_before_loss_const: 10
+  state: S_IDLE
+  sbd:
+    config:
+      SBD_DELAY_START: yes
+      SBD_DEVICE: /dev/disk/by-id/scsi-3600140549ffde0461745510a8f5e399
+      SBD_MOVE_TO_ROOT_CGROUP: auto
+      SBD_OPTS: ''
+      SBD_PACEMAKER: yes
+      SBD_STARTMODE: clean
+      SBD_SYNC_RESOURCE_STARTUP: yes
+      SBD_TIMEOUT_ACTION: flush,reboot
+      SBD_WATCHDOG_DEV: /dev/watchdog
+      SBD_WATCHDOG_TIMEOUT: '20'
+    devices:
+    - device: /dev/disk/by-id/scsi-3600140549ffde0461745510a8f5e399
+      dump:
+        header_version: '2.1'
+        sector_size: 512
+        slots: 255
+        timeout_allocate: 2
+        timeout_loop: 1
+        timeout_msgwait: 120
+        timeout_watchdog: 60
+        uuid: 8c306a35-a58b-451e-a34b-9341076b2f49
+      list:
+      - name: vmangi01
+        id: 0
+        status: clear
+      - name: vmangi02
+        id: 1
+        status: clear
+      status: healthy
+  cib:
+    tag: cib
+    children:
+    - tag: configuration
+      children:
+      - tag: crm_config
+        children:
+        - tag: cluster_property_set
+          attrs:
+            id: cib-bootstrap-options
+          children:
+          - tag: nvpair
+            attrs:
+              name: have-watchdog
+              id: cib-bootstrap-options-have-watchdog
+              value: 'true'
+          - tag: nvpair
+            attrs:
+              name: dc-version
+              id: cib-bootstrap-options-dc-version
+              value: 2.1.5+20221208.a3f44794f-150500.6.14.4-2.1.5+20221208.a3f44794f
+          - tag: nvpair
+            attrs:
+              name: cluster-infrastructure
+              id: cib-bootstrap-options-cluster-infrastructure
+              value: corosync
+          - tag: nvpair
+            attrs:
+              name: cluster-name
+              id: cib-bootstrap-options-cluster-name
+              value: hana_angi
+          - tag: nvpair
+            attrs:
+              name: stonith-timeout
+              id: cib-bootstrap-options-stonith-timeout
+              value: '150'
+          - tag: nvpair
+            attrs:
+              name: stonith-enabled
+              id: cib-bootstrap-options-stonith-enabled
+              value: 'true'
+          - tag: nvpair
+            attrs:
+              name: stonith-action
+              id: cib-bootstrap-options-stonith-action
+              value: reboot
+          - tag: nvpair
+            attrs:
+              name: priority-fencing-delay
+              id: cib-bootstrap-options-priority-fencing-delay
+              value: '30'
+          - tag: nvpair
+            attrs:
+              name: last-lrm-refresh
+              id: cib-bootstrap-options-last-lrm-refresh
+              value: '1718007815'
+        - tag: cluster_property_set
+          attrs:
+            id: SAPHanaSR
+          children:
+          - tag: nvpair
+            attrs:
+              name: hana_hn9_site_lss_WDF
+              id: SAPHanaSR-hana_hn9_site_lss_WDF
+              value: '4'
+          - tag: nvpair
+            attrs:
+              name: hana_hn9_site_srr_WDF
+              id: SAPHanaSR-hana_hn9_site_srr_WDF
+              value: P
+          - tag: nvpair
+            attrs:
+              name: hana_hn9_site_lss_ROT
+              id: SAPHanaSR-hana_hn9_site_lss_ROT
+              value: '4'
+          - tag: nvpair
+            attrs:
+              name: hana_hn9_site_srr_ROT
+              id: SAPHanaSR-hana_hn9_site_srr_ROT
+              value: S
+          - tag: nvpair
+            attrs:
+              name: hana_hn9_site_srMode_ROT
+              id: SAPHanaSR-hana_hn9_site_srMode_ROT
+              value: sync
+          - tag: nvpair
+            attrs:
+              name: hana_hn9_site_srMode_
+              id: SAPHanaSR-hana_hn9_site_srMode_
+              value: sync
+          - tag: nvpair
+            attrs:
+              name: hana_hn9_site_srMode_WDF
+              id: SAPHanaSR-hana_hn9_site_srMode_WDF
+              value: sync
+          - tag: nvpair
+            attrs:
+              name: hana_hn9_glob_topology
+              id: SAPHanaSR-hana_hn9_glob_topology
+              value: ScaleUp
+          - tag: nvpair
+            attrs:
+              name: hana_hn9_site_mns_WDF
+              id: SAPHanaSR-hana_hn9_site_mns_WDF
+              value: vmangi01
+          - tag: nvpair
+            attrs:
+              name: hana_hn9_site_mns_ROT
+              id: SAPHanaSR-hana_hn9_site_mns_ROT
+              value: vmangi02
+          - tag: nvpair
+            attrs:
+              name: hana_hn9_site_lpt_ROT
+              id: SAPHanaSR-hana_hn9_site_lpt_ROT
+              value: '30'
+          - tag: nvpair
+            attrs:
+              name: hana_hn9_glob_sec
+              id: SAPHanaSR-hana_hn9_glob_sec
+              value: ROT
+          - tag: nvpair
+            attrs:
+              name: hana_hn9_site_srHook_WDF
+              id: SAPHanaSR-hana_hn9_site_srHook_WDF
+              value: PRIM
+          - tag: nvpair
+            attrs:
+              name: hana_hn9_site_lpt_WDF
+              id: SAPHanaSR-hana_hn9_site_lpt_WDF
+              value: '1718024637'
+          - tag: nvpair
+            attrs:
+              name: hana_hn9_site_opMode_ROT
+              id: SAPHanaSR-hana_hn9_site_opMode_ROT
+              value: logreplay
+          - tag: nvpair
+            attrs:
+              name: hana_hn9_site_opMode_WDF
+              id: SAPHanaSR-hana_hn9_site_opMode_WDF
+              value: logreplay
+          - tag: nvpair
+            attrs:
+              name: hana_hn9_glob_prim
+              id: SAPHanaSR-hana_hn9_glob_prim
+              value: WDF
+          - tag: nvpair
+            attrs:
+              name: hana_hn9_site_srPoll_WDF
+              id: SAPHanaSR-hana_hn9_site_srPoll_WDF
+              value: PRIM
+          - tag: nvpair
+            attrs:
+              name: hana_hn9_site_srHook_ROT
+              id: SAPHanaSR-hana_hn9_site_srHook_ROT
+              value: SOK
+          - tag: nvpair
+            attrs:
+              name: hana_hn9_site_srPoll_ROT
+              id: SAPHanaSR-hana_hn9_site_srPoll_ROT
+              value: SOK
+      - tag: nodes
+        children:
+        - tag: node
+          attrs:
+            id: '1'
+            uname: vmangi01
+          children:
+          - tag: instance_attributes
+            attrs:
+              id: nodes-1
+            children:
+            - tag: nvpair
+              attrs:
+                name: hana_hn9_vhost
+                id: nodes-1-hana_hn9_vhost
+                value: vmangi01
+            - tag: nvpair
+              attrs:
+                name: hana_hn9_site
+                id: nodes-1-hana_hn9_site
+                value: WDF
+        - tag: node
+          attrs:
+            id: '2'
+            uname: vmangi02
+          children:
+          - tag: instance_attributes
+            attrs:
+              id: nodes-2
+            children:
+            - tag: nvpair
+              attrs:
+                name: hana_hn9_vhost
+                id: nodes-2-hana_hn9_vhost
+                value: vmangi02
+            - tag: nvpair
+              attrs:
+                name: hana_hn9_site
+                id: nodes-2-hana_hn9_site
+                value: ROT
+      - tag: resources
+        children:
+        - tag: primitive
+          attrs:
+            class: stonith
+            id: stonith-sbd
+            type: external/sbd
+          children:
+          - tag: instance_attributes
+            attrs:
+              id: stonith-sbd-instance_attributes
+            children:
+            - tag: nvpair
+              attrs:
+                name: pcmk_delay_max
+                id: stonith-sbd-instance_attributes-pcmk_delay_max
+                value: '15'
+        - tag: primitive
+          attrs:
+            class: ocf
+            id: rsc_ip_HN9_HDB09
+            provider: heartbeat
+            type: IPaddr2
+          children:
+          - tag: instance_attributes
+            attrs:
+              id: rsc_ip_HN9_HDB09-instance_attributes
+            children:
+            - tag: nvpair
+              attrs:
+                name: ip
+                id: rsc_ip_HN9_HDB09-instance_attributes-ip
+                value: 10.70.1.13
+          - tag: operations
+            children:
+            - tag: op
+              attrs:
+                name: monitor
+                id: rsc_ip_HN9_HDB09-monitor-10
+                interval: '10'
+                timeout: '20'
+        - tag: clone
+          attrs:
+            id: cln_SAPHanaTop_HN9_HDB09
+          children:
+          - tag: meta_attributes
+            attrs:
+              id: cln_SAPHanaTop_HN9_HDB09-meta_attributes
+            children:
+            - tag: nvpair
+              attrs:
+                name: clone-node-max
+                id: cln_SAPHanaTop_HN9_HDB09-meta_attributes-clone-node-max
+                value: '1'
+            - tag: nvpair
+              attrs:
+                name: interleave
+                id: cln_SAPHanaTop_HN9_HDB09-meta_attributes-interleave
+                value: 'true'
+          - tag: primitive
+            attrs:
+              class: ocf
+              id: rsc_SAPHanaTop_HN9_HDB09
+              provider: suse
+              type: SAPHanaTopology
+            children:
+            - tag: instance_attributes
+              attrs:
+                id: rsc_SAPHanaTop_HN9_HDB09-instance_attributes
+              children:
+              - tag: nvpair
+                attrs:
+                  name: SID
+                  id: rsc_SAPHanaTop_HN9_HDB09-instance_attributes-SID
+                  value: HN9
+              - tag: nvpair
+                attrs:
+                  name: InstanceNumber
+                  id: rsc_SAPHanaTop_HN9_HDB09-instance_attributes-InstanceNumber
+                  value: '09'
+            - tag: operations
+              children:
+              - tag: op
+                attrs:
+                  name: start
+                  id: rsc_SAPHanaTop_HN9_HDB09-start-0
+                  interval: '0'
+                  timeout: '600'
+              - tag: op
+                attrs:
+                  name: stop
+                  id: rsc_SAPHanaTop_HN9_HDB09-stop-0
+                  interval: '0'
+                  timeout: '300'
+              - tag: op
+                attrs:
+                  name: monitor
+                  id: rsc_SAPHanaTop_HN9_HDB09-monitor-50
+                  interval: '50'
+                  timeout: '600'
+        - tag: clone
+          attrs:
+            id: mst_SAPHanacon_HN9_HDB09
+          children:
+          - tag: meta_attributes
+            attrs:
+              id: mst_SAPHanacon_HN9_HDB09-meta_attributes
+            children:
+            - tag: nvpair
+              attrs:
+                name: clone-node-max
+                id: mst_SAPHanacon_HN9_HDB09-meta_attributes-clone-node-max
+                value: '1'
+            - tag: nvpair
+              attrs:
+                name: promotable
+                id: mst_SAPHanacon_HN9_HDB09-meta_attributes-promotable
+                value: 'true'
+            - tag: nvpair
+              attrs:
+                name: interleave
+                id: mst_SAPHanacon_HN9_HDB09-meta_attributes-interleave
+                value: 'true'
+            - tag: nvpair
+              attrs:
+                name: maintenance
+                id: mst_SAPHanacon_HN9_HDB09-meta_attributes-maintenance
+                value: 'false'
+          - tag: primitive
+            attrs:
+              class: ocf
+              id: rsc_SAPHanaCon_HN9_HDB09
+              provider: suse
+              type: SAPHanaController
+            children:
+            - tag: instance_attributes
+              attrs:
+                id: rsc_SAPHanaCon_HN9_HDB09-instance_attributes
+              children:
+              - tag: nvpair
+                attrs:
+                  name: SID
+                  id: rsc_SAPHanaCon_HN9_HDB09-instance_attributes-SID
+                  value: HN9
+              - tag: nvpair
+                attrs:
+                  name: InstanceNumber
+                  id: rsc_SAPHanaCon_HN9_HDB09-instance_attributes-InstanceNumber
+                  value: '09'
+              - tag: nvpair
+                attrs:
+                  name: PREFER_SITE_TAKEOVER
+                  id: rsc_SAPHanaCon_HN9_HDB09-instance_attributes-PREFER_SITE_TAKEOVER
+                  value: 'true'
+              - tag: nvpair
+                attrs:
+                  name: DUPLICATE_PRIMARY_TIMEOUT
+                  id: rsc_SAPHanaCon_HN9_HDB09-instance_attributes-DUPLICATE_PRIMARY_TIMEOUT
+                  value: '7200'
+              - tag: nvpair
+                attrs:
+                  name: AUTOMATED_REGISTER
+                  id: rsc_SAPHanaCon_HN9_HDB09-instance_attributes-AUTOMATED_REGISTER
+                  value: 'false'
+            - tag: meta_attributes
+              attrs:
+                id: rsc_SAPHanaCon_HN9_HDB09-meta_attributes
+              children:
+              - tag: nvpair
+                attrs:
+                  name: priority
+                  id: rsc_SAPHanaCon_HN9_HDB09-meta_attributes-priority
+                  value: '100'
+            - tag: operations
+              children:
+              - tag: op
+                attrs:
+                  name: start
+                  id: rsc_SAPHanaCon_HN9_HDB09-start-0
+                  interval: '0'
+                  timeout: '3600'
+              - tag: op
+                attrs:
+                  name: stop
+                  id: rsc_SAPHanaCon_HN9_HDB09-stop-0
+                  interval: '0'
+                  timeout: '3600'
+              - tag: op
+                attrs:
+                  name: promote
+                  id: rsc_SAPHanaCon_HN9_HDB09-promote-0
+                  interval: '0'
+                  timeout: '900'
+              - tag: op
+                attrs:
+                  name: demote
+                  id: rsc_SAPHanaCon_HN9_HDB09-demote-0
+                  interval: '0'
+                  timeout: '320'
+              - tag: op
+                attrs:
+                  name: monitor
+                  id: rsc_SAPHanaCon_HN9_HDB09-monitor-60
+                  interval: '60'
+                  role: Promoted
+                  timeout: '700'
+              - tag: op
+                attrs:
+                  name: monitor
+                  id: rsc_SAPHanaCon_HN9_HDB09-monitor-61
+                  interval: '61'
+                  role: Unpromoted
+                  timeout: '700'
+      - tag: constraints
+  crm_mon:
+    tag: crm_mon
+    attrs:
+      version: 2.1.5+20221208.a3f44794f-150500.6.14.4
+    children:
+    - tag: summary
+      children:
+      - tag: current_dc
+        attrs:
+          name: vmangi02
+          id: '2'
+      - tag: nodes_configured
+        attrs:
+          number: '2'
+      - tag: last_change
+        attrs:
+          time: Mon Jun 10 13:03:57 2024
+      - tag: resources_configured
+        attrs:
+          blocked: '0'
+          disabled: '0'
+          number: '6'
+      - tag: cluster_options
+        attrs:
+          stonith-enabled: 'true'
+    - tag: nodes
+      children:
+      - tag: node
+        attrs:
+          name: vmangi01
+          expected_up: 'true'
+          id: '1'
+          is_dc: 'false'
+          maintenance: 'false'
+          online: 'true'
+          pending: 'false'
+          resources_running: '4'
+          shutdown: 'false'
+          standby: 'false'
+          standby_onfail: 'false'
+          type: member
+          unclean: 'false'
+      - tag: node
+        attrs:
+          name: vmangi02
+          expected_up: 'true'
+          id: '2'
+          is_dc: 'true'
+          maintenance: 'false'
+          online: 'true'
+          pending: 'false'
+          resources_running: '2'
+          shutdown: 'false'
+          standby: 'false'
+          standby_onfail: 'false'
+          type: member
+          unclean: 'false'
+    - tag: resources
+      children:
+      - tag: resource
+        attrs:
+          active: 'true'
+          blocked: 'false'
+          failed: 'false'
+          failure_ignored: 'false'
+          id: stonith-sbd
+          managed: 'true'
+          nodes_running_on: '1'
+          orphaned: 'false'
+          resource_agent: stonith:external/sbd
+          role: Started
+        children:
+        - tag: node
+          attrs:
+            name: vmangi01
+            cached: 'true'
+            id: '1'
+      - tag: resource
+        attrs:
+          active: 'true'
+          blocked: 'false'
+          failed: 'false'
+          failure_ignored: 'false'
+          id: rsc_ip_HN9_HDB09
+          managed: 'true'
+          nodes_running_on: '1'
+          orphaned: 'false'
+          resource_agent: ocf::heartbeat:IPaddr2
+          role: Started
+        children:
+        - tag: node
+          attrs:
+            name: vmangi01
+            cached: 'true'
+            id: '1'
+      - tag: clone
+        attrs:
+          failed: 'false'
+          failure_ignored: 'false'
+          id: cln_SAPHanaTop_HN9_HDB09
+          managed: 'true'
+          multi_state: 'false'
+          unique: 'false'
+        children:
+        - tag: resource
+          attrs:
+            active: 'true'
+            blocked: 'false'
+            failed: 'false'
+            failure_ignored: 'false'
+            id: rsc_SAPHanaTop_HN9_HDB09
+            managed: 'true'
+            nodes_running_on: '1'
+            orphaned: 'false'
+            resource_agent: ocf::suse:SAPHanaTopology
+            role: Started
+          children:
+          - tag: node
+            attrs:
+              name: vmangi01
+              cached: 'true'
+              id: '1'
+        - tag: resource
+          attrs:
+            active: 'true'
+            blocked: 'false'
+            failed: 'false'
+            failure_ignored: 'false'
+            id: rsc_SAPHanaTop_HN9_HDB09
+            managed: 'true'
+            nodes_running_on: '1'
+            orphaned: 'false'
+            resource_agent: ocf::suse:SAPHanaTopology
+            role: Started
+          children:
+          - tag: node
+            attrs:
+              name: vmangi02
+              cached: 'true'
+              id: '2'
+      - tag: clone
+        attrs:
+          failed: 'false'
+          failure_ignored: 'false'
+          id: mst_SAPHanacon_HN9_HDB09
+          managed: 'true'
+          multi_state: 'true'
+          unique: 'false'
+        children:
+        - tag: resource
+          attrs:
+            active: 'true'
+            blocked: 'false'
+            failed: 'false'
+            failure_ignored: 'false'
+            id: rsc_SAPHanaCon_HN9_HDB09
+            managed: 'true'
+            nodes_running_on: '1'
+            orphaned: 'false'
+            resource_agent: ocf::suse:SAPHanaController
+            role: Master
+          children:
+          - tag: node
+            attrs:
+              name: vmangi01
+              cached: 'true'
+              id: '1'
+        - tag: resource
+          attrs:
+            active: 'true'
+            blocked: 'false'
+            failed: 'false'
+            failure_ignored: 'false'
+            id: rsc_SAPHanaCon_HN9_HDB09
+            managed: 'true'
+            nodes_running_on: '1'
+            orphaned: 'false'
+            resource_agent: ocf::suse:SAPHanaController
+            role: Slave
+          children:
+          - tag: node
+            attrs:
+              name: vmangi02
+              cached: 'true'
+              id: '2'
+    - tag: node_attributes
+      children:
+      - tag: node
+        attrs:
+          name: vmangi01
+        children:
+        - tag: attribute
+          attrs:
+            name: hana_hn9_clone_state
+            value: PROMOTED
+        - tag: attribute
+          attrs:
+            name: hana_hn9_roles
+            value: master1:master:worker:master
+        - tag: attribute
+          attrs:
+            name: hana_hn9_site
+            value: WDF
+        - tag: attribute
+          attrs:
+            name: hana_hn9_srah
+            value: '-'
+        - tag: attribute
+          attrs:
+            name: hana_hn9_version
+            value: 2.00.073.00
+        - tag: attribute
+          attrs:
+            name: hana_hn9_vhost
+            value: vmangi01
+        - tag: attribute
+          attrs:
+            name: master-rsc_SAPHanaCon_HN9_HDB09
+            value: '150'
+      - tag: node
+        attrs:
+          name: vmangi02
+        children:
+        - tag: attribute
+          attrs:
+            name: hana_hn9_clone_state
+            value: DEMOTED
+        - tag: attribute
+          attrs:
+            name: hana_hn9_roles
+            value: master1:master:worker:master
+        - tag: attribute
+          attrs:
+            name: hana_hn9_site
+            value: ROT
+        - tag: attribute
+          attrs:
+            name: hana_hn9_srah
+            value: '-'
+        - tag: attribute
+          attrs:
+            name: hana_hn9_version
+            value: 2.00.073.00
+        - tag: attribute
+          attrs:
+            name: hana_hn9_vhost
+            value: vmangi02
+        - tag: attribute
+          attrs:
+            name: master-rsc_SAPHanaCon_HN9_HDB09
+            value: '100'
+    - tag: node_history
+      children:
+      - tag: node
+        attrs:
+          name: vmangi01
+        children:
+        - tag: resource_history
+          attrs:
+            fail-count: '0'
+            id: stonith-sbd
+            migration-threshold: '5000'
+        - tag: resource_history
+          attrs:
+            fail-count: '0'
+            id: rsc_SAPHanaTop_HN9_HDB09
+            migration-threshold: '5000'
+        - tag: resource_history
+          attrs:
+            fail-count: '0'
+            id: rsc_ip_HN9_HDB09
+            migration-threshold: '5000'
+        - tag: resource_history
+          attrs:
+            fail-count: '0'
+            id: rsc_SAPHanaCon_HN9_HDB09
+            migration-threshold: '5000'
+      - tag: node
+        attrs:
+          name: vmangi02
+        children:
+        - tag: resource_history
+          attrs:
+            fail-count: '0'
+            id: rsc_SAPHanaTop_HN9_HDB09
+            migration-threshold: '5000'
+        - tag: resource_history
+          attrs:
+            fail-count: '0'
+            id: rsc_ip_HN9_HDB09
+            migration-threshold: '5000'
+        - tag: resource_history
+          attrs:
+            fail-count: '0'
+            id: rsc_SAPHanaCon_HN9_HDB09
+            migration-threshold: '5000'

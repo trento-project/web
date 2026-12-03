@@ -2,11 +2,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 export const availableHanaCluster = {
-  id: '469e7be5-4e20-5007-b044-c6f540a87493',
+  id: 'f39424aa-3dc0-5810-b6c9-b4327c7ea64e',
   name: 'hana_cluster_3',
   health: 'passing',
   sid: 'HDP',
-  systemID: '6c9208eb-a5bb-57ef-be5c-6422dedab602',
+  systemID: '70c9db22-3cda-579c-8ede-8871a4472b33',
   clusterType: 'HANA Scale Up',
   architectureType: 'Classic',
   provider: 'Azure',
@@ -258,12 +258,12 @@ export const availableHanaCluster = {
 };
 
 export const availableHanaClusterCostOpt = {
-  id: 'ee7ea205-d5cc-5bbd-a345-10cad2aae2d7',
+  id: '49aa601b-f4b8-5d1f-a10b-1c9ec375d36d',
   name: 'hana_cost_opt',
   sids: ['HDC', 'QAS'],
   systemID: [
-    '35fce256-f5c8-5f96-bb58-022d6d2729e7',
-    '57399859-155b-56f1-ae38-492283a8d758',
+    '80c578ae-b8db-5752-86a9-beb1041366a1',
+    '6c72cede-4721-511d-8b28-cf5526dad6e6',
   ],
   clusterType: 'HANA Scale Up Cost Opt.',
   architectureType: 'Classic',
@@ -288,10 +288,10 @@ export const availableHanaClusterCostOpt = {
 };
 
 export const availableAngiCluster = {
-  id: '69851bfe-5364-5ea8-93e1-cbe14268ccaf',
+  id: '1f3619a4-25db-5450-869d-b6e2f1b2ab33',
   name: 'hana_angi',
   sid: 'HN9',
-  systemID: '3daab481-1f21-5e32-84bc-0014bda8efdf',
+  systemID: '9b36ce52-1659-5bfe-9e20-d3500d7755b4',
   clusterType: 'HANA Scale Up',
   architectureType: 'Angi',
   provider: 'Azure',

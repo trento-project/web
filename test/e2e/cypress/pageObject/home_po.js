@@ -69,20 +69,20 @@ export const nwpHostsHealthIsMarkedAsStale = () =>
   nwpSystemHealthIconIsMarkedStale(/^hosts health/i);
 
 // API
+
+// Only the agent of the HANA primary host stops: web registers a database again
+// only from a non-secondary instance, so no other host of NWP brings it back.
 export const apiDeregisterSapSystemNwpHost = () =>
-  basePage.apiDeregisterHost(sapSystemNwp.hosts[4]);
+  basePage.stopAgentsAndDeregisterHosts([sapSystemNwp.hosts[4]]);
 
-export const startNwpSystemAgentsHeartbeat = () =>
-  basePage.startAgentsHeartbeat(sapSystemNwp.hosts);
+export const startNwpSystemAgents = () =>
+  cy.fleet.startAgent(sapSystemNwp.hosts);
 
-export const stopNwpApplicationInstanceAgentHeartbeat = () =>
-  basePage.stopAgentsHeartbeat([sapSystemNwp.hosts[2]]);
+export const stopNwpApplicationInstanceAgent = () =>
+  cy.fleet.stopAgent(sapSystemNwp.hosts[2]);
 
-export const stopNwpClusteredApplicationInstanceAgentHeartbeat = () =>
-  basePage.stopAgentsHeartbeat([sapSystemNwp.hosts[0]]);
+export const stopNwpClusteredApplicationInstanceAgent = () =>
+  cy.fleet.stopAgent(sapSystemNwp.hosts[0]);
 
-export const stopNwpClusteredDatabaseInstanceAgentHeartbeat = () =>
-  basePage.stopAgentsHeartbeat([sapSystemNwp.hosts[4]]);
-
-export const restoreNwpSystemData = () =>
-  basePage.loadScenario('sapsystem-NWP-restore');
+export const stopNwpClusteredDatabaseInstanceAgent = () =>
+  cy.fleet.stopAgent(sapSystemNwp.hosts[4]);

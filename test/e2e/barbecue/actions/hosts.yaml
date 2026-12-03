@@ -1,0 +1,224 @@
+# SPDX-FileCopyrightText: SUSE LLC
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+# Actions of the host specs: hosts_overview, host_details, saptune_details, about,
+# suse_multilinux_manager_overviews and activity_log. Every name starts with `hosts-`, so it
+# cannot clash with an action of another area or with barbecue's library.
+#
+# Each action sets the whole state that it describes, so a spec can run it in any order, and
+# twice, with two exceptions: `hosts-sap-instance-move` runs once after a reset, and
+# `hosts-saptune-services-disabled` needs saptune and its status on the host.
+
+# saptune is not installed on `host`: no package, no status.
+hosts-saptune-uninstalled:
+  - unset: { path: 'hosts[name={{ params.host }}].packages.saptune' }
+  - unset: { path: 'hosts[name={{ params.host }}].saptune' }
+
+# saptune 3.0.0 is installed on `host`. Web does not support that version, so it shows no
+# details. The agent finds no status, as saptune 3.0.0 has no JSON status.
+hosts-saptune-unsupported:
+  - set:
+      {
+        path: 'hosts[name={{ params.host }}].packages.saptune',
+        value: { version: '3.0.0' },
+      }
+  - unset: { path: 'hosts[name={{ params.host }}].saptune' }
+
+# saptune 3.1.0 is installed on `host` and tunes nothing: no solution, no note, not tuned.
+hosts-saptune-without-solution:
+  - set:
+      {
+        path: 'hosts[name={{ params.host }}].packages.saptune',
+        value: { version: '3.1.0' },
+      }
+  - set:
+      path: 'hosts[name={{ params.host }}].saptune'
+      value:
+        status:
+          '$schema': 'file:///usr/share/saptune/schemas/1.0/saptune_status.schema.json'
+          argv: 'saptune --format json status'
+          command: status
+          exit code: 4
+          messages: []
+          pid: 24623
+          publish time: '2023-04-24 12:41:56.612'
+          result:
+            Notes applied: []
+            Notes applied by Solution: []
+            Notes enabled: []
+            Notes enabled additionally: []
+            Notes enabled by Solution: []
+            Solution applied: []
+            Solution enabled: []
+            configured version: '3'
+            package version: '3.1.0'
+            remember message: "\nRegarding the tuning state of the system please use 'saptune note verify' for detailed information.\n\n"
+            services:
+              sapconf: []
+              saptune: [enabled, inactive]
+              tuned: []
+            staging:
+              Notes staged: []
+              Solutions staged: []
+              staging enabled: false
+            systemd system state: running
+            tuning state: not tuned
+            virtualization: oracle
+
+# saptune 3.1.0 on `host` has the solution NETWEAVER enabled and applied, with its six notes.
+# `tuning_state` is what saptune reports: `compliant`, `not compliant` or `not tuned`.
+hosts-saptune-netweaver:
+  - set:
+      {
+        path: 'hosts[name={{ params.host }}].packages.saptune',
+        value: { version: '3.1.0' },
+      }
+  - set:
+      path: 'hosts[name={{ params.host }}].saptune'
+      value:
+        status:
+          '$schema': 'file:///usr/share/saptune/schemas/1.0/saptune_status.schema.json'
+          argv: 'saptune --format json status'
+          command: status
+          exit code: 4
+          messages: []
+          pid: 24623
+          publish time: '2023-04-24 12:41:56.612'
+          result:
+            Notes applied:
+              ['941735', '1771258', '2578899', '2993054', '1656250', '900929']
+            Notes applied by Solution:
+              - Note list:
+                  [
+                    '941735',
+                    '1771258',
+                    '2578899',
+                    '2993054',
+                    '1656250',
+                    '900929',
+                  ]
+                Solution ID: NETWEAVER
+            Notes enabled:
+              ['941735', '1771258', '2578899', '2993054', '1656250', '900929']
+            Notes enabled additionally: []
+            Notes enabled by Solution:
+              - Note list:
+                  [
+                    '941735',
+                    '1771258',
+                    '2578899',
+                    '2993054',
+                    '1656250',
+                    '900929',
+                  ]
+                Solution ID: NETWEAVER
+            Solution applied:
+              - Solution ID: NETWEAVER
+                applied partially: false
+            Solution enabled: [NETWEAVER]
+            configured version: '3'
+            package version: '3.1.0'
+            remember message: "\nRegarding the tuning state of the system please use 'saptune note verify' for detailed information.\n\n"
+            services:
+              sapconf: []
+              saptune: [enabled, active]
+              tuned: []
+            staging:
+              Notes staged: []
+              Solutions staged: []
+              staging enabled: false
+            systemd system state: running
+            tuning state: '{{ params.tuning_state }}'
+            virtualization: oracle
+
+# The sapconf and tuned services of `host` are disabled and inactive.
+hosts-saptune-services-disabled:
+  - set:
+      {
+        path: 'hosts[name={{ params.host }}].saptune.status.result.services.sapconf',
+        value: [disabled, inactive],
+      }
+  - set:
+      {
+        path: 'hosts[name={{ params.host }}].saptune.status.result.services.tuned',
+        value: [disabled, inactive],
+      }
+
+# `host` runs on `provider` and the cloud gives no metadata: `aws`, `kvm`, `vmware`, `nutanix`
+# or any name that web does not know (`xen`).
+hosts-cloud-provider:
+  - unset: { path: 'hosts[name={{ params.host }}].cloud.metadata' }
+  - set:
+      {
+        path: 'hosts[name={{ params.host }}].cloud.provider',
+        value: '{{ params.provider }}',
+      }
+
+# `host` runs on AWS with these instance values: instance i-12345, account 123456, region
+# eu-west-1 (eu-west-1a), type t3.micro, one data disk (ebs1), AMI ami-12345, VPC vpc-12345.
+hosts-cloud-aws:
+  - set:
+      path: 'hosts[name={{ params.host }}].cloud.metadata'
+      value:
+        /latest/meta-data/: "ami-id\nblock-device-mapping/\nidentity-credentials/\ninstance-id\ninstance-type\nnetwork/\nplacement/"
+        /latest/meta-data/ami-id: ami-12345
+        /latest/meta-data/block-device-mapping/: "ami\nroot\nebs1"
+        /latest/meta-data/block-device-mapping/ami: /dev/sda1
+        /latest/meta-data/block-device-mapping/ebs1: sdc
+        /latest/meta-data/block-device-mapping/root: /dev/sda1
+        /latest/meta-data/identity-credentials/: ec2/
+        /latest/meta-data/identity-credentials/ec2/: info
+        /latest/meta-data/identity-credentials/ec2/info: { AccountId: '123456' }
+        /latest/meta-data/instance-id: i-12345
+        /latest/meta-data/instance-type: t3.micro
+        /latest/meta-data/network/: interfaces/
+        /latest/meta-data/network/interfaces/: macs/
+        /latest/meta-data/network/interfaces/macs/: 0a:00:00:00:00:01/
+        /latest/meta-data/network/interfaces/macs/0a:00:00:00:00:01/: vpc-id
+        /latest/meta-data/network/interfaces/macs/0a:00:00:00:00:01/vpc-id: vpc-12345
+        /latest/meta-data/placement/: "availability-zone\nregion"
+        /latest/meta-data/placement/availability-zone: eu-west-1a
+        /latest/meta-data/placement/region: eu-west-1
+  - set: { path: 'hosts[name={{ params.host }}].cloud.provider', value: aws }
+
+# `host` runs on GCP with these values: instance vmhana01, project 123456, zone
+# europe-west1-b, machine type n1-highmem-8, four disks, image
+# sles-15-sp1-sap-byos-v20220126, network `network`.
+hosts-cloud-gcp:
+  - set:
+      path: 'hosts[name={{ params.host }}].cloud.metadata'
+      value:
+        /computeMetadata/v1/:
+          instance:
+            name: vmhana01
+            disks:
+              - { deviceName: disk-0, index: 0 }
+              - { deviceName: disk-1, index: 1 }
+              - { deviceName: disk-2, index: 2 }
+              - { deviceName: disk-3, index: 3 }
+            image: projects/123456/global/images/sles-15-sp1-sap-byos-v20220126
+            machineType: projects/123456/machineTypes/n1-highmem-8
+            networkInterfaces:
+              - network: projects/123456/networks/network
+            zone: projects/123456/zones/europe-west1-b
+          project:
+            projectId: '123456'
+  - set: { path: 'hosts[name={{ params.host }}].cloud.provider', value: gcp }
+
+# The only instance of system `sid` on host `from` moves to host `to`: `to` runs it besides its
+# own instances, and `from` has no SAP system left. `instance` is the instance name (ASCS00),
+# `virtual_host` its virtual host name (sapnwdas). `to` must already have the system `sid`.
+# Run it once after a reset: a second run would add the instance again.
+hosts-sap-instance-move:
+  - append:
+      path: 'hosts[name={{ params.to }}].sap.systems[sid={{ params.sid }}].instances'
+      value: "{{ at(model, 'hosts[name=' ~ params.from ~ '].sap.systems[sid=' ~ params.sid ~ '].instances[name=' ~ params.instance ~ ']') }}"
+  - append:
+      path: 'hosts[name={{ params.to }}].sap.sapservices'
+      value: 'LD_LIBRARY_PATH=/usr/sap/{{ params.sid }}/{{ params.instance }}/exe:$LD_LIBRARY_PATH;export LD_LIBRARY_PATH;/usr/sap/{{ params.sid }}/{{ params.instance }}/exe/sapstartsrv pf=/usr/sap/{{ params.sid }}/SYS/profile/{{ params.sid }}_{{ params.instance }}_{{ params.virtual_host }} -D -u {{ params.sid | lower }}adm'
+  - unset:
+      {
+        path: 'hosts[name={{ params.from }}].sap.systems[sid={{ params.sid }}]',
+      }
+  - set: { path: 'hosts[name={{ params.from }}].sap.sapservices', value: [] }
+  - set: { path: 'hosts[name={{ params.from }}].sap_instances', value: [] }

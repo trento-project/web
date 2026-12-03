@@ -4,11 +4,7 @@
 import * as sapSystemsOverviewPage from '../pageObject/sap_systems_overview_po';
 
 context('SAP Systems Overview', () => {
-  before(() => {
-    sapSystemsOverviewPage.stopAgentsHeartbeat();
-    sapSystemsOverviewPage.waitForHeartbeatsExpired();
-    sapSystemsOverviewPage.preloadTestData();
-  });
+  before(() => cy.fleet.reset());
 
   beforeEach(() => {
     cy.clearAllSessionStorage();
@@ -65,7 +61,7 @@ context('SAP Systems Overview', () => {
     describe('JAVA system discovery', () => {
       beforeEach(() => {
         sapSystemsOverviewPage.tableDisplaysExpectedAmountOfSystems(3);
-        sapSystemsOverviewPage.loadJavaScenario();
+        sapSystemsOverviewPage.startJavaSystem();
       });
 
       after(() => sapSystemsOverviewPage.apiDeregisterJavaSystems());
@@ -152,12 +148,13 @@ context('SAP Systems Overview', () => {
   });
 
   describe('Health and statuses are updated', () => {
-    beforeEach(() => sapSystemsOverviewPage.restoreNwdHost());
-
+    // A SAP system shows the worst health of its instances, and each status
+    // test changes a different instance. In this order each status still wins
+    // over the ones before it, so the tests need no reset between them.
     ['GREEN', 'YELLOW', 'RED', 'GRAY'].forEach((status, index) => {
       it(`should have expected health in SAP system and instance when a ${status} status is received`, () => {
         sapSystemsOverviewPage.expandNwdSapSystem();
-        sapSystemsOverviewPage.loadScenario(`sap-systems-overview-${status}`);
+        sapSystemsOverviewPage.nwdInstanceReportsStatus(status);
         sapSystemsOverviewPage.instanceHasItsStatusCorrectlyUpdated(
           status,
           index
@@ -165,38 +162,43 @@ context('SAP Systems Overview', () => {
       });
     });
 
-    it('should have RED health in SAP system when HANA instance with RED status is received', () => {
-      sapSystemsOverviewPage.expandNwdSapSystem();
-      sapSystemsOverviewPage.loadScenario('sap-systems-overview-hana-RED');
-      sapSystemsOverviewPage.sapSystemHealthChangesToRedAsExpected();
+    describe('HANA instance', () => {
+      // The GRAY instance of the previous test would make the system health unknown.
+      before(() => cy.fleet.reset());
+
+      it('should have RED health in SAP system when HANA instance with RED status is received', () => {
+        sapSystemsOverviewPage.expandNwdSapSystem();
+        sapSystemsOverviewPage.hddPrimaryReportsRedStatus();
+        sapSystemsOverviewPage.sapSystemHealthChangesToRedAsExpected();
+      });
     });
   });
 
   describe('SAP diagnostics agent', () => {
     it('should skip SAP diagnostics agent discovery visualization', () => {
-      sapSystemsOverviewPage.loadScenario('sap-systems-overview-DAA');
+      sapSystemsOverviewPage.startSapDiagnosticsAgent();
       sapSystemsOverviewPage.sapDiagnosticsAgentDiscoveryVisualizationIsSkipped();
     });
   });
 
   describe('Move application instance', () => {
     beforeEach(() => {
-      sapSystemsOverviewPage.revertMovedScenario();
+      cy.fleet.reset();
       sapSystemsOverviewPage.systemNwdIsVisible();
       sapSystemsOverviewPage.expandSystemToRemove();
     });
 
     it('should move a clustered application instance', () => {
-      sapSystemsOverviewPage.loadMovedScenario();
+      sapSystemsOverviewPage.moveClusteredApplicationInstance();
       sapSystemsOverviewPage.systemApplicationLayerRowsAreTheExpected(4);
       sapSystemsOverviewPage.movedSystemIsNotDisplayed();
     });
 
     it('should register a new instance with an already existing instance number, when the application instance is not clustered', () => {
       sapSystemsOverviewPage.cleanUpButtonIsNotDisplayed();
-      sapSystemsOverviewPage.loadNotMovedScenario();
+      sapSystemsOverviewPage.installApplicationInstanceOnAnotherHost();
       sapSystemsOverviewPage.systemApplicationLayerRowsAreTheExpected(5);
-      sapSystemsOverviewPage.revertNotMovedScenario();
+      sapSystemsOverviewPage.uninstallApplicationInstanceFromAnotherHost();
       sapSystemsOverviewPage.cleanUpButtonIsDisplayed();
       sapSystemsOverviewPage.deregisterInstance();
     });
@@ -223,12 +225,12 @@ context('SAP Systems Overview', () => {
 
     describe('Restore deregistered host', () => {
       beforeEach(() => {
-        sapSystemsOverviewPage.restoreNwdHost();
+        sapSystemsOverviewPage.startNwdSystemAgents();
         sapSystemsOverviewPage.apiDeregisterNwdInstances();
       });
 
       it('should show host registered again after restoring it', () => {
-        sapSystemsOverviewPage.restoreNwdHost();
+        sapSystemsOverviewPage.startNwdSystemAgents();
         sapSystemsOverviewPage.sapSystemNwdIsDisplayed();
       });
     });
@@ -236,23 +238,21 @@ context('SAP Systems Overview', () => {
 
   describe('Instance deregistration', () => {
     beforeEach(() => {
-      sapSystemsOverviewPage.restoreNwdHost();
+      cy.fleet.reset();
       sapSystemsOverviewPage.sapSystemNwdIsDisplayed();
       sapSystemsOverviewPage.expandNwdSapSystem();
     });
 
-    after(() => sapSystemsOverviewPage.restoreNwdHost());
-
     it('should mark an instance as absent and restore it as present on received respective discovery messages', () => {
-      sapSystemsOverviewPage.loadAbsentInstanceScenario();
+      sapSystemsOverviewPage.markNwdInstance01Absent();
       sapSystemsOverviewPage.nwdInstance01CleanUpButtonIsVisible();
-      sapSystemsOverviewPage.loadPresentInstanceScenario();
+      sapSystemsOverviewPage.markNwdInstance01Present();
       sapSystemsOverviewPage.nwdInstance01CleanUpButtonIsNotVisible();
     });
 
     it('should deregister an application instance', () => {
       sapSystemsOverviewPage.systemApplicationLayerRowsAreTheExpected(4);
-      sapSystemsOverviewPage.loadAbsentInstanceScenario();
+      sapSystemsOverviewPage.markNwdInstance01Absent();
       sapSystemsOverviewPage.clickNwdInstance01CleanUpButton();
       sapSystemsOverviewPage.clickCleanUpModalConfirmationButton();
       sapSystemsOverviewPage.systemApplicationLayerRowsAreTheExpected(3);
@@ -260,7 +260,7 @@ context('SAP Systems Overview', () => {
 
     it('should deregister the SAP system after deregistering an absent messageserver', () => {
       sapSystemsOverviewPage.systemNwdIsVisible();
-      sapSystemsOverviewPage.loadAbsentMessageServerInstance();
+      sapSystemsOverviewPage.markNwdMessageServerAbsent();
       sapSystemsOverviewPage.clickNwdInstance00CleanUpButton();
       sapSystemsOverviewPage.clickCleanUpModalConfirmationButton();
       sapSystemsOverviewPage.systemNwdIsNotDisplayed();
@@ -268,45 +268,36 @@ context('SAP Systems Overview', () => {
   });
 
   describe('Stale data', () => {
-    before(() => {
-      sapSystemsOverviewPage.startAllSapSystemsAgentsHeartbeat();
-      sapSystemsOverviewPage.visit();
-    });
+    before(() => cy.fleet.reset());
 
     beforeEach(() => sapSystemsOverviewPage.expandNwdSapSystem());
 
-    after(() => sapSystemsOverviewPage.stopAgentsHeartbeat());
-
     it('should mark SAP system data as stale when an agent composing the system stops reporting', () => {
-      sapSystemsOverviewPage.stopNwdSystemAgentHeartbeat();
+      sapSystemsOverviewPage.stopNwdSystemAgent();
       sapSystemsOverviewPage.nwdSystemDataIsMarkedAsStale();
       sapSystemsOverviewPage.nwdSystemInstanceRowIsMarkedAsStale();
     });
 
     it('should mark SAP system data as sync when the agent starts reporting data again', () => {
-      sapSystemsOverviewPage.startNwdSystemAgentHeartbeat();
-      sapSystemsOverviewPage.loadPresentInstanceScenario();
+      sapSystemsOverviewPage.startNwdSystemAgent();
       sapSystemsOverviewPage.nwdSystemDataIsMarkedInSync();
       sapSystemsOverviewPage.nwdSystemInstanceRowIsMarkedInSync();
     });
 
     it('should mark SAP system data as stale when an agent with a database instance composing the system stops reporting', () => {
-      sapSystemsOverviewPage.stopHddDatabaseAgentHeartbeat();
+      sapSystemsOverviewPage.stopHddDatabaseAgent();
       sapSystemsOverviewPage.nwdSystemDataIsMarkedAsStale();
       sapSystemsOverviewPage.hddDatabaseInstanceRowIsMarkedAsStale();
     });
 
     it('should mark SAP system data as sync when the agent with a database instance starts reporting data again', () => {
-      sapSystemsOverviewPage.startHddDatabaseAgentHeartbeat();
-      sapSystemsOverviewPage.markHddDatabaseAsPresent();
+      sapSystemsOverviewPage.startHddDatabaseAgent();
       sapSystemsOverviewPage.nwdSystemDataIsMarkedInSync();
       sapSystemsOverviewPage.hddDatabaseInstanceRowIsMarkedInSync();
     });
   });
 
   describe('Forbidden actions', () => {
-    before(() => sapSystemsOverviewPage.restoreNwdHost());
-
     beforeEach(() => {
       sapSystemsOverviewPage.apiRemoveAllSapSystemsTags();
       sapSystemsOverviewPage.apiSetTagNwdSystem();
@@ -336,7 +327,7 @@ context('SAP Systems Overview', () => {
 
     describe('Application instance clean up', () => {
       beforeEach(() =>
-        sapSystemsOverviewPage.loadAppCleanUpPermissionsScenario()
+        sapSystemsOverviewPage.prepareApplicationInstanceCleanUp()
       );
 
       it('should forbid application instance clean up', () => {
@@ -358,7 +349,7 @@ context('SAP Systems Overview', () => {
 
     describe('Database instance clean up', () => {
       before(() => {
-        sapSystemsOverviewPage.loadDatabaseCleanUpPermissionsScenario();
+        sapSystemsOverviewPage.prepareDatabaseInstanceCleanUp();
       });
 
       it('should forbid database instance cleanUp', () => {

@@ -1,0 +1,503 @@
+# SPDX-FileCopyrightText: SUSE LLC
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+# Imported by `barbecue import` from the photofinish fixture folder sap-system-java. Import it
+# again rather than edit it by hand.
+#
+# Each host keeps the agent ID of its fixture (agent.force_id) and holds the inputs that agent
+# 3.2.0 reads. `barbecue roundtrip --fixture <folder>` compares the payloads of the real agent
+# with the fixtures.
+#
+# The identities are pinned: the scenario holds every value that the agent hashes into an ID
+# (agent.force_id and machine_id of each host, authkey_hex of each cluster, the landscape_id and
+# the profile of each SAP system). barbecue up, barbecue photofinish and collector specs keep
+# them, and ids.yaml maps each fixture ID to the ID that the fake hosts send and web shows, and
+# lists the differences that the round-trip expects. A spec on a Trento server gets identities
+# from its salt instead, unless it says identities: fixed.
+#
+# Not invertible, so ids.yaml maps them and the round-trip compares them through it:
+# - sap_system_discovery $[*].Id of a database: the MD5 of the landscape id in nameserver.ini
+#  (internal/core/sapsystem/sapsystem.go getUniqueIDHana). The import writes the fixture Id as
+#  the landscape id, so the hosts of one database share one Id.
+# - sap_system_discovery $[*].Id of an application: the MD5 of the sappfpar output. sappfpar
+#  prints the eight profile values of DEFAULT.PFL; the Ids that it does not give are listed
+#  below.
+# - vmnwjava01 sap_system_discovery $[0].Id: the MD5 of the sappfpar output, which used values
+#  that DEFAULT.PFL does not hold, so the preimage is not known
+
+name: sap-system-java
+hosts:
+- name: vmnwjava01
+  ip: 172.31.0.11
+  machine_id: a18a203d4f2f4d21b9a5e300a9c5eeee
+  sap_instances:
+  - '80'
+  - '81'
+  agent:
+    force_id: a18a203d-4f2f-4d21-b9a5-e300a9c5eeee
+  hardware:
+    cpus: 2
+    memory_mb: 7888
+    sockets: 1
+  os:
+    release:
+      CPE_NAME: cpe:/o:suse:sles:15:sp5
+      ID: sles
+      ID_LIKE: suse
+      NAME: SLES
+      PRETTY_NAME: SUSE Linux Enterprise Server 15 SP5
+      VERSION: 15-SP5
+      VERSION_ID: '15.5'
+  network:
+    addresses:
+    - 10.23.0.6/24
+    hosts:
+    - ip: 10.23.0.6
+      names:
+      - vmnwjava01.ax.internal.cloudapp.net
+      - vmnwjava01
+    - ip: 10.17.0.4
+      names:
+      - hana-db
+  units:
+    pacemaker.service:
+      unit_file_state: enabled
+  cloud:
+    metadata:
+      /metadata/instance:
+        compute:
+          name: vmnwjava01
+          azEnvironment: AzurePublicCloud
+          isHostCompatibilityLayerVm: 'true'
+          location: westeurope
+          offer: sles-sap-15-sp5-byos
+          osProfile:
+            adminUsername: cloudadmin
+            computerName: vmnwjava01
+            disablePasswordAuthentication: 'true'
+          osType: Linux
+          plan: {}
+          platformFaultDomain: '0'
+          platformUpdateDomain: '0'
+          provider: Microsoft.Compute
+          publisher: suse
+          resourceGroupName: java-system
+          resourceId: /subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/java-system/providers/Microsoft.Compute/virtualMachines/vmnwjava01
+          securityProfile:
+            secureBootEnabled: 'true'
+            virtualTpmEnabled: 'true'
+          sku: gen2
+          storageProfile:
+            imageReference:
+              offer: sles-sap-15-sp5-byos
+              publisher: suse
+              sku: gen2
+              version: latest
+            osDisk:
+              name: vmnwjava01_OsDisk_1
+              caching: ReadWrite
+              createOption: FromImage
+              diffDiskSettings:
+                option: ''
+              diskSizeGB: '30'
+              encryptionSettings:
+                enabled: 'false'
+              image:
+                uri: ''
+              managedDisk:
+                id: /subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/java-system/providers/Microsoft.Compute/disks/vmnwjava01_OsDisk_1
+                storageAccountType: Premium_LRS
+              osType: Linux
+              vhd:
+                uri: ''
+              writeAcceleratorEnabled: 'false'
+          subscriptionId: 00000000-0000-0000-0000-000000000000
+          tags: ''
+          version: 2024.05.08
+          vmId: 4c94f16f-9028-4d76-9dc6-6c7894307420
+          vmSize: Standard_D2s_v3
+        network:
+          interface:
+          - ipv4:
+              ipAddress:
+              - privateIpAddress: 10.23.0.6
+              subnet:
+              - address: 10.23.0.0
+                prefix: '24'
+            ipv6: {}
+            macAddress: AEE47C8D414E
+    provider: azure
+  subscription:
+    products:
+    - arch: x86_64
+      expires_at: 2025-03-01 07:00:20 UTC
+      identifier: SLES_SAP
+      starts_at: 2021-10-18 06:23:46 UTC
+      status: Registered
+      subscription_status: ACTIVE
+      type: internal
+      version: '15.5'
+    - arch: x86_64
+      expires_at: 2025-03-01 07:00:20 UTC
+      identifier: sle-ha
+      starts_at: 2021-10-18 06:23:46 UTC
+      status: Registered
+      subscription_status: ACTIVE
+      type: internal
+      version: '15.5'
+    - arch: x86_64
+      identifier: sle-module-basesystem
+      status: Registered
+      version: '15.5'
+    - arch: x86_64
+      identifier: sle-module-containers
+      status: Not Registered
+      version: '15.5'
+    - arch: x86_64
+      identifier: sle-module-desktop-applications
+      status: Registered
+      version: '15.5'
+    - arch: x86_64
+      identifier: sle-module-development-tools
+      status: Not Registered
+      version: '15.5'
+    - arch: x86_64
+      identifier: sle-module-public-cloud
+      status: Not Registered
+      version: '15.5'
+    - arch: x86_64
+      identifier: sle-module-sap-applications
+      status: Registered
+      version: '15.5'
+    - arch: x86_64
+      identifier: sle-module-server-applications
+      status: Registered
+      version: '15.5'
+    - arch: x86_64
+      identifier: sle-module-python3
+      status: Registered
+      version: '15.5'
+  packages:
+    saptune:
+      version: 3.1.2
+  saptune:
+    status:
+      $schema: file:///usr/share/saptune/schemas/1.0/saptune_status.schema.json
+      argv: saptune --format json status
+      command: status
+      exit code: 0
+      messages:
+      - message: |
+          ini.go:310: block device related section settings detected: Traversing all block devices can take a considerable amount of time.
+        priority: NOTICE
+      pid: 31089
+      publish time: 2024-06-12 15:28:31.640
+      result:
+        Notes applied:
+        - '941735'
+        - '1771258'
+        - '2578899'
+        - '2993054'
+        - '1656250'
+        - '900929'
+        Notes applied by Solution:
+        - Note list:
+          - '941735'
+          - '1771258'
+          - '2578899'
+          - '2993054'
+          - '1656250'
+          - '900929'
+          Solution ID: NETWEAVER
+        Notes enabled:
+        - '941735'
+        - '1771258'
+        - '2578899'
+        - '2993054'
+        - '1656250'
+        - '900929'
+        Notes enabled additionally: []
+        Notes enabled by Solution:
+        - Note list:
+          - '941735'
+          - '1771258'
+          - '2578899'
+          - '2993054'
+          - '1656250'
+          - '900929'
+          Solution ID: NETWEAVER
+        Solution applied:
+        - Solution ID: NETWEAVER
+          applied partially: false
+        Solution enabled:
+        - NETWEAVER
+        configured version: '3'
+        package version: 3.1.2
+        remember message: |2+
+
+
+        services:
+          sapconf:
+          - disabled
+          - inactive
+          saptune:
+          - enabled
+          - active
+          tuned:
+          - disabled
+          - inactive
+        staging:
+          Notes staged: []
+          Solutions staged: []
+          staging enabled: false
+        systemd system state: running
+        tuning state: compliant
+        virtualization: microsoft
+  sap:
+    systems:
+    - sid: NWJ
+      profile:
+        OS_UNICODE: uc
+        SAPDBHOST: hana-db
+        SAPGLOBALHOST: hsonwjava
+        SAPSYSTEMNAME: NWJ
+        dbs/hdb/dbname: HTJ
+        icm/HTTP/mod_0: PREFIX=/,FILE=$(DIR_GLOBAL)/security/data/icm_filter_rules.txt
+        j2ee/dbhost: hana-db
+        j2ee/dbname: HTJ
+        j2ee/dbschema: SAPJAVA1
+        j2ee/dbtype: hdb
+        j2ee/ms/port: '3981'
+        j2ee/scs/host: hsonwjava
+        j2ee/scs/system: '81'
+        service/protectedwebmethods: SDEFAULT
+        system/type: J2EE
+      instances:
+      - name: J80
+        properties:
+        - property: Process List
+          propertytype: NodeWebmethod
+          value: GetProcessList
+        - property: Access Points
+          propertytype: NodeWebmethod
+          value: GetAccessPointList
+        - property: Parameter Documentation
+          propertytype: NodeURL
+          value: http://hsonwjava:58013/sapparamEN.html
+        - property: Kernel Update
+          propertytype: NodeURL
+          value: https://launchpad.support.sap.com/#/softwarecenter/template/products/_APP=00200682500000001943&_EVENT=DISPHIER&HEADER=Y&FUNCTIONBAR=N&EVENT=TREE&NE=NAVIGATE&ENR=73554900100200005858&V=MAINT
+        - property: Current Status
+          propertytype: NodeWebmethod
+          value: GetAlertTree
+        - property: Open Alerts
+          propertytype: NodeWebmethod
+          value: GetAlertTree
+        - property: Syslog
+          propertytype: NodeWebmethod
+          value: ABAPReadSyslog
+        - property: Queue Statistic
+          propertytype: NodeWebmethod
+          value: GetQueueStatistic
+        - property: J2EE Process Table
+          propertytype: NodeWebmethod
+          value: J2EEGetProcessList2,J2EEGetProcessList
+        - property: J2EE Components
+          propertytype: NodeWebmethod
+          value: J2EEGetComponentList
+        - property: J2EE Caches
+          propertytype: NodeWebmethod
+          value: J2EEGetCacheStatistic2,J2EEGetCacheStatistic
+        - property: J2EE Threads
+          propertytype: NodeWebmethod
+          value: J2EEGetThreadList2,J2EEGetThreadList
+        - property: J2EE Sessions
+          propertytype: NodeWebmethod
+          value: J2EEGetWebSessionList2,J2EEGetWebSessionList,J2EEGetSessionList
+        - property: J2EE EJB Sessions
+          propertytype: NodeWebmethod
+          value: J2EEGetEJBSessionList
+        - property: J2EE Remote Objects
+          propertytype: NodeWebmethod
+          value: J2EEGetRemoteObjectList
+        - property: J2EE Aliases
+          propertytype: NodeWebmethod
+          value: J2EEGetApplicationAliasList
+        - property: J2EE Shared Table Info
+          propertytype: NodeWebmethod
+          value: J2EEGetSharedTableInfo
+        - property: J2EE GC History
+          propertytype: NodeWebmethod
+          value: J2EEGetVMGCHistory2,J2EEGetVMGCHistory
+        - property: J2EE Heap Memory
+          propertytype: NodeWebmethod
+          value: J2EEGetVMHeapInfo
+        - property: ICM
+          propertytype: NodeURL
+          value: HTTP://hsonwjava:58000/sap/admin/public/index.html
+        - property: ICM Threads
+          propertytype: NodeWebmethod
+          value: ICMGetThreadList
+        - property: ICM Connections
+          propertytype: NodeWebmethod
+          value: ICMGetConnectionList
+        - property: ICM Cache
+          propertytype: NodeWebmethod
+          value: ICMGetCacheEntries
+        - property: ICM Proxy Connections
+          propertytype: NodeWebmethod
+          value: ICMGetProxyConnectionList
+        - property: Protected Webmethods
+          propertytype: Attribute
+          value: ABAPAcknowledgeAlerts,ABAPCheckRFCDestinations,ABAPGetComponentList,ABAPGetSystemWPTable,ABAPGetWPTable,ABAPReadRawSyslog,ABAPReadSyslog,ABAPSetServerInactive,AnalyseLogFiles,Bootstrap,CheckParameter,CheckPSE,CheckUpdateSystem,ConfigureLogFileList,CreatePSECredential,CreateSnapshot,DeletePSE,DeleteSnapshots,EnqGetLockTable,EnqGetStatistic,EnqRemoveLocks,EnqRemoveUserLocks,GetAccessPointList,GetAlerts,GetAlertTree,GetCallstack,GetEnvironment,GetLogFileList,GetProcessParameter,GetQueueStatistic,GetStartProfile,GetSystemUpdateList,GetTraceFile,GetVersionInfo,GWCancelConnections,GWDeleteClients,GWDeleteConnections,GWGetConnectionList,GWGetClientList,HACheckConfig,HACheckFailoverConfig,HACheckMaintenanceMode,HAFailoverToNode,HAGetFailoverConfig,HASetMaintenanceMode,ICMGetCacheEntries,ICMGetConnectionList,ICMGetProxyConnectionList,ICMGetThreadList,InstanceStart,InstanceStop,J2EEControlCluster,J2EEControlComponents,J2EEControlProcess,J2EEDisableDbgSession,J2EEEnableDbgSession,J2EEGetApplicationAliasList,J2EEGetCacheStatistic,J2EEGetCacheStatistic2,J2EEGetClusterMsgList,J2EEGetComponentList,J2EEGetEJBSessionList,J2EEGetProcessList,J2EEGetProcessList2,J2EEGetRemoteObjectList,J2EEGetSessionList,J2EEGetSharedTableInfo,J2EEGetThreadCallStack,J2EEGetThreadList,J2EEGetThreadList2,J2EEGetThreadTaskStack,J2EEGetVMGCHistory,J2EEGetVMGCHistory2,J2EEGetVMHeapInfo,J2EEGetWebSessionList,J2EEGetWebSessionList2,ListConfigFiles,ListDeveloperTraces,ListLogFiles,ListSnapshots,OSExecute,ParameterValue,ReadConfigFile,ReadDeveloperTrace,ReadLogFile,ReadSnapshot,RestartInstance,RestartService,RestartSystem,SendSignal,SetProcessParameter,SetProcessParameter2,ShmDetach,Shutdown,Start,StartBypassHA,StartSystem,Stop,StopBypassHA,StopService,StopSystem,StorePSE,UpdateInstancePSE,UpdateSCSInstance,UpdateSystem,UpdateSystemPKI,WebDispGetServerList,WebDispGetGroupList,WebDispGetVirtHostList,WebDispGetUrlPrefixList,GetAgentConfig,GetListOfMaByCusGrp,GetMcInLocalMs,GetMtesByRequestTable,GetMtListByMtclass,InfoGetTree,MscCustomizeWrite,MscDeleteLines,MscReadCache,MsGetLocalMsInfo,MsGetMteclsInLocalMs,MtChangeStatus,MtCustomizeWrite,MtDbsetToWpsetByTid,MtDestroyMarkNTry,MteGetByToolRunstatus,MtGetAllToCust,MtGetAllToolsToSet,MtGetMteinfo,MtGetTidByName,MtRead,MtReset,PerfCustomizeWrite,PerfRead,PerfReadSmoothData,ReadDirectory,ReadFile,ReadProfileParameters,ReferenceRead,Register,RequestLogonFile,SnglmgsCustomizeWrite,SystemObjectSetValue,TextAttrRead,ToolGetEffective,ToolSet,ToolSetRuntimeStatus,TriggerDataCollection,Unregister,UtilAlChangeStatus,UtilMtGetAidByTid,UtilMtGetTreeLocal,UtilMtReadAll,UtilReadRawalertByAid,UtilSnglmsgReadRawdata
+        - property: StartPriority
+          propertytype: Attribute
+          value: '3'
+        - property: SAPSYSTEM
+          propertytype: Attribute
+          value: '80'
+        - property: SAPSYSTEMNAME
+          propertytype: Attribute
+          value: NWJ
+        - property: SAPLOCALHOST
+          propertytype: Attribute
+          value: hsonwjava
+        - property: INSTANCE_NAME
+          propertytype: Attribute
+          value: J80
+        - property: IGS
+          propertytype: NodeURL
+          value: http://hsonwjava:48080
+        - property: Webmethods
+          propertytype: Attribute
+          value: Start,InstanceStart,StartBypassHA,Bootstrap,Stop,InstanceStop,StopBypassHA,Shutdown,ParameterValue,GetProcessList,GetStartProfile,GetTraceFile,GetAlertTree,GetAlerts,RestartService,StopService,GetEnvironment,ListDeveloperTraces,ReadDeveloperTrace,RestartInstance,SendSignal,GetVersionInfo,GetQueueStatistic,GetInstanceProperties,OSExecute,ReadLogFile,AnalyseLogFiles,ListLogFiles,GetAccessPointList,GetSystemInstanceList,GetSystemUpdateList,StartSystem,StopSystem,RestartSystem,UpdateSystem,UpdateSCSInstance,CheckUpdateSystem,AccessCheck,GetProcessParameter,SetProcessParameter,SetProcessParameter2,CheckParameter,ShmDetach,GetNetworkId,GetSecNetworkId,RequestLogonFile,CreateSnapshot,ReadSnapshot,ListSnapshots,DeleteSnapshots,GetCallstack,ABAPReadSyslog,ABAPReadRawSyslog,ABAPGetWPTable,ABAPAcknowledgeAlerts,ABAPGetComponentList,ABAPCheckRFCDestinations,ABAPGetSystemWPTable,ABAPSetServerInactive,J2EEGetProcessList,J2EEGetProcessList2,J2EEControlProcess,J2EEGetThreadList,J2EEGetThreadList2,J2EEGetThreadCallStack,J2EEGetThreadTaskStack,J2EEGetSessionList,J2EEGetWebSessionList,J2EEGetWebSessionList2,J2EEGetCacheStatistic,J2EEGetCacheStatistic2,J2EEGetApplicationAliasList,J2EEGetVMGCHistory,J2EEGetVMGCHistory2,J2EEGetVMHeapInfo,J2EEGetEJBSessionList,J2EEGetRemoteObjectList,J2EEGetClusterMsgList,J2EEGetSharedTableInfo,J2EEGetComponentList,J2EEControlComponents,ICMGetThreadList,ICMGetConnectionList,ICMGetCacheEntries,ICMGetProxyConnectionList,WebDispGetServerList,WebDispGetGroupList,WebDispGetVirtHostList,WebDispGetUrlPrefixList,EnqGetLockTable,EnqRemoveLocks,EnqRemoveUserLocks,EnqGetStatistic,GWCancelConnections,GWDeleteClients,GWDeleteConnections,GWGetConnectionList,GWGetClientList,UpdateSystemPKI,UpdateInstancePSE,StorePSE,DeletePSE,CheckPSE,HACheckConfig,HACheckFailoverConfig,HAGetFailoverConfig,HAFailoverToNode,HASetMaintenanceMode,HACheckMaintenanceMode,ListConfigFiles,ReadConfigFile
+        processes:
+        - name: jstart
+          description: J2EE Server
+          dispstatus: SAPControl-GREEN
+          elapsedtime: 1:30:27
+          pid: 22698
+          starttime: 2024 06 12 14:01:33
+          textstatus: All processes running
+        - name: igswd_mt
+          description: IGS Watchdog
+          dispstatus: SAPControl-GREEN
+          elapsedtime: 1:30:27
+          pid: 22699
+          starttime: 2024 06 12 14:01:33
+          textstatus: Running
+        system_instances:
+        - currentInstance: false
+          dispstatus: SAPControl-GREEN
+          features: GATEWAY|MESSAGESERVER|ENQUE
+          hostname: hsonwjava
+          httpPort: 58113
+          httpsPort: 58114
+          instanceNr: 81
+          startPriority: '1'
+        - currentInstance: true
+          dispstatus: SAPControl-GREEN
+          features: J2EE|IGS
+          hostname: hsonwjava
+          httpPort: 58013
+          httpsPort: 58014
+          instanceNr: 80
+          startPriority: '3'
+      - name: SCS81
+        properties:
+        - property: Process List
+          propertytype: NodeWebmethod
+          value: GetProcessList
+        - property: Access Points
+          propertytype: NodeWebmethod
+          value: GetAccessPointList
+        - property: Parameter Documentation
+          propertytype: NodeURL
+          value: http://hsonwjava:58113/sapparamEN.html
+        - property: Kernel Update
+          propertytype: NodeURL
+          value: https://launchpad.support.sap.com/#/softwarecenter/template/products/_APP=00200682500000001943&_EVENT=DISPHIER&HEADER=Y&FUNCTIONBAR=N&EVENT=TREE&NE=NAVIGATE&ENR=73554900100200005858&V=MAINT
+        - property: Syslog
+          propertytype: NodeWebmethod
+          value: ABAPReadSyslog
+        - property: J2EE Cluster Messages
+          propertytype: NodeWebmethod
+          value: J2EEGetClusterMsgList
+        - property: Enque Locks
+          propertytype: NodeWebmethod
+          value: EnqGetLockTable
+        - property: Enque Statistic
+          propertytype: NodeWebmethod
+          value: EnqGetStatistic
+        - property: Gateway Connections
+          propertytype: NodeWebmethod
+          value: GWGetConnectionList
+        - property: Gateway Clients
+          propertytype: NodeWebmethod
+          value: GWGetClientList
+        - property: Protected Webmethods
+          propertytype: Attribute
+          value: ABAPAcknowledgeAlerts,ABAPCheckRFCDestinations,ABAPGetComponentList,ABAPGetSystemWPTable,ABAPGetWPTable,ABAPReadRawSyslog,ABAPReadSyslog,ABAPSetServerInactive,AnalyseLogFiles,Bootstrap,CheckParameter,CheckPSE,CheckUpdateSystem,ConfigureLogFileList,CreatePSECredential,CreateSnapshot,DeletePSE,DeleteSnapshots,EnqGetLockTable,EnqGetStatistic,EnqRemoveLocks,EnqRemoveUserLocks,GetAccessPointList,GetAlerts,GetAlertTree,GetCallstack,GetEnvironment,GetLogFileList,GetProcessParameter,GetQueueStatistic,GetStartProfile,GetSystemUpdateList,GetTraceFile,GetVersionInfo,GWCancelConnections,GWDeleteClients,GWDeleteConnections,GWGetConnectionList,GWGetClientList,HACheckConfig,HACheckFailoverConfig,HACheckMaintenanceMode,HAFailoverToNode,HAGetFailoverConfig,HASetMaintenanceMode,ICMGetCacheEntries,ICMGetConnectionList,ICMGetProxyConnectionList,ICMGetThreadList,InstanceStart,InstanceStop,J2EEControlCluster,J2EEControlComponents,J2EEControlProcess,J2EEDisableDbgSession,J2EEEnableDbgSession,J2EEGetApplicationAliasList,J2EEGetCacheStatistic,J2EEGetCacheStatistic2,J2EEGetClusterMsgList,J2EEGetComponentList,J2EEGetEJBSessionList,J2EEGetProcessList,J2EEGetProcessList2,J2EEGetRemoteObjectList,J2EEGetSessionList,J2EEGetSharedTableInfo,J2EEGetThreadCallStack,J2EEGetThreadList,J2EEGetThreadList2,J2EEGetThreadTaskStack,J2EEGetVMGCHistory,J2EEGetVMGCHistory2,J2EEGetVMHeapInfo,J2EEGetWebSessionList,J2EEGetWebSessionList2,ListConfigFiles,ListDeveloperTraces,ListLogFiles,ListSnapshots,OSExecute,ParameterValue,ReadConfigFile,ReadDeveloperTrace,ReadLogFile,ReadSnapshot,RestartInstance,RestartService,RestartSystem,SendSignal,SetProcessParameter,SetProcessParameter2,ShmDetach,Shutdown,Start,StartBypassHA,StartSystem,Stop,StopBypassHA,StopService,StopSystem,StorePSE,UpdateInstancePSE,UpdateSCSInstance,UpdateSystem,UpdateSystemPKI,WebDispGetServerList,WebDispGetGroupList,WebDispGetVirtHostList,WebDispGetUrlPrefixList,GetAgentConfig,GetListOfMaByCusGrp,GetMcInLocalMs,GetMtesByRequestTable,GetMtListByMtclass,InfoGetTree,MscCustomizeWrite,MscDeleteLines,MscReadCache,MsGetLocalMsInfo,MsGetMteclsInLocalMs,MtChangeStatus,MtCustomizeWrite,MtDbsetToWpsetByTid,MtDestroyMarkNTry,MteGetByToolRunstatus,MtGetAllToCust,MtGetAllToolsToSet,MtGetMteinfo,MtGetTidByName,MtRead,MtReset,PerfCustomizeWrite,PerfRead,PerfReadSmoothData,ReadDirectory,ReadFile,ReadProfileParameters,ReferenceRead,Register,RequestLogonFile,SnglmgsCustomizeWrite,SystemObjectSetValue,TextAttrRead,ToolGetEffective,ToolSet,ToolSetRuntimeStatus,TriggerDataCollection,Unregister,UtilAlChangeStatus,UtilMtGetAidByTid,UtilMtGetTreeLocal,UtilMtReadAll,UtilReadRawalertByAid,UtilSnglmsgReadRawdata
+        - property: CentralServices
+          propertytype: Attribute
+          value: YES
+        - property: StartPriority
+          propertytype: Attribute
+          value: '1'
+        - property: SAPSYSTEM
+          propertytype: Attribute
+          value: '81'
+        - property: SAPSYSTEMNAME
+          propertytype: Attribute
+          value: NWJ
+        - property: SAPLOCALHOST
+          propertytype: Attribute
+          value: hsonwjava
+        - property: INSTANCE_NAME
+          propertytype: Attribute
+          value: SCS81
+        - property: Webmethods
+          propertytype: Attribute
+          value: Start,InstanceStart,StartBypassHA,Bootstrap,Stop,InstanceStop,StopBypassHA,Shutdown,ParameterValue,GetProcessList,GetStartProfile,GetTraceFile,GetAlertTree,GetAlerts,RestartService,StopService,GetEnvironment,ListDeveloperTraces,ReadDeveloperTrace,RestartInstance,SendSignal,GetVersionInfo,GetQueueStatistic,GetInstanceProperties,OSExecute,ReadLogFile,AnalyseLogFiles,ListLogFiles,GetAccessPointList,GetSystemInstanceList,GetSystemUpdateList,StartSystem,StopSystem,RestartSystem,UpdateSystem,UpdateSCSInstance,CheckUpdateSystem,AccessCheck,GetProcessParameter,SetProcessParameter,SetProcessParameter2,CheckParameter,ShmDetach,GetNetworkId,GetSecNetworkId,RequestLogonFile,CreateSnapshot,ReadSnapshot,ListSnapshots,DeleteSnapshots,GetCallstack,ABAPReadSyslog,ABAPReadRawSyslog,ABAPGetWPTable,ABAPAcknowledgeAlerts,ABAPGetComponentList,ABAPCheckRFCDestinations,ABAPGetSystemWPTable,ABAPSetServerInactive,J2EEGetProcessList,J2EEGetProcessList2,J2EEControlProcess,J2EEGetThreadList,J2EEGetThreadList2,J2EEGetThreadCallStack,J2EEGetThreadTaskStack,J2EEGetSessionList,J2EEGetWebSessionList,J2EEGetWebSessionList2,J2EEGetCacheStatistic,J2EEGetCacheStatistic2,J2EEGetApplicationAliasList,J2EEGetVMGCHistory,J2EEGetVMGCHistory2,J2EEGetVMHeapInfo,J2EEGetEJBSessionList,J2EEGetRemoteObjectList,J2EEGetClusterMsgList,J2EEGetSharedTableInfo,J2EEGetComponentList,J2EEControlComponents,ICMGetThreadList,ICMGetConnectionList,ICMGetCacheEntries,ICMGetProxyConnectionList,WebDispGetServerList,WebDispGetGroupList,WebDispGetVirtHostList,WebDispGetUrlPrefixList,EnqGetLockTable,EnqRemoveLocks,EnqRemoveUserLocks,EnqGetStatistic,GWCancelConnections,GWDeleteClients,GWDeleteConnections,GWGetConnectionList,GWGetClientList,UpdateSystemPKI,UpdateInstancePSE,StorePSE,DeletePSE,CheckPSE,HACheckConfig,HACheckFailoverConfig,HAGetFailoverConfig,HAFailoverToNode,HASetMaintenanceMode,HACheckMaintenanceMode,ListConfigFiles,ReadConfigFile
+        processes:
+        - name: msg_server
+          description: MessageServer
+          dispstatus: SAPControl-GREEN
+          elapsedtime: 1:46:23
+          pid: 16025
+          starttime: 2024 06 12 13:45:37
+          textstatus: Running
+        - name: enserver
+          description: EnqueueServer
+          dispstatus: SAPControl-GREEN
+          elapsedtime: 1:46:23
+          pid: 16026
+          starttime: 2024 06 12 13:45:37
+          textstatus: Running
+        - name: gwrd
+          description: Gateway
+          dispstatus: SAPControl-GREEN
+          elapsedtime: 1:46:23
+          pid: 16027
+          starttime: 2024 06 12 13:45:37
+          textstatus: Running
+        system_instances:
+        - currentInstance: true
+          dispstatus: SAPControl-GREEN
+          features: GATEWAY|MESSAGESERVER|ENQUE
+          hostname: hsonwjava
+          httpPort: 58113
+          httpsPort: 58114
+          instanceNr: 81
+          startPriority: '1'
+        - currentInstance: false
+          dispstatus: SAPControl-GREEN
+          features: J2EE|IGS
+          hostname: hsonwjava
+          httpPort: 58013
+          httpsPort: 58014
+          instanceNr: 80
+          startPriority: '3'
+    sapservices:
+    - LD_LIBRARY_PATH=/usr/sap/NWJ/J80/exe:$LD_LIBRARY_PATH;export LD_LIBRARY_PATH;/usr/sap/NWJ/J80/exe/sapstartsrv pf=/usr/sap/NWJ/SYS/profile/NWJ_J80_hsonwjava -D -u nwjadm
+    - LD_LIBRARY_PATH=/usr/sap/NWJ/SCS81/exe:$LD_LIBRARY_PATH;export LD_LIBRARY_PATH;/usr/sap/NWJ/SCS81/exe/sapstartsrv pf=/usr/sap/NWJ/SYS/profile/NWJ_SCS81_hsonwjava -D -u nwjadm

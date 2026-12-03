@@ -1,0 +1,3166 @@
+# SPDX-FileCopyrightText: SUSE LLC
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+# Imported by `barbecue import` from the photofinish fixture folder hana-scale-up-cost-opt.
+# Import it again rather than edit it by hand.
+#
+# Each host keeps the agent ID of its fixture (agent.force_id) and holds the inputs that agent
+# 3.2.0 reads. `barbecue roundtrip --fixture <folder>` compares the payloads of the real agent
+# with the fixtures.
+#
+# The identities are pinned: the scenario holds every value that the agent hashes into an ID
+# (agent.force_id and machine_id of each host, authkey_hex of each cluster, the landscape_id and
+# the profile of each SAP system). barbecue up, barbecue photofinish and collector specs keep
+# them, and ids.yaml maps each fixture ID to the ID that the fake hosts send and web shows, and
+# lists the differences that the round-trip expects. A spec on a Trento server gets identities
+# from its salt instead, unless it says identities: fixed.
+#
+# Not invertible, so ids.yaml maps them and the round-trip compares them through it:
+# - ha_cluster_discovery $.Id: the MD5 of /etc/corosync/authkey
+#  (internal/core/cluster/cluster.go). The nodes of one fixture cluster share one model cluster
+#  and one authkey, which holds the fixture Id as text (authkey_hex), so the fake cluster sends
+#  the MD5 of the fixture Id.
+# - sap_system_discovery $[*].Id of a database: the MD5 of the landscape id in nameserver.ini
+#  (internal/core/sapsystem/sapsystem.go getUniqueIDHana). The import writes the fixture Id as
+#  the landscape id, so the hosts of one database share one Id.
+# - sap_system_discovery $[*].Id of an application: the MD5 of the sappfpar output. sappfpar
+#  prints the eight profile values of DEFAULT.PFL; the Ids that it does not give are listed
+#  below.
+#
+# Not reproducible, so ids.yaml lists them as expected differences:
+# - vmhdbcost02 host_discovery $.arch: the agent reads the machine of uname, and the fake hosts
+#  run linux/amd64 images, so it reports x86_64
+# - vmhdbcost01 host_discovery $.arch: the agent reads the machine of uname, and the fake hosts
+#  run linux/amd64 images, so it reports x86_64
+# - vmhdbcost01 ha_cluster_discovery $.Name: the nodes of one cluster Id share one
+#  corosync.conf, whose cluster_name is "hana_cost_opt"
+
+name: hana-scale-up-cost-opt
+hosts:
+- name: vmhdbcost02
+  ip: 172.31.0.11
+  machine_id: 2372b24f3d7a5d019b1aa2c4c95c53d4
+  sap_instances:
+  - '10'
+  - '20'
+  agent:
+    force_id: 2372b24f-3d7a-5d01-9b1a-a2c4c95c53d4
+  hardware:
+    cpus: 4
+    memory_mb: 32097
+    sockets: 1
+  os:
+    release:
+      CPE_NAME: cpe:/o:suse:sles:15:sp4
+      ID: sles
+      ID_LIKE: suse
+      NAME: SLES
+      PRETTY_NAME: SUSE Linux Enterprise Server 15 SP4
+      VERSION: 15-SP4
+      VERSION_ID: '15.4'
+  network:
+    addresses:
+    - 10.90.100.102/24
+    hosts:
+    - ip: 10.90.100.102
+      names:
+      - vmhdbcost02
+  units:
+    pacemaker.service:
+      unit_file_state: enabled
+  cloud:
+    metadata:
+      /metadata/instance:
+        compute:
+          name: vmhdbcost02
+          azEnvironment: AzurePublicCloud
+          isHostCompatibilityLayerVm: 'false'
+          location: westeurope
+          offer: sles-sap-15-sp4-byos
+          osProfile:
+            adminUsername: cloudadmin
+            computerName: vmhdbcost02
+            disablePasswordAuthentication: 'true'
+          osType: Linux
+          plan: {}
+          platformFaultDomain: '1'
+          platformUpdateDomain: '0'
+          provider: Microsoft.Compute
+          publicKeys:
+          - keyData: ssh-no-see
+            path: ssh-no-see
+          publisher: SUSE
+          resourceGroupName: resourceGroupName
+          resourceId: /subscriptions/00000000-0000-0000-0000-000000000000/vmhdbcost02
+          securityProfile:
+            secureBootEnabled: 'false'
+            virtualTpmEnabled: 'false'
+          sku: gen2
+          storageProfile:
+            dataDisks:
+            - name: disk-vmhdbcost02-Data01
+              caching: None
+              createOption: Empty
+              diskSizeGB: '128'
+              image:
+                uri: ''
+              lun: '0'
+              managedDisk:
+                id: /subscriptions/00000000-0000-0000-0000-000000000000/disk-vmhdbcost02-Data01
+                storageAccountType: Premium_LRS
+              vhd:
+                uri: ''
+              writeAcceleratorEnabled: 'false'
+            - name: disk-vmhdbcost02-Data02
+              caching: None
+              createOption: Empty
+              diskSizeGB: '128'
+              image:
+                uri: ''
+              lun: '1'
+              managedDisk:
+                id: /subscriptions/00000000-0000-0000-0000-000000000000/disks/disk-vmhdbcost02-Data02
+                storageAccountType: Premium_LRS
+              vhd:
+                uri: ''
+              writeAcceleratorEnabled: 'false'
+            - name: disk-vmhdbcost02-Data03
+              caching: None
+              createOption: Empty
+              diskSizeGB: '128'
+              image:
+                uri: ''
+              lun: '2'
+              managedDisk:
+                id: /subscriptions/00000000-0000-0000-0000-000000000000/disk-vmhdbcost02-Data03
+                storageAccountType: Premium_LRS
+              vhd:
+                uri: ''
+              writeAcceleratorEnabled: 'false'
+            - name: disk-vmhdbcost02-Data04
+              caching: None
+              createOption: Empty
+              diskSizeGB: '128'
+              image:
+                uri: ''
+              lun: '3'
+              managedDisk:
+                id: /subscriptions/00000000-0000-0000-0000-000000000000/disk-vmhdbcost02-Data04
+                storageAccountType: Premium_LRS
+              vhd:
+                uri: ''
+              writeAcceleratorEnabled: 'false'
+            - name: disk-vmhdbcost02-Data05
+              caching: None
+              createOption: Empty
+              diskSizeGB: '64'
+              image:
+                uri: ''
+              lun: '4'
+              managedDisk:
+                id: /subscriptions/00000000-0000-0000-0000-000000000000/disk-vmhdbcost02-Data05
+                storageAccountType: Premium_LRS
+              vhd:
+                uri: ''
+              writeAcceleratorEnabled: 'false'
+            - name: disk-vmhdbcost02-Data06
+              caching: None
+              createOption: Empty
+              diskSizeGB: '64'
+              image:
+                uri: ''
+              lun: '5'
+              managedDisk:
+                id: /subscriptions/00000000-0000-0000-0000-000000000000/disk-vmhdbcost02-Data06
+                storageAccountType: Premium_LRS
+              vhd:
+                uri: ''
+              writeAcceleratorEnabled: 'false'
+            - name: disk-vmhdbcost02-Data07
+              caching: None
+              createOption: Empty
+              diskSizeGB: '128'
+              image:
+                uri: ''
+              lun: '6'
+              managedDisk:
+                id: /subscriptions/00000000-0000-0000-0000-000000000000/disk-vmhdbcost02-Data07
+                storageAccountType: Premium_LRS
+              vhd:
+                uri: ''
+              writeAcceleratorEnabled: 'false'
+            imageReference:
+              offer: sles-sap-15-sp4-byos
+              publisher: SUSE
+              sku: gen2
+              version: latest
+            osDisk:
+              name: disk-vmhdbcost02-Os
+              caching: ReadWrite
+              createOption: FromImage
+              diffDiskSettings:
+                option: ''
+              diskSizeGB: '30'
+              encryptionSettings:
+                enabled: 'false'
+              image:
+                uri: ''
+              managedDisk:
+                id: /subscriptions/00000000-0000-0000-0000-000000000000/disk-vmhdbcost02-Os
+                storageAccountType: Premium_LRS
+              osType: Linux
+              vhd:
+                uri: ''
+              writeAcceleratorEnabled: 'false'
+          subscriptionId: 00000000-0000-0000-0000-000000000000
+          tags: fake-tags
+          tagsList:
+          - name: Cost Center
+            value: '00000000'
+          - name: Department
+            value: EI
+          - name: Environment
+            value: Development
+          - name: Finance Business Partner
+            value: John Doe
+          - name: General Ledger Code
+            value: '100000000'
+          - name: Group
+            value: SAP Solutions
+          - name: Owner
+            value: John Doe
+          - name: Stakeholder
+            value: John Doe
+          - name: workspace
+            value: xxxxxxx
+          version: 2023.02.05
+          vmId: 4118c35a-3bdc-4ebf-a6c5-3945a35a9c6d
+          vmSize: Standard_E4s_v3
+        network:
+          interface:
+          - ipv4:
+              ipAddress:
+              - privateIpAddress: 10.90.100.100
+                publicIpAddress: XX.XXX.XX.XXX
+              subnet:
+              - address: 10.100.100.0
+                prefix: '24'
+            ipv6: {}
+            macAddress: 000D3A27C4F1
+    provider: azure
+  subscription:
+    products:
+    - arch: x86_64
+      expires_at: 2025-03-01 07:00:20 UTC
+      identifier: SLES_SAP
+      starts_at: 2021-10-18 06:23:46 UTC
+      status: Registered
+      subscription_status: ACTIVE
+      type: internal
+      version: '15.4'
+    - arch: x86_64
+      identifier: sle-module-basesystem
+      status: Registered
+      version: '15.4'
+    - arch: x86_64
+      identifier: sle-module-public-cloud
+      status: Not Registered
+      version: '15.4'
+    - arch: x86_64
+      identifier: sle-module-server-applications
+      status: Registered
+      version: '15.4'
+    - arch: x86_64
+      identifier: sle-module-desktop-applications
+      status: Registered
+      version: '15.4'
+    - arch: x86_64
+      expires_at: 2025-03-01 07:00:20 UTC
+      identifier: sle-ha
+      starts_at: 2021-10-18 06:23:46 UTC
+      status: Registered
+      subscription_status: ACTIVE
+      type: internal
+      version: '15.4'
+    - arch: x86_64
+      identifier: sle-module-sap-applications
+      status: Registered
+      version: '15.4'
+    - arch: x86_64
+      identifier: sle-manager-tools
+      status: Not Registered
+      version: '15'
+  packages:
+    saptune:
+      version: 3.1.2
+  saptune:
+    status:
+      $schema: file:///usr/share/saptune/schemas/1.0/saptune_status.schema.json
+      argv: saptune --format json status
+      command: status
+      exit code: 4
+      messages:
+      - message: |
+          sysctl.go:75: Parameter 'fs.aio-max-nr' additional defined in the following sysctl config file /usr/lib/sysctl.d/99-sysctl.conf(18446744073709551615).
+        priority: WARNING
+      - message: |
+          ini.go:310: block device related section settings detected: Traversing all block devices can take a considerable amount of time.
+        priority: NOTICE
+      - message: |
+          sysctl.go:75: Parameter 'net.core.somaxconn' additional defined in the following sysctl config file /usr/lib/sysctl.d/99-sysctl.conf(4096).
+        priority: WARNING
+      - message: |
+          sysctl.go:75: Parameter 'net.ipv4.tcp_max_syn_backlog' additional defined in the following sysctl config file /usr/lib/sysctl.d/99-sysctl.conf(8192).
+        priority: WARNING
+      - message: |
+          sysctl.go:75: Parameter 'net.ipv4.tcp_slow_start_after_idle' additional defined in the following sysctl config file /usr/lib/sysctl.d/99-sysctl.conf(0).
+        priority: WARNING
+      - message: |
+          sysctl.go:75: Parameter 'net.ipv4.tcp_window_scaling' additional defined in the following sysctl config file /usr/lib/sysctl.d/99-sysctl.conf(1).
+        priority: WARNING
+      pid: 2183
+      publish time: 2024-08-26 14:49:34.885
+      result:
+        Notes applied:
+        - '941735'
+        - '1771258'
+        - '1868829'
+        - '1980196'
+        - '2578899'
+        - '2684254'
+        - '2382421'
+        - '2534844'
+        - '2993054'
+        - '1656250'
+        Notes applied by Solution:
+        - Note list:
+          - '941735'
+          - '1771258'
+          - '1868829'
+          - '1980196'
+          - '2578899'
+          - '2684254'
+          - '2382421'
+          - '2534844'
+          - '2993054'
+          - '1656250'
+          Solution ID: HANA
+        Notes enabled:
+        - '941735'
+        - '1771258'
+        - '1868829'
+        - '1980196'
+        - '2578899'
+        - '2684254'
+        - '2382421'
+        - '2534844'
+        - '2993054'
+        - '1656250'
+        Notes enabled additionally: []
+        Notes enabled by Solution:
+        - Note list:
+          - '941735'
+          - '1771258'
+          - '1868829'
+          - '1980196'
+          - '2578899'
+          - '2684254'
+          - '2382421'
+          - '2534844'
+          - '2993054'
+          - '1656250'
+          Solution ID: HANA
+        Solution applied:
+        - Solution ID: HANA
+          applied partially: false
+        Solution enabled:
+        - HANA
+        configured version: '3'
+        package version: 3.1.2
+        remember message: |2+
+
+          Regarding the tuning state of the system please use 'saptune note verify' for detailed information.
+          The systemd system state is NOT ok.
+          Please call 'saptune check' to get guidance to resolve the issues!
+
+        services:
+          sapconf:
+          - disabled
+          - inactive
+          saptune:
+          - enabled
+          - active
+          tuned:
+          - disabled
+          - inactive
+        staging:
+          Notes staged: []
+          Solutions staged: []
+          staging enabled: false
+        systemd system state: degraded
+        tuning state: not compliant
+        virtualization: microsoft
+  sap:
+    systems:
+    - sid: HDC
+      profile:
+        HDC_LINKED_BINARIES: yes
+        HDC_SHARED_BINARIES: yes
+        SAPGLOBALHOST: vmhdbcost02
+        SAPSYSTEMNAME: HDC
+        hdcConfigType: DEFAULT
+        ssl/ciphersuites: 135:PFS:HIGH::EC_P256:EC_HIGH
+      landscape_id: 0661e352d27724f9ae4c87f5f5136698
+      databases:
+      - Active: yes
+        Container: ''
+        Database: HDC
+        Group: ''
+        GroupId: ''
+        Host: vmhdbcost02
+        SqlPort: '31015'
+        User: ''
+        UserId: ''
+      instances:
+      - name: HDC10
+        properties:
+        - property: Process List
+          propertytype: NodeWebmethod
+          value: GetProcessList
+        - property: Access Points
+          propertytype: NodeWebmethod
+          value: GetAccessPointList
+        - property: Parameter Documentation
+          propertytype: NodeURL
+          value: http://vmhdbcost02:51013/sapparamEN.html
+        - property: Protected Webmethods
+          propertytype: Attribute
+          value: ABAPAcknowledgeAlerts,ABAPCheckRFCDestinations,ABAPGetComponentList,ABAPGetSystemWPTable,ABAPGetWPTable,ABAPReadRawSyslog,ABAPReadSyslog,AnalyseLogFiles,Bootstrap,CheckParameter,CheckPSE,CheckUpdateSystem,ConfigureLogFileList,CreatePSECredential,CreateSnapshot,DeletePSE,DeleteSnapshots,EnqGetLockTable,EnqGetStatistic,EnqRemoveLocks,EnqRemoveUserLocks,GetAccessPointList,GetAlerts,GetAlertTree,GetCallstack,GetEnvironment,GetLogFileList,GetProcessParameter,GetQueueStatistic,GetStartProfile,GetSystemUpdateList,GetTraceFile,GetVersionInfo,GWCancelConnections,GWDeleteClients,GWDeleteConnections,GWGetConnectionList,GWGetClientList,HACheckConfig,HACheckFailoverConfig,HACheckMaintenanceMode,HAFailoverToNode,HAGetFailoverConfig,HASetMaintenanceMode,ICMGetCacheEntries,ICMGetConnectionList,ICMGetProxyConnectionList,ICMGetThreadList,InstanceStart,InstanceStop,J2EEControlCluster,J2EEControlComponents,J2EEControlProcess,J2EEDisableDbgSession,J2EEEnableDbgSession,J2EEGetApplicationAliasList,J2EEGetCacheStatistic,J2EEGetCacheStatistic2,J2EEGetClusterMsgList,J2EEGetComponentList,J2EEGetEJBSessionList,J2EEGetProcessList,J2EEGetProcessList2,J2EEGetRemoteObjectList,J2EEGetSessionList,J2EEGetSharedTableInfo,J2EEGetThreadCallStack,J2EEGetThreadList,J2EEGetThreadList2,J2EEGetThreadTaskStack,J2EEGetVMGCHistory,J2EEGetVMGCHistory2,J2EEGetVMHeapInfo,J2EEGetWebSessionList,J2EEGetWebSessionList2,ListConfigFiles,ListDeveloperTraces,ListLogFiles,ListSnapshots,OSExecute,ParameterValue,ReadConfigFile,ReadDeveloperTrace,ReadLogFile,ReadSnapshot,RestartInstance,RestartService,RestartSystem,SendSignal,SetProcessParameter,SetProcessParameter2,ShmDetach,Shutdown,Start,StartBypassHA,StartSystem,Stop,StopBypassHA,StopService,StopSystem,StorePSE,UpdateInstancePSE,UpdateSCSInstance,UpdateSystem,UpdateSystemPKI,WebDispGetServerList,WebDispGetGroupList,WebDispGetVirtHostList,WebDispGetUrlPrefixList,GetAgentConfig,GetListOfMaByCusGrp,GetMcInLocalMs,GetMtesByRequestTable,GetMtListByMtclass,InfoGetTree,MscCustomizeWrite,MscDeleteLines,MscReadCache,MsGetLocalMsInfo,MsGetMteclsInLocalMs,MtChangeStatus,MtCustomizeWrite,MtDbsetToWpsetByTid,MtDestroyMarkNTry,MteGetByToolRunstatus,MtGetAllToCust,MtGetAllToolsToSet,MtGetMteinfo,MtGetTidByName,MtRead,MtReset,PerfCustomizeWrite,PerfRead,PerfReadSmoothData,ReadDirectory,ReadFile,ReadProfileParameters,ReferenceRead,Register,RequestLogonFile,SnglmgsCustomizeWrite,SystemObjectSetValue,TextAttrRead,ToolGetEffective,ToolSet,ToolSetRuntimeStatus,TriggerDataCollection,Unregister,UtilAlChangeStatus,UtilMtGetAidByTid,UtilMtGetTreeLocal,UtilMtReadAll,UtilReadRawalertByAid,UtilSnglmsgReadRawdata
+        - property: DBServices
+          propertytype: Attribute
+          value: YES
+        - property: HANA Roles
+          propertytype: Attribute
+          value: worker
+        - property: StartPriority
+          propertytype: Attribute
+          value: '0.3'
+        - property: SAPSYSTEM
+          propertytype: Attribute
+          value: '10'
+        - property: SAPSYSTEMNAME
+          propertytype: Attribute
+          value: HDC
+        - property: SAPLOCALHOST
+          propertytype: Attribute
+          value: vmhdbcost02
+        - property: INSTANCE_NAME
+          propertytype: Attribute
+          value: HDC10
+        - property: Webmethods
+          propertytype: Attribute
+          value: Start,InstanceStart,StartBypassHA,Bootstrap,Stop,InstanceStop,StopBypassHA,Shutdown,ParameterValue,GetProcessList,GetStartProfile,GetTraceFile,GetAlertTree,GetAlerts,RestartService,StopService,GetEnvironment,ListDeveloperTraces,ReadDeveloperTrace,RestartInstance,SendSignal,GetVersionInfo,GetQueueStatistic,GetInstanceProperties,OSExecute,ReadLogFile,AnalyseLogFiles,ListLogFiles,GetAccessPointList,GetSystemInstanceList,GetSystemUpdateList,StartSystem,StopSystem,RestartSystem,UpdateSystem,UpdateSCSInstance,CheckUpdateSystem,AccessCheck,GetProcessParameter,SetProcessParameter,SetProcessParameter2,CheckParameter,ShmDetach,GetNetworkId,GetSecNetworkId,RequestLogonFile,CreateSnapshot,ReadSnapshot,ListSnapshots,DeleteSnapshots,GetCallstack,ABAPReadSyslog,ABAPReadRawSyslog,ABAPGetWPTable,ABAPAcknowledgeAlerts,ABAPGetComponentList,ABAPCheckRFCDestinations,ABAPGetSystemWPTable,J2EEGetProcessList,J2EEGetProcessList2,J2EEControlProcess,J2EEGetThreadList,J2EEGetThreadList2,J2EEGetThreadCallStack,J2EEGetThreadTaskStack,J2EEGetSessionList,J2EEGetWebSessionList,J2EEGetWebSessionList2,J2EEGetCacheStatistic,J2EEGetCacheStatistic2,J2EEGetApplicationAliasList,J2EEGetVMGCHistory,J2EEGetVMGCHistory2,J2EEGetVMHeapInfo,J2EEGetEJBSessionList,J2EEGetRemoteObjectList,J2EEGetClusterMsgList,J2EEGetSharedTableInfo,J2EEGetComponentList,J2EEControlComponents,ICMGetThreadList,ICMGetConnectionList,ICMGetCacheEntries,ICMGetProxyConnectionList,WebDispGetServerList,WebDispGetGroupList,WebDispGetVirtHostList,WebDispGetUrlPrefixList,EnqGetLockTable,EnqRemoveLocks,EnqRemoveUserLocks,EnqGetStatistic,GWCancelConnections,GWDeleteClients,GWDeleteConnections,GWGetConnectionList,GWGetClientList,UpdateSystemPKI,UpdateInstancePSE,StorePSE,DeletePSE,CheckPSE,HACheckConfig,HACheckFailoverConfig,HAGetFailoverConfig,HAFailoverToNode,HASetMaintenanceMode,HACheckMaintenanceMode,ListConfigFiles,ReadConfigFile
+        processes:
+        - name: hdcdaemon
+          description: HDC Daemon
+          dispstatus: SAPControl-GREEN
+          elapsedtime: 0:45:58
+          pid: 24518
+          starttime: 2024 08 26 14:07:14
+          textstatus: Running
+        - name: hdccompileserver
+          description: HDC Compileserver
+          dispstatus: SAPControl-GREEN
+          elapsedtime: 0:45:52
+          pid: 24702
+          starttime: 2024 08 26 14:07:20
+          textstatus: Running
+        - name: hdcindexserver
+          description: HDC Indexserver-HDC
+          dispstatus: SAPControl-GREEN
+          elapsedtime: 0:45:51
+          pid: 24749
+          starttime: 2024 08 26 14:07:21
+          textstatus: Running
+        - name: hdcnameserver
+          description: HDC Nameserver
+          dispstatus: SAPControl-GREEN
+          elapsedtime: 0:45:57
+          pid: 24538
+          starttime: 2024 08 26 14:07:15
+          textstatus: Running
+        - name: hdcpreprocessor
+          description: HDC Preprocessor
+          dispstatus: SAPControl-GREEN
+          elapsedtime: 0:45:52
+          pid: 24705
+          starttime: 2024 08 26 14:07:20
+          textstatus: Running
+        - name: hdcwebdispatcher
+          description: HDC Web Dispatcher
+          dispstatus: SAPControl-GREEN
+          elapsedtime: 0:45:30
+          pid: 25005
+          starttime: 2024 08 26 14:07:42
+          textstatus: Running
+        - name: hdcxsengine
+          description: HDC XSEngine-HDC
+          dispstatus: SAPControl-GREEN
+          elapsedtime: 0:45:51
+          pid: 24752
+          starttime: 2024 08 26 14:07:21
+          textstatus: Running
+        system_instances:
+        - dispstatus: SAPControl-GREEN
+          features: HDB|HDB_WORKER
+          hostname: vmhdbcost02
+          httpPort: 51013
+          httpsPort: 51014
+          instanceNr: 10
+          startPriority: '0.3'
+        system_replication:
+          local_site_id: '2'
+          site/2/PRIMARY_MASTERS: vmhdbcost01
+          site/2/REPLICATION_MODE: SYNC
+          site/2/SITE_NAME: SECONDARY_SITE_NAME
+          site/2/SOURCE_SITE_ID: '1'
+        host_configuration:
+          failoverActualGroup: default
+          failoverConfigGroup: default
+          failoverStatus: ''
+          host: vmhdbcost02
+          hostActive: yes
+          hostActualRoles: worker
+          hostConfigRoles: worker
+          hostStatus: ok
+          indexServerActualRole: master
+          indexServerConfigRole: worker
+          nameServerActualRole: master
+          nameServerConfigRole: master 1
+          removeStatus: ''
+          storageActualPartition: '1'
+          storageConfigPartition: '1'
+          storagePartition: '1'
+          workerActualGroups: default
+          workerConfigGroups: default
+        sr_state:
+          active_primary_site: '1'
+          hasConsumers: 'false'
+          isConsumer: 'true'
+          isPrimarySuspended: 'false'
+          isSource: 'false'
+          isTakeoverActive: 'false'
+          isTimetravelEnabled: 'false'
+          mapping/vmhdbcost02:
+          - SECONDARY_SITE_NAME/vmhdbcost02
+          - PRIMARY_SITE_NAME/vmhdbcost01
+          mode: sync
+          online: 'true'
+          operation_mode: logreplay
+          primary_masters: vmhdbcost01
+          replayMode: auto
+          siteMapping/PRIMARY_SITE_NAME: SECONDARY_SITE_NAME
+          siteOperationMode/PRIMARY_SITE_NAME: primary
+          siteOperationMode/SECONDARY_SITE_NAME: logreplay
+          siteReplicationMode/PRIMARY_SITE_NAME: primary
+          siteReplicationMode/SECONDARY_SITE_NAME: sync
+          siteTier/PRIMARY_SITE_NAME: '1'
+          siteTier/SECONDARY_SITE_NAME: '2'
+          site_id: '2'
+          site_name: SECONDARY_SITE_NAME
+    - sid: QAS
+      profile:
+        HDC_LINKED_BINARIES: yes
+        HDC_SHARED_BINARIES: yes
+        SAPGLOBALHOST: vmhdbcost02
+        SAPSYSTEMNAME: QAS
+        hdcConfigType: DEFAULT
+        ssl/ciphersuites: 545:PFS:HIGH::EC_X25519:EC_P256:EC_HIGH
+        ssl/client_ciphersuites: 150:PFS:HIGH::EC_X25519:EC_P256:EC_HIGH
+      landscape_id: 359b9a561ea0fdac5f52a5014523b7bf
+      databases:
+      - Active: yes
+        Container: ''
+        Database: QAS
+        Group: ''
+        GroupId: ''
+        Host: vmhdbcost02
+        SqlPort: '32015'
+        User: ''
+        UserId: ''
+      instances:
+      - name: HDC20
+        properties:
+        - property: Process List
+          propertytype: NodeWebmethod
+          value: GetProcessList
+        - property: Access Points
+          propertytype: NodeWebmethod
+          value: GetAccessPointList
+        - property: Parameter Documentation
+          propertytype: NodeURL
+          value: http://vmhdbcost02:52013/sapparamEN.html
+        - property: Protected Webmethods
+          propertytype: Attribute
+          value: ABAPAcknowledgeAlerts,ABAPCheckRFCDestinations,ABAPGetComponentList,ABAPGetSystemWPTable,ABAPGetWPTable,ABAPReadRawSyslog,ABAPReadSyslog,ABAPSetServerInactive,AnalyseLogFiles,Bootstrap,CheckParameter,CheckPSE,CheckUpdateSystem,ConfigureLogFileList,CreatePSECredential,CreateSnapshot,DeletePSE,DeleteSnapshots,EnqGetLockTable,EnqGetStatistic,EnqRemoveLocks,EnqRemoveUserLocks,GetAccessPointList,GetAlerts,GetAlertTree,GetCallstack,GetEnvironment,GetLogFileList,GetProcessParameter,GetQueueStatistic,GetStartProfile,GetSystemUpdateList,GetTraceFile,GetVersionInfo,GWCancelConnections,GWDeleteClients,GWDeleteConnections,GWGetConnectionList,GWGetClientList,HACheckConfig,HACheckFailoverConfig,HACheckMaintenanceMode,HAFailoverToNode,HAGetFailoverConfig,HASetMaintenanceMode,ICMGetCacheEntries,ICMGetConnectionList,ICMGetProxyConnectionList,ICMGetThreadList,InstanceStart,InstanceStop,J2EEControlCluster,J2EEControlComponents,J2EEControlProcess,J2EEDisableDbgSession,J2EEEnableDbgSession,J2EEGetApplicationAliasList,J2EEGetCacheStatistic,J2EEGetCacheStatistic2,J2EEGetClusterMsgList,J2EEGetComponentList,J2EEGetEJBSessionList,J2EEGetProcessList,J2EEGetProcessList2,J2EEGetRemoteObjectList,J2EEGetSessionList,J2EEGetSharedTableInfo,J2EEGetThreadCallStack,J2EEGetThreadList,J2EEGetThreadList2,J2EEGetThreadTaskStack,J2EEGetVMGCHistory,J2EEGetVMGCHistory2,J2EEGetVMHeapInfo,J2EEGetWebSessionList,J2EEGetWebSessionList2,ListConfigFiles,ListDeveloperTraces,ListLogFiles,ListSnapshots,OSExecute,ParameterValue,ReadConfigFile,ReadDeveloperTrace,ReadLogFile,ReadSnapshot,RestartInstance,RestartService,RestartSystem,SendSignal,SetProcessParameter,SetProcessParameter2,ShmDetach,Shutdown,Start,StartBypassHA,StartSystem,Stop,StopBypassHA,StopService,StopSystem,StorePSE,UpdateInstancePSE,UpdateSCSInstance,UpdateSystem,UpdateSystemPKI,WebDispGetServerList,WebDispGetGroupList,WebDispGetVirtHostList,WebDispGetUrlPrefixList,GetAgentConfig,GetListOfMaByCusGrp,GetMcInLocalMs,GetMtesByRequestTable,GetMtListByMtclass,InfoGetTree,MscCustomizeWrite,MscDeleteLines,MscReadCache,MsGetLocalMsInfo,MsGetMteclsInLocalMs,MtChangeStatus,MtCustomizeWrite,MtDbsetToWpsetByTid,MtDestroyMarkNTry,MteGetByToolRunstatus,MtGetAllToCust,MtGetAllToolsToSet,MtGetMteinfo,MtGetTidByName,MtRead,MtReset,PerfCustomizeWrite,PerfRead,PerfReadSmoothData,ReadDirectory,ReadFile,ReadProfileParameters,ReferenceRead,Register,RequestLogonFile,SnglmgsCustomizeWrite,SystemObjectSetValue,TextAttrRead,ToolGetEffective,ToolSet,ToolSetRuntimeStatus,TriggerDataCollection,Unregister,UtilAlChangeStatus,UtilMtGetAidByTid,UtilMtGetTreeLocal,UtilMtReadAll,UtilReadRawalertByAid,UtilSnglmsgReadRawdata
+        - property: DBServices
+          propertytype: Attribute
+          value: YES
+        - property: HANA Roles
+          propertytype: Attribute
+          value: worker
+        - property: StartPriority
+          propertytype: Attribute
+          value: '0.3'
+        - property: SAPSYSTEM
+          propertytype: Attribute
+          value: '20'
+        - property: SAPSYSTEMNAME
+          propertytype: Attribute
+          value: QAS
+        - property: SAPLOCALHOST
+          propertytype: Attribute
+          value: vmhdbcost02
+        - property: INSTANCE_NAME
+          propertytype: Attribute
+          value: HDC20
+        - property: Webmethods
+          propertytype: Attribute
+          value: Start,InstanceStart,StartBypassHA,Bootstrap,Stop,InstanceStop,StopBypassHA,Shutdown,ParameterValue,GetProcessList,GetStartProfile,GetTraceFile,GetAlertTree,GetAlerts,RestartService,StopService,GetEnvironment,ListDeveloperTraces,ReadDeveloperTrace,RestartInstance,SendSignal,GetVersionInfo,GetQueueStatistic,GetInstanceProperties,OSExecute,ReadLogFile,AnalyseLogFiles,ListLogFiles,GetAccessPointList,GetSystemInstanceList,GetSystemUpdateList,StartSystem,StopSystem,RestartSystem,UpdateSystem,UpdateSCSInstance,CheckUpdateSystem,AccessCheck,GetProcessParameter,SetProcessParameter,SetProcessParameter2,CheckParameter,ShmDetach,GetNetworkId,GetSecNetworkId,RequestLogonFile,CreateSnapshot,ReadSnapshot,ListSnapshots,DeleteSnapshots,GetCallstack,ABAPReadSyslog,ABAPReadRawSyslog,ABAPGetWPTable,ABAPAcknowledgeAlerts,ABAPGetComponentList,ABAPCheckRFCDestinations,ABAPGetSystemWPTable,ABAPSetServerInactive,J2EEGetProcessList,J2EEGetProcessList2,J2EEControlProcess,J2EEGetThreadList,J2EEGetThreadList2,J2EEGetThreadCallStack,J2EEGetThreadTaskStack,J2EEGetSessionList,J2EEGetWebSessionList,J2EEGetWebSessionList2,J2EEGetCacheStatistic,J2EEGetCacheStatistic2,J2EEGetApplicationAliasList,J2EEGetVMGCHistory,J2EEGetVMGCHistory2,J2EEGetVMHeapInfo,J2EEGetEJBSessionList,J2EEGetRemoteObjectList,J2EEGetClusterMsgList,J2EEGetSharedTableInfo,J2EEGetComponentList,J2EEControlComponents,ICMGetThreadList,ICMGetConnectionList,ICMGetCacheEntries,ICMGetProxyConnectionList,WebDispGetServerList,WebDispGetGroupList,WebDispGetVirtHostList,WebDispGetUrlPrefixList,EnqGetLockTable,EnqRemoveLocks,EnqRemoveUserLocks,EnqGetStatistic,GWCancelConnections,GWDeleteClients,GWDeleteConnections,GWGetConnectionList,GWGetClientList,UpdateSystemPKI,UpdateInstancePSE,StorePSE,DeletePSE,CheckPSE,HACheckConfig,HACheckFailoverConfig,HAGetFailoverConfig,HAFailoverToNode,HASetMaintenanceMode,HACheckMaintenanceMode,ListConfigFiles,ReadConfigFile
+        processes:
+        - name: hdcdaemon
+          description: HDC Daemon
+          dispstatus: SAPControl-GREEN
+          elapsedtime: 0:18:40
+          pid: 22066
+          starttime: 2024 08 26 14:34:34
+          textstatus: Running
+        - name: hdccompileserver
+          description: HDC Compileserver
+          dispstatus: SAPControl-GREEN
+          elapsedtime: 0:18:32
+          pid: 22263
+          starttime: 2024 08 26 14:34:42
+          textstatus: Running
+        - name: hdcindexserver
+          description: HDC Indexserver-QAS
+          dispstatus: SAPControl-GREEN
+          elapsedtime: 0:18:32
+          pid: 22358
+          starttime: 2024 08 26 14:34:42
+          textstatus: Running
+        - name: hdcnameserver
+          description: HDC Nameserver
+          dispstatus: SAPControl-GREEN
+          elapsedtime: 0:18:39
+          pid: 22091
+          starttime: 2024 08 26 14:34:35
+          textstatus: Running
+        - name: hdcpreprocessor
+          description: HDC Preprocessor
+          dispstatus: SAPControl-GREEN
+          elapsedtime: 0:18:32
+          pid: 22269
+          starttime: 2024 08 26 14:34:42
+          textstatus: Running
+        - name: hdcwebdispatcher
+          description: HDC Web Dispatcher
+          dispstatus: SAPControl-GREEN
+          elapsedtime: 0:18:14
+          pid: 22861
+          starttime: 2024 08 26 14:35:00
+          textstatus: Running
+        - name: hdcxsengine
+          description: HDC XSEngine-QAS
+          dispstatus: SAPControl-GREEN
+          elapsedtime: 0:18:32
+          pid: 22361
+          starttime: 2024 08 26 14:34:42
+          textstatus: Running
+        system_instances:
+        - currentInstance: true
+          dispstatus: SAPControl-GREEN
+          features: HDB|HDB_WORKER
+          hostname: vmhdbcost02
+          httpPort: 52013
+          httpsPort: 52014
+          instanceNr: 20
+          startPriority: '0.3'
+        system_replication:
+          local_site_id: '0'
+        host_configuration:
+          failoverActualGroup: default
+          failoverConfigGroup: default
+          failoverStatus: ''
+          host: vmhdbcost02
+          hostActive: yes
+          hostActualRoles: worker
+          hostConfigRoles: worker
+          hostStatus: ok
+          indexServerActualRole: master
+          indexServerConfigRole: worker
+          nameServerActualRole: master
+          nameServerConfigRole: master 1
+          removeStatus: ''
+          storageActualPartition: '1'
+          storageConfigPartition: '1'
+          storagePartition: '1'
+          workerActualGroups: default
+          workerConfigGroups: default
+        sr_state:
+          mode: none
+          online: 'true'
+    sapservices:
+    - LD_LIBRARY_PATH=/usr/sap/HDC/HDC10/exe:$LD_LIBRARY_PATH;export LD_LIBRARY_PATH;/usr/sap/HDC/HDC10/exe/sapstartsrv pf=/usr/sap/HDC/SYS/profile/HDC_HDC10_vmhdbcost02 -D -u hdcadm
+    - LD_LIBRARY_PATH=/usr/sap/QAS/HDC20/exe:$LD_LIBRARY_PATH;export LD_LIBRARY_PATH;/usr/sap/QAS/HDC20/exe/sapstartsrv pf=/usr/sap/QAS/SYS/profile/QAS_HDC20_vmhdbcost02 -D -u qasadm
+- name: vmhdbcost01
+  ip: 172.31.0.12
+  machine_id: fa7a5602232b538996a6f5f5de6ff9a2
+  sap_instances:
+  - '10'
+  agent:
+    force_id: fa7a5602-232b-5389-96a6-f5f5de6ff9a2
+  hardware:
+    cpus: 4
+    memory_mb: 32097
+    sockets: 1
+  os:
+    release:
+      CPE_NAME: cpe:/o:suse:sles:15:sp4
+      ID: sles
+      ID_LIKE: suse
+      NAME: SLES
+      PRETTY_NAME: SUSE Linux Enterprise Server 15 SP4
+      VERSION: 15-SP4
+      VERSION_ID: '15.4'
+  network:
+    addresses:
+    - 10.90.100.101/24
+    - 10.90.100.103/24
+    hosts:
+    - ip: 10.90.100.101
+      names:
+      - vmhdbcost01
+  units:
+    pacemaker.service:
+      unit_file_state: enabled
+  cloud:
+    metadata:
+      /metadata/instance:
+        compute:
+          name: vmhdbcost01
+          azEnvironment: AzurePublicCloud
+          isHostCompatibilityLayerVm: 'false'
+          location: westeurope
+          offer: sles-sap-15-sp4-byos
+          osProfile:
+            adminUsername: cloudadmin
+            computerName: vmhdbcost01
+            disablePasswordAuthentication: 'true'
+          osType: Linux
+          plan: {}
+          platformFaultDomain: '0'
+          platformUpdateDomain: '1'
+          provider: Microsoft.Compute
+          publicKeys:
+          - keyData: ssh-no-see
+            path: ssh-no-see
+          publisher: SUSE
+          resourceGroupName: resourceGroupName
+          resourceId: /subscriptions/00000000-0000-0000-0000-000000000000/vmhdbcost01
+          securityProfile:
+            secureBootEnabled: 'false'
+            virtualTpmEnabled: 'false'
+          sku: gen2
+          storageProfile:
+            dataDisks:
+            - name: disk-vmhdbcost01-Data01
+              caching: None
+              createOption: Empty
+              diskSizeGB: '128'
+              image:
+                uri: ''
+              lun: '0'
+              managedDisk:
+                id: /subscriptions/00000000-0000-0000-0000-000000000000/disk-vmhdbcost01-Data01
+                storageAccountType: Premium_LRS
+              vhd:
+                uri: ''
+              writeAcceleratorEnabled: 'false'
+            - name: disk-vmhdbcost01-Data02
+              caching: None
+              createOption: Empty
+              diskSizeGB: '128'
+              image:
+                uri: ''
+              lun: '1'
+              managedDisk:
+                id: /subscriptions/00000000-0000-0000-0000-000000000000/disk-vmhdbcost01-Data02
+                storageAccountType: Premium_LRS
+              vhd:
+                uri: ''
+              writeAcceleratorEnabled: 'false'
+            - name: disk-vmhdbcost01-Data03
+              caching: None
+              createOption: Empty
+              diskSizeGB: '128'
+              image:
+                uri: ''
+              lun: '2'
+              managedDisk:
+                id: /subscriptions/00000000-0000-0000-0000-000000000000/disk-vmhdbcost01-Data03
+                storageAccountType: Premium_LRS
+              vhd:
+                uri: ''
+              writeAcceleratorEnabled: 'false'
+            - name: disk-vmhdbcost01-Data04
+              caching: None
+              createOption: Empty
+              diskSizeGB: '128'
+              image:
+                uri: ''
+              lun: '3'
+              managedDisk:
+                id: /subscriptions/00000000-0000-0000-0000-000000000000/disk-vmhdbcost01-Data04
+                storageAccountType: Premium_LRS
+              vhd:
+                uri: ''
+              writeAcceleratorEnabled: 'false'
+            - name: disk-vmhdbcost01-Data05
+              caching: None
+              createOption: Empty
+              diskSizeGB: '64'
+              image:
+                uri: ''
+              lun: '4'
+              managedDisk:
+                id: /00000000-0000-0000-0000-000000000000/disk-vmhdbcost01-Data05
+                storageAccountType: Premium_LRS
+              vhd:
+                uri: ''
+              writeAcceleratorEnabled: 'false'
+            - name: disk-vmhdbcost01-Data06
+              caching: None
+              createOption: Empty
+              diskSizeGB: '64'
+              image:
+                uri: ''
+              lun: '5'
+              managedDisk:
+                id: /subscriptions/00000000-0000-0000-0000-000000000000/disk-vmhdbcost01-Data06
+                storageAccountType: Premium_LRS
+              vhd:
+                uri: ''
+              writeAcceleratorEnabled: 'false'
+            - name: disk-vmhdbcost01-Data07
+              caching: None
+              createOption: Empty
+              diskSizeGB: '128'
+              image:
+                uri: ''
+              lun: '6'
+              managedDisk:
+                id: /subscriptions/00000000-0000-0000-0000-000000000000/disk-vmhdbcost01-Data07
+                storageAccountType: Premium_LRS
+              vhd:
+                uri: ''
+              writeAcceleratorEnabled: 'false'
+            imageReference:
+              offer: sles-sap-15-sp4-byos
+              publisher: SUSE
+              sku: gen2
+              version: latest
+            osDisk:
+              name: disk-vmhdbcost01-Os
+              caching: ReadWrite
+              createOption: FromImage
+              diffDiskSettings:
+                option: ''
+              diskSizeGB: '30'
+              encryptionSettings:
+                enabled: 'false'
+              image:
+                uri: ''
+              managedDisk:
+                id: /subscriptions/00000000-0000-0000-0000-000000000000/disk-vmhdbcost01-Os
+                storageAccountType: Premium_LRS
+              osType: Linux
+              vhd:
+                uri: ''
+              writeAcceleratorEnabled: 'false'
+          subscriptionId: 501de51d-cd4c-4a11-a0b6-3b2f0b6f1393
+          tags: fake-tags
+          tagsList:
+          - name: Cost Center
+            value: '00000000'
+          - name: Department
+            value: EI
+          - name: Environment
+            value: development
+          - name: Finance Business Partner
+            value: John Doe
+          - name: General Ledger Code
+            value: '100000000'
+          - name: Group
+            value: SAP Solutions
+          - name: Owner
+            value: John Doe
+          - name: Stakeholder
+            value: John Doe
+          - name: workspace
+            value: xxxxxxx
+          version: 2023.02.05
+          vmId: db646a2a-67a6-4104-9bf9-5f8142e46f41
+          vmSize: Standard_E4s_v3
+        network:
+          interface:
+          - ipv4:
+              ipAddress:
+              - privateIpAddress: 10.90.100.101
+                publicIpAddress: XX.XXX.XX.XXX
+              subnet:
+              - address: 10.90.100.0
+                prefix: '24'
+            ipv6: {}
+            macAddress: 000D3A219B01
+    provider: azure
+  subscription:
+    products:
+    - arch: x86_64
+      expires_at: 2025-03-01 07:00:20 UTC
+      identifier: SLES_SAP
+      starts_at: 2021-10-18 06:23:46 UTC
+      status: Registered
+      subscription_status: ACTIVE
+      type: internal
+      version: '15.4'
+    - arch: x86_64
+      identifier: sle-module-basesystem
+      status: Registered
+      version: '15.4'
+    - arch: x86_64
+      identifier: sle-module-public-cloud
+      status: Not Registered
+      version: '15.4'
+    - arch: x86_64
+      identifier: sle-module-server-applications
+      status: Registered
+      version: '15.4'
+    - arch: x86_64
+      identifier: sle-module-desktop-applications
+      status: Registered
+      version: '15.4'
+    - arch: x86_64
+      expires_at: 2025-03-01 07:00:20 UTC
+      identifier: sle-ha
+      starts_at: 2021-10-18 06:23:46 UTC
+      status: Registered
+      subscription_status: ACTIVE
+      type: internal
+      version: '15.4'
+    - arch: x86_64
+      identifier: sle-module-sap-applications
+      status: Registered
+      version: '15.4'
+    - arch: x86_64
+      identifier: sle-manager-tools
+      status: Not Registered
+      version: '15'
+  packages:
+    saptune:
+      version: 3.1.2
+  saptune:
+    status:
+      $schema: file:///usr/share/saptune/schemas/1.0/saptune_status.schema.json
+      argv: saptune --format json status
+      command: status
+      exit code: 4
+      messages:
+      - message: |
+          sysctl.go:75: Parameter 'fs.aio-max-nr' additional defined in the following sysctl config file /usr/lib/sysctl.d/99-sysctl.conf(18446744073709551615).
+        priority: WARNING
+      - message: |
+          ini.go:310: block device related section settings detected: Traversing all block devices can take a considerable amount of time.
+        priority: NOTICE
+      pid: 30744
+      publish time: 2024-08-26 14:49:30.086
+      result:
+        Notes applied:
+        - '941735'
+        - '1771258'
+        - '1868829'
+        - '1980196'
+        - '2578899'
+        - '2684254'
+        - '2382421'
+        - '2534844'
+        - '2993054'
+        - '1656250'
+        Notes applied by Solution:
+        - Note list:
+          - '941735'
+          - '1771258'
+          - '1868829'
+          - '1980196'
+          - '2578899'
+          - '2684254'
+          - '2382421'
+          - '2534844'
+          - '2993054'
+          - '1656250'
+          Solution ID: HANA
+        Notes enabled:
+        - '941735'
+        - '1771258'
+        - '1868829'
+        - '1980196'
+        - '2578899'
+        - '2684254'
+        - '2382421'
+        - '2534844'
+        - '2993054'
+        - '1656250'
+        Notes enabled additionally: []
+        Notes enabled by Solution:
+        - Note list:
+          - '941735'
+          - '1771258'
+          - '1868829'
+          - '1980196'
+          - '2578899'
+          - '2684254'
+          - '2382421'
+          - '2534844'
+          - '2993054'
+          - '1656250'
+          Solution ID: HANA
+        Solution applied:
+        - Solution ID: HANA
+          applied partially: false
+        Solution enabled:
+        - HANA
+        configured version: '3'
+        package version: 3.1.2
+        remember message: |2+
+
+          Regarding the tuning state of the system please use 'saptune note verify' for detailed information.
+          The systemd system state is NOT ok.
+          Please call 'saptune check' to get guidance to resolve the issues!
+
+        services:
+          sapconf:
+          - disabled
+          - inactive
+          saptune:
+          - enabled
+          - active
+          tuned:
+          - disabled
+          - inactive
+        staging:
+          Notes staged: []
+          Solutions staged: []
+          staging enabled: false
+        systemd system state: degraded
+        tuning state: not compliant
+        virtualization: microsoft
+  sap:
+    systems:
+    - sid: HDC
+      profile:
+        HDB_LINKED_BINARIES: yes
+        HDB_SHARED_BINARIES: yes
+        SAPGLOBALHOST: vmhdbcost01
+        SAPSYSTEMNAME: HDC
+        hdbConfigType: DEFAULT
+        ssl/ciphersuites: 135:PFS:HIGH::EC_P256:EC_HIGH
+      landscape_id: 0661e352d27724f9ae4c87f5f5136698
+      databases:
+      - Active: yes
+        Container: ''
+        Database: HDC
+        Group: ''
+        GroupId: ''
+        Host: vmhdbcost01
+        SqlPort: '31015'
+        User: ''
+        UserId: ''
+      instances:
+      - name: HDB10
+        properties:
+        - property: Process List
+          propertytype: NodeWebmethod
+          value: GetProcessList
+        - property: Access Points
+          propertytype: NodeWebmethod
+          value: GetAccessPointList
+        - property: Parameter Documentation
+          propertytype: NodeURL
+          value: http://vmhdbcost01:51013/sapparamEN.html
+        - property: Protected Webmethods
+          propertytype: Attribute
+          value: ABAPAcknowledgeAlerts,ABAPCheckRFCDestinations,ABAPGetComponentList,ABAPGetSystemWPTable,ABAPGetWPTable,ABAPReadRawSyslog,ABAPReadSyslog,AnalyseLogFiles,Bootstrap,CheckParameter,CheckPSE,CheckUpdateSystem,ConfigureLogFileList,CreatePSECredential,CreateSnapshot,DeletePSE,DeleteSnapshots,EnqGetLockTable,EnqGetStatistic,EnqRemoveLocks,EnqRemoveUserLocks,GetAccessPointList,GetAlerts,GetAlertTree,GetCallstack,GetEnvironment,GetLogFileList,GetProcessParameter,GetQueueStatistic,GetStartProfile,GetSystemUpdateList,GetTraceFile,GetVersionInfo,GWCancelConnections,GWDeleteClients,GWDeleteConnections,GWGetConnectionList,GWGetClientList,HACheckConfig,HACheckFailoverConfig,HACheckMaintenanceMode,HAFailoverToNode,HAGetFailoverConfig,HASetMaintenanceMode,ICMGetCacheEntries,ICMGetConnectionList,ICMGetProxyConnectionList,ICMGetThreadList,InstanceStart,InstanceStop,J2EEControlCluster,J2EEControlComponents,J2EEControlProcess,J2EEDisableDbgSession,J2EEEnableDbgSession,J2EEGetApplicationAliasList,J2EEGetCacheStatistic,J2EEGetCacheStatistic2,J2EEGetClusterMsgList,J2EEGetComponentList,J2EEGetEJBSessionList,J2EEGetProcessList,J2EEGetProcessList2,J2EEGetRemoteObjectList,J2EEGetSessionList,J2EEGetSharedTableInfo,J2EEGetThreadCallStack,J2EEGetThreadList,J2EEGetThreadList2,J2EEGetThreadTaskStack,J2EEGetVMGCHistory,J2EEGetVMGCHistory2,J2EEGetVMHeapInfo,J2EEGetWebSessionList,J2EEGetWebSessionList2,ListConfigFiles,ListDeveloperTraces,ListLogFiles,ListSnapshots,OSExecute,ParameterValue,ReadConfigFile,ReadDeveloperTrace,ReadLogFile,ReadSnapshot,RestartInstance,RestartService,RestartSystem,SendSignal,SetProcessParameter,SetProcessParameter2,ShmDetach,Shutdown,Start,StartBypassHA,StartSystem,Stop,StopBypassHA,StopService,StopSystem,StorePSE,UpdateInstancePSE,UpdateSCSInstance,UpdateSystem,UpdateSystemPKI,WebDispGetServerList,WebDispGetGroupList,WebDispGetVirtHostList,WebDispGetUrlPrefixList,GetAgentConfig,GetListOfMaByCusGrp,GetMcInLocalMs,GetMtesByRequestTable,GetMtListByMtclass,InfoGetTree,MscCustomizeWrite,MscDeleteLines,MscReadCache,MsGetLocalMsInfo,MsGetMteclsInLocalMs,MtChangeStatus,MtCustomizeWrite,MtDbsetToWpsetByTid,MtDestroyMarkNTry,MteGetByToolRunstatus,MtGetAllToCust,MtGetAllToolsToSet,MtGetMteinfo,MtGetTidByName,MtRead,MtReset,PerfCustomizeWrite,PerfRead,PerfReadSmoothData,ReadDirectory,ReadFile,ReadProfileParameters,ReferenceRead,Register,RequestLogonFile,SnglmgsCustomizeWrite,SystemObjectSetValue,TextAttrRead,ToolGetEffective,ToolSet,ToolSetRuntimeStatus,TriggerDataCollection,Unregister,UtilAlChangeStatus,UtilMtGetAidByTid,UtilMtGetTreeLocal,UtilMtReadAll,UtilReadRawalertByAid,UtilSnglmsgReadRawdata
+        - property: DBServices
+          propertytype: Attribute
+          value: YES
+        - property: HANA Roles
+          propertytype: Attribute
+          value: worker
+        - property: StartPriority
+          propertytype: Attribute
+          value: '0.3'
+        - property: SAPSYSTEM
+          propertytype: Attribute
+          value: '10'
+        - property: SAPSYSTEMNAME
+          propertytype: Attribute
+          value: HDC
+        - property: SAPLOCALHOST
+          propertytype: Attribute
+          value: vmhdbcost01
+        - property: INSTANCE_NAME
+          propertytype: Attribute
+          value: HDB10
+        - property: Webmethods
+          propertytype: Attribute
+          value: Start,InstanceStart,StartBypassHA,Bootstrap,Stop,InstanceStop,StopBypassHA,Shutdown,ParameterValue,GetProcessList,GetStartProfile,GetTraceFile,GetAlertTree,GetAlerts,RestartService,StopService,GetEnvironment,ListDeveloperTraces,ReadDeveloperTrace,RestartInstance,SendSignal,GetVersionInfo,GetQueueStatistic,GetInstanceProperties,OSExecute,ReadLogFile,AnalyseLogFiles,ListLogFiles,GetAccessPointList,GetSystemInstanceList,GetSystemUpdateList,StartSystem,StopSystem,RestartSystem,UpdateSystem,UpdateSCSInstance,CheckUpdateSystem,AccessCheck,GetProcessParameter,SetProcessParameter,SetProcessParameter2,CheckParameter,ShmDetach,GetNetworkId,GetSecNetworkId,RequestLogonFile,CreateSnapshot,ReadSnapshot,ListSnapshots,DeleteSnapshots,GetCallstack,ABAPReadSyslog,ABAPReadRawSyslog,ABAPGetWPTable,ABAPAcknowledgeAlerts,ABAPGetComponentList,ABAPCheckRFCDestinations,ABAPGetSystemWPTable,J2EEGetProcessList,J2EEGetProcessList2,J2EEControlProcess,J2EEGetThreadList,J2EEGetThreadList2,J2EEGetThreadCallStack,J2EEGetThreadTaskStack,J2EEGetSessionList,J2EEGetWebSessionList,J2EEGetWebSessionList2,J2EEGetCacheStatistic,J2EEGetCacheStatistic2,J2EEGetApplicationAliasList,J2EEGetVMGCHistory,J2EEGetVMGCHistory2,J2EEGetVMHeapInfo,J2EEGetEJBSessionList,J2EEGetRemoteObjectList,J2EEGetClusterMsgList,J2EEGetSharedTableInfo,J2EEGetComponentList,J2EEControlComponents,ICMGetThreadList,ICMGetConnectionList,ICMGetCacheEntries,ICMGetProxyConnectionList,WebDispGetServerList,WebDispGetGroupList,WebDispGetVirtHostList,WebDispGetUrlPrefixList,EnqGetLockTable,EnqRemoveLocks,EnqRemoveUserLocks,EnqGetStatistic,GWCancelConnections,GWDeleteClients,GWDeleteConnections,GWGetConnectionList,GWGetClientList,UpdateSystemPKI,UpdateInstancePSE,StorePSE,DeletePSE,CheckPSE,HACheckConfig,HACheckFailoverConfig,HAGetFailoverConfig,HAFailoverToNode,HASetMaintenanceMode,HACheckMaintenanceMode,ListConfigFiles,ReadConfigFile
+        processes:
+        - name: hdbdaemon
+          description: HDB Daemon
+          dispstatus: SAPControl-GREEN
+          elapsedtime: 4:44:59
+          pid: 20498
+          starttime: 2024 08 26 10:08:14
+          textstatus: Running
+        - name: hdbcompileserver
+          description: HDB Compileserver
+          dispstatus: SAPControl-GREEN
+          elapsedtime: 4:44:47
+          pid: 20813
+          starttime: 2024 08 26 10:08:26
+          textstatus: Running
+        - name: hdbindexserver
+          description: HDB Indexserver-HDC
+          dispstatus: SAPControl-GREEN
+          elapsedtime: 4:44:47
+          pid: 20874
+          starttime: 2024 08 26 10:08:26
+          textstatus: Running
+        - name: hdbnameserver
+          description: HDB Nameserver
+          dispstatus: SAPControl-GREEN
+          elapsedtime: 4:44:59
+          pid: 20560
+          starttime: 2024 08 26 10:08:14
+          textstatus: Running
+        - name: hdbpreprocessor
+          description: HDB Preprocessor
+          dispstatus: SAPControl-GREEN
+          elapsedtime: 4:44:47
+          pid: 20817
+          starttime: 2024 08 26 10:08:26
+          textstatus: Running
+        - name: hdbwebdispatcher
+          description: HDB Web Dispatcher
+          dispstatus: SAPControl-GREEN
+          elapsedtime: 4:44:38
+          pid: 21204
+          starttime: 2024 08 26 10:08:35
+          textstatus: Running
+        - name: hdbxsengine
+          description: HDB XSEngine-HDC
+          dispstatus: SAPControl-GREEN
+          elapsedtime: 4:44:47
+          pid: 20877
+          starttime: 2024 08 26 10:08:26
+          textstatus: Running
+        system_instances:
+        - currentInstance: true
+          dispstatus: SAPControl-GREEN
+          features: HDB|HDB_WORKER
+          hostname: vmhdbcost01
+          httpPort: 51013
+          httpsPort: 51014
+          instanceNr: 10
+          startPriority: '0.3'
+        system_replication:
+          local_site_id: '1'
+          overall_replication_status: ACTIVE
+          service/vmhdbcost01/31001/CREATION_TIME: 2024-08-26 10:26:48.389885
+          service/vmhdbcost01/31001/DATABASE: SYSTEMDB
+          service/vmhdbcost01/31001/FULL_SYNC: DISABLED
+          service/vmhdbcost01/31001/HOST: vmhdbcost01
+          service/vmhdbcost01/31001/LAST_LOG_POSITION: '131315520'
+          service/vmhdbcost01/31001/LAST_LOG_POSITION_TIME: 2024-08-26 14:53:08.096166
+          service/vmhdbcost01/31001/LAST_RESET_TIME: 2024-08-26 10:26:48.389885
+          service/vmhdbcost01/31001/LAST_SAVEPOINT_LOG_POSITION: '131314754'
+          service/vmhdbcost01/31001/LAST_SAVEPOINT_START_TIME: 2024-08-26 14:52:36.390645
+          service/vmhdbcost01/31001/LAST_SAVEPOINT_VERSION: '4313'
+          service/vmhdbcost01/31001/OPERATION_MODE: logreplay
+          service/vmhdbcost01/31001/PORT: '31001'
+          service/vmhdbcost01/31001/REPLAYED_LOG_POSITION: '131315520'
+          service/vmhdbcost01/31001/REPLAYED_LOG_POSITION_TIME: 2024-08-26 14:53:08.096166
+          service/vmhdbcost01/31001/REPLICATION_MODE: SYNC
+          service/vmhdbcost01/31001/REPLICATION_STATUS: ACTIVE
+          service/vmhdbcost01/31001/REPLICATION_STATUS_DETAILS: ''
+          service/vmhdbcost01/31001/RESET_COUNT: '0'
+          service/vmhdbcost01/31001/SECONDARY_ACTIVE_STATUS: YES
+          service/vmhdbcost01/31001/SECONDARY_CONNECT_TIME: 2024-08-26 14:07:19.625098
+          service/vmhdbcost01/31001/SECONDARY_FAILOVER_COUNT: '0'
+          service/vmhdbcost01/31001/SECONDARY_HOST: vmhdbcost02
+          service/vmhdbcost01/31001/SECONDARY_PORT: '31001'
+          service/vmhdbcost01/31001/SECONDARY_RECONNECT_COUNT: '2'
+          service/vmhdbcost01/31001/SECONDARY_SITE_ID: '2'
+          service/vmhdbcost01/31001/SECONDARY_SITE_NAME: SECONDARY_SITE_NAME
+          service/vmhdbcost01/31001/SERVICE_NAME: nameserver
+          service/vmhdbcost01/31001/SHIPPED_DELTA_REPLICA_COUNT: '0'
+          service/vmhdbcost01/31001/SHIPPED_DELTA_REPLICA_DURATION: '0'
+          service/vmhdbcost01/31001/SHIPPED_DELTA_REPLICA_SIZE: '0'
+          service/vmhdbcost01/31001/SHIPPED_FULL_REPLICA_COUNT: '1'
+          service/vmhdbcost01/31001/SHIPPED_FULL_REPLICA_DURATION: '19629610'
+          service/vmhdbcost01/31001/SHIPPED_FULL_REPLICA_SIZE: '2382946304'
+          service/vmhdbcost01/31001/SHIPPED_LAST_DELTA_REPLICA_END_TIME: '-'
+          service/vmhdbcost01/31001/SHIPPED_LAST_DELTA_REPLICA_SIZE: '0'
+          service/vmhdbcost01/31001/SHIPPED_LAST_DELTA_REPLICA_START_TIME: '-'
+          service/vmhdbcost01/31001/SHIPPED_LAST_FULL_REPLICA_END_TIME: 2024-08-26 10:27:38.652913
+          service/vmhdbcost01/31001/SHIPPED_LAST_FULL_REPLICA_SIZE: '2382946304'
+          service/vmhdbcost01/31001/SHIPPED_LAST_FULL_REPLICA_START_TIME: 2024-08-26 10:27:19.023303
+          service/vmhdbcost01/31001/SHIPPED_LOG_BUFFERS_COUNT: '3362'
+          service/vmhdbcost01/31001/SHIPPED_LOG_BUFFERS_DURATION: '17617596'
+          service/vmhdbcost01/31001/SHIPPED_LOG_BUFFERS_SIZE: '14454784'
+          service/vmhdbcost01/31001/SHIPPED_LOG_POSITION: '131315520'
+          service/vmhdbcost01/31001/SHIPPED_LOG_POSITION_TIME: 2024-08-26 14:53:08.096166
+          service/vmhdbcost01/31001/SHIPPED_SAVEPOINT_LOG_POSITION: '131070402'
+          service/vmhdbcost01/31001/SHIPPED_SAVEPOINT_START_TIME: 2024-08-26 10:27:19.023303
+          service/vmhdbcost01/31001/SHIPPED_SAVEPOINT_VERSION: '4237'
+          service/vmhdbcost01/31001/SITE_ID: '1'
+          service/vmhdbcost01/31001/SITE_NAME: PRIMARY_SITE_NAME
+          service/vmhdbcost01/31001/VOLUME_ID: '1'
+          service/vmhdbcost01/31003/CREATION_TIME: 2024-08-26 10:26:48.391310
+          service/vmhdbcost01/31003/DATABASE: HDC
+          service/vmhdbcost01/31003/FULL_SYNC: DISABLED
+          service/vmhdbcost01/31003/HOST: vmhdbcost01
+          service/vmhdbcost01/31003/LAST_LOG_POSITION: '590594688'
+          service/vmhdbcost01/31003/LAST_LOG_POSITION_TIME: 2024-08-26 14:53:07.521968
+          service/vmhdbcost01/31003/LAST_RESET_TIME: 2024-08-26 10:26:48.391310
+          service/vmhdbcost01/31003/LAST_SAVEPOINT_LOG_POSITION: '590594498'
+          service/vmhdbcost01/31003/LAST_SAVEPOINT_START_TIME: 2024-08-26 14:53:01.571302
+          service/vmhdbcost01/31003/LAST_SAVEPOINT_VERSION: '4175'
+          service/vmhdbcost01/31003/OPERATION_MODE: logreplay
+          service/vmhdbcost01/31003/PORT: '31003'
+          service/vmhdbcost01/31003/REPLAYED_LOG_POSITION: '590594688'
+          service/vmhdbcost01/31003/REPLAYED_LOG_POSITION_TIME: 2024-08-26 14:53:07.521968
+          service/vmhdbcost01/31003/REPLICATION_MODE: SYNC
+          service/vmhdbcost01/31003/REPLICATION_STATUS: ACTIVE
+          service/vmhdbcost01/31003/REPLICATION_STATUS_DETAILS: ''
+          service/vmhdbcost01/31003/RESET_COUNT: '0'
+          service/vmhdbcost01/31003/SECONDARY_ACTIVE_STATUS: YES
+          service/vmhdbcost01/31003/SECONDARY_CONNECT_TIME: 2024-08-26 14:07:26.145270
+          service/vmhdbcost01/31003/SECONDARY_FAILOVER_COUNT: '0'
+          service/vmhdbcost01/31003/SECONDARY_HOST: vmhdbcost02
+          service/vmhdbcost01/31003/SECONDARY_PORT: '31003'
+          service/vmhdbcost01/31003/SECONDARY_RECONNECT_COUNT: '2'
+          service/vmhdbcost01/31003/SECONDARY_SITE_ID: '2'
+          service/vmhdbcost01/31003/SECONDARY_SITE_NAME: SECONDARY_SITE_NAME
+          service/vmhdbcost01/31003/SERVICE_NAME: indexserver
+          service/vmhdbcost01/31003/SHIPPED_DELTA_REPLICA_COUNT: '0'
+          service/vmhdbcost01/31003/SHIPPED_DELTA_REPLICA_DURATION: '0'
+          service/vmhdbcost01/31003/SHIPPED_DELTA_REPLICA_SIZE: '0'
+          service/vmhdbcost01/31003/SHIPPED_FULL_REPLICA_COUNT: '1'
+          service/vmhdbcost01/31003/SHIPPED_FULL_REPLICA_DURATION: '49205821'
+          service/vmhdbcost01/31003/SHIPPED_FULL_REPLICA_SIZE: '8743063552'
+          service/vmhdbcost01/31003/SHIPPED_LAST_DELTA_REPLICA_END_TIME: '-'
+          service/vmhdbcost01/31003/SHIPPED_LAST_DELTA_REPLICA_SIZE: '0'
+          service/vmhdbcost01/31003/SHIPPED_LAST_DELTA_REPLICA_START_TIME: '-'
+          service/vmhdbcost01/31003/SHIPPED_LAST_FULL_REPLICA_END_TIME: 2024-08-26 10:28:15.433425
+          service/vmhdbcost01/31003/SHIPPED_LAST_FULL_REPLICA_SIZE: '8743063552'
+          service/vmhdbcost01/31003/SHIPPED_LAST_FULL_REPLICA_START_TIME: 2024-08-26 10:27:26.227604
+          service/vmhdbcost01/31003/SHIPPED_LOG_BUFFERS_COUNT: '13674'
+          service/vmhdbcost01/31003/SHIPPED_LOG_BUFFERS_DURATION: '39474054'
+          service/vmhdbcost01/31003/SHIPPED_LOG_BUFFERS_SIZE: '71192576'
+          service/vmhdbcost01/31003/SHIPPED_LOG_POSITION: '590594688'
+          service/vmhdbcost01/31003/SHIPPED_LOG_POSITION_TIME: 2024-08-26 14:53:07.521968
+          service/vmhdbcost01/31003/SHIPPED_SAVEPOINT_LOG_POSITION: '589342978'
+          service/vmhdbcost01/31003/SHIPPED_SAVEPOINT_START_TIME: 2024-08-26 10:27:26.227604
+          service/vmhdbcost01/31003/SHIPPED_SAVEPOINT_VERSION: '4100'
+          service/vmhdbcost01/31003/SITE_ID: '1'
+          service/vmhdbcost01/31003/SITE_NAME: PRIMARY_SITE_NAME
+          service/vmhdbcost01/31003/VOLUME_ID: '3'
+          service/vmhdbcost01/31007/CREATION_TIME: 2024-08-26 10:26:48.399353
+          service/vmhdbcost01/31007/DATABASE: HDC
+          service/vmhdbcost01/31007/FULL_SYNC: DISABLED
+          service/vmhdbcost01/31007/HOST: vmhdbcost01
+          service/vmhdbcost01/31007/LAST_LOG_POSITION: '20691776'
+          service/vmhdbcost01/31007/LAST_LOG_POSITION_TIME: 2024-08-26 14:52:31.463713
+          service/vmhdbcost01/31007/LAST_RESET_TIME: 2024-08-26 10:26:48.399353
+          service/vmhdbcost01/31007/LAST_SAVEPOINT_LOG_POSITION: '20689987'
+          service/vmhdbcost01/31007/LAST_SAVEPOINT_START_TIME: 2024-08-26 14:48:31.483013
+          service/vmhdbcost01/31007/LAST_SAVEPOINT_VERSION: '4156'
+          service/vmhdbcost01/31007/OPERATION_MODE: logreplay
+          service/vmhdbcost01/31007/PORT: '31007'
+          service/vmhdbcost01/31007/REPLAYED_LOG_POSITION: '20691717'
+          service/vmhdbcost01/31007/REPLAYED_LOG_POSITION_TIME: 2024-08-26 14:52:31.463713
+          service/vmhdbcost01/31007/REPLICATION_MODE: SYNC
+          service/vmhdbcost01/31007/REPLICATION_STATUS: ACTIVE
+          service/vmhdbcost01/31007/REPLICATION_STATUS_DETAILS: ''
+          service/vmhdbcost01/31007/RESET_COUNT: '0'
+          service/vmhdbcost01/31007/SECONDARY_ACTIVE_STATUS: YES
+          service/vmhdbcost01/31007/SECONDARY_CONNECT_TIME: 2024-08-26 14:07:26.337099
+          service/vmhdbcost01/31007/SECONDARY_FAILOVER_COUNT: '0'
+          service/vmhdbcost01/31007/SECONDARY_HOST: vmhdbcost02
+          service/vmhdbcost01/31007/SECONDARY_PORT: '31007'
+          service/vmhdbcost01/31007/SECONDARY_RECONNECT_COUNT: '2'
+          service/vmhdbcost01/31007/SECONDARY_SITE_ID: '2'
+          service/vmhdbcost01/31007/SECONDARY_SITE_NAME: SECONDARY_SITE_NAME
+          service/vmhdbcost01/31007/SERVICE_NAME: xsengine
+          service/vmhdbcost01/31007/SHIPPED_DELTA_REPLICA_COUNT: '0'
+          service/vmhdbcost01/31007/SHIPPED_DELTA_REPLICA_DURATION: '0'
+          service/vmhdbcost01/31007/SHIPPED_DELTA_REPLICA_SIZE: '0'
+          service/vmhdbcost01/31007/SHIPPED_FULL_REPLICA_COUNT: '1'
+          service/vmhdbcost01/31007/SHIPPED_FULL_REPLICA_DURATION: '5658923'
+          service/vmhdbcost01/31007/SHIPPED_FULL_REPLICA_SIZE: '83906560'
+          service/vmhdbcost01/31007/SHIPPED_LAST_DELTA_REPLICA_END_TIME: '-'
+          service/vmhdbcost01/31007/SHIPPED_LAST_DELTA_REPLICA_SIZE: '0'
+          service/vmhdbcost01/31007/SHIPPED_LAST_DELTA_REPLICA_START_TIME: '-'
+          service/vmhdbcost01/31007/SHIPPED_LAST_FULL_REPLICA_END_TIME: 2024-08-26 10:27:36.080356
+          service/vmhdbcost01/31007/SHIPPED_LAST_FULL_REPLICA_SIZE: '83906560'
+          service/vmhdbcost01/31007/SHIPPED_LAST_FULL_REPLICA_START_TIME: 2024-08-26 10:27:30.421433
+          service/vmhdbcost01/31007/SHIPPED_LOG_BUFFERS_COUNT: '1749'
+          service/vmhdbcost01/31007/SHIPPED_LOG_BUFFERS_DURATION: '10667218'
+          service/vmhdbcost01/31007/SHIPPED_LOG_BUFFERS_SIZE: '7163904'
+          service/vmhdbcost01/31007/SHIPPED_LOG_POSITION: '20691776'
+          service/vmhdbcost01/31007/SHIPPED_LOG_POSITION_TIME: 2024-08-26 14:52:31.463713
+          service/vmhdbcost01/31007/SHIPPED_SAVEPOINT_LOG_POSITION: '20569282'
+          service/vmhdbcost01/31007/SHIPPED_SAVEPOINT_START_TIME: 2024-08-26 10:27:30.421433
+          service/vmhdbcost01/31007/SHIPPED_SAVEPOINT_VERSION: '4081'
+          service/vmhdbcost01/31007/SITE_ID: '1'
+          service/vmhdbcost01/31007/SITE_NAME: PRIMARY_SITE_NAME
+          service/vmhdbcost01/31007/VOLUME_ID: '2'
+          site/1/REPLICATION_MODE: PRIMARY
+          site/1/SITE_NAME: PRIMARY_SITE_NAME
+          site/2/REPLICATION_MODE: SYNC
+          site/2/REPLICATION_STATUS: ACTIVE
+          site/2/SITE_NAME: SECONDARY_SITE_NAME
+          site/2/SOURCE_SITE_ID: '1'
+        host_configuration:
+          failoverActualGroup: default
+          failoverConfigGroup: default
+          failoverStatus: ''
+          host: vmhdbcost01
+          hostActive: yes
+          hostActualRoles: worker
+          hostConfigRoles: worker
+          hostStatus: ok
+          indexServerActualRole: master
+          indexServerConfigRole: worker
+          nameServerActualRole: master
+          nameServerConfigRole: master 1
+          removeStatus: ''
+          storageActualPartition: '1'
+          storageConfigPartition: '1'
+          storagePartition: '1'
+          workerActualGroups: default
+          workerConfigGroups: default
+        sr_state:
+          hasConsumers: 'true'
+          isConsumer: 'false'
+          isPrimarySuspended: 'false'
+          isSource: 'true'
+          isTakeoverActive: 'false'
+          mapping/vmhdbcost01:
+          - SECONDARY_SITE_NAME/vmhdbcost02
+          - PRIMARY_SITE_NAME/vmhdbcost01
+          mode: primary
+          online: 'true'
+          operation_mode: primary
+          siteMapping/PRIMARY_SITE_NAME: SECONDARY_SITE_NAME
+          siteOperationMode/PRIMARY_SITE_NAME: primary
+          siteOperationMode/SECONDARY_SITE_NAME: logreplay
+          siteReplicationMode/PRIMARY_SITE_NAME: primary
+          siteReplicationMode/SECONDARY_SITE_NAME: sync
+          siteTier/PRIMARY_SITE_NAME: '1'
+          siteTier/SECONDARY_SITE_NAME: '2'
+          site_id: '1'
+          site_name: PRIMARY_SITE_NAME
+    sapservices:
+    - LD_LIBRARY_PATH=/usr/sap/HDC/HDB10/exe:$LD_LIBRARY_PATH;export LD_LIBRARY_PATH;/usr/sap/HDC/HDB10/exe/sapstartsrv pf=/usr/sap/HDC/SYS/profile/HDC_HDB10_vmhdbcost01 -D -u hdcadm
+clusters:
+- name: hana_cost_opt
+  authkey_hex: '3831323337643532386661353230663939336235643665316364386537313338'
+  nodes:
+  - vmhdbcost02
+  - vmhdbcost01
+  corosync:
+    consensus: 36000
+    join: 60
+    max_messages: 20
+    token: 30000
+    token_retransmits_before_loss_const: 10
+  state: S_IDLE
+  sbd:
+    config:
+      SBD_DELAY_START: '216'
+      SBD_DEVICE: /dev/sdj
+      SBD_MOVE_TO_ROOT_CGROUP: auto
+      SBD_OPTS: ''
+      SBD_PACEMAKER: yes
+      SBD_STARTMODE: always
+      SBD_SYNC_RESOURCE_STARTUP: yes
+      SBD_TIMEOUT_ACTION: flush,reboot
+      SBD_WATCHDOG_DEV: /dev/watchdog
+      SBD_WATCHDOG_TIMEOUT: '60'
+    devices:
+    - device: /dev/sdj
+      dump:
+        header_version: '2.1'
+        sector_size: 512
+        slots: 255
+        timeout_allocate: 2
+        timeout_loop: 1
+        timeout_msgwait: 120
+        timeout_watchdog: 60
+        uuid: 8845d59a-1c6f-4b00-a575-3ce577805ea5
+      list:
+      - name: vmhdbcost01
+        id: 0
+        status: clear
+      - name: vmhdbcost02
+        id: 1
+        status: clear
+      status: healthy
+  per_node:
+    vmhdbcost01:
+      cib:
+        tag: cib
+        children:
+        - tag: configuration
+          children:
+          - tag: crm_config
+            children:
+            - tag: cluster_property_set
+              attrs:
+                id: cib-bootstrap-options
+              children:
+              - tag: nvpair
+                attrs:
+                  name: have-watchdog
+                  id: cib-bootstrap-options-have-watchdog
+                  value: 'true'
+              - tag: nvpair
+                attrs:
+                  name: dc-version
+                  id: cib-bootstrap-options-dc-version
+                  value: 2.1.2+20211124.ada5c3b36-150400.4.9.2-2.1.2+20211124.ada5c3b36
+              - tag: nvpair
+                attrs:
+                  name: cluster-infrastructure
+                  id: cib-bootstrap-options-cluster-infrastructure
+                  value: corosync
+              - tag: nvpair
+                attrs:
+                  name: cluster-name
+                  id: cib-bootstrap-options-cluster-name
+                  value: hana_cluster
+              - tag: nvpair
+                attrs:
+                  name: last-lrm-refresh
+                  id: cib-bootstrap-options-last-lrm-refresh
+                  value: '1724668021'
+              - tag: nvpair
+                attrs:
+                  name: maintenance-mode
+                  id: cib-bootstrap-options-maintenance-mode
+                  value: 'false'
+              - tag: nvpair
+                attrs:
+                  name: stonith-enabled
+                  id: cib-bootstrap-options-stonith-enabled
+                  value: 'true'
+              - tag: nvpair
+                attrs:
+                  name: stonith-timeout
+                  id: cib-bootstrap-options-stonith-timeout
+                  value: '144'
+            - tag: cluster_property_set
+              attrs:
+                id: SAPHanaSR
+              children:
+              - tag: nvpair
+                attrs:
+                  name: hana_hdc_site_srHook_SECONDARY_SITE_NAME
+                  id: SAPHanaSR-hana_hdc_site_srHook_SECONDARY_SITE_NAME
+                  value: SOK
+              - tag: nvpair
+                attrs:
+                  name: hana_hdc_site_srHook_PRIMARY_SITE_NAME
+                  id: SAPHanaSR-hana_hdc_site_srHook_PRIMARY_SITE_NAME
+                  value: SFAIL
+              - tag: nvpair
+                attrs:
+                  name: hana_hdc_site_srHook_NUE
+                  id: SAPHanaSR-hana_hdc_site_srHook_NUE
+                  value: PRIM
+          - tag: nodes
+            children:
+            - tag: node
+              attrs:
+                id: '1'
+                uname: vmhdbcost01
+              children:
+              - tag: instance_attributes
+                attrs:
+                  id: nodes-1
+                children:
+                - tag: nvpair
+                  attrs:
+                    name: hana_hdc_vhost
+                    id: nodes-1-hana_hdc_vhost
+                    value: vmhdbcost01
+                - tag: nvpair
+                  attrs:
+                    name: hana_hdc_site
+                    id: nodes-1-hana_hdc_site
+                    value: NUE
+                - tag: nvpair
+                  attrs:
+                    name: lpa_hdc_lpt
+                    id: nodes-1-lpa_hdc_lpt
+                    value: '1724683939'
+                - tag: nvpair
+                  attrs:
+                    name: hana_hdc_op_mode
+                    id: nodes-1-hana_hdc_op_mode
+                    value: logreplay
+                - tag: nvpair
+                  attrs:
+                    name: hana_hdc_srmode
+                    id: nodes-1-hana_hdc_srmode
+                    value: sync
+                - tag: nvpair
+                  attrs:
+                    name: hana_hdc_remoteHost
+                    id: nodes-1-hana_hdc_remoteHost
+                    value: vmhdbcost02
+                - tag: nvpair
+                  attrs:
+                    name: maintenance
+                    id: nodes-1-maintenance
+                    value: off
+            - tag: node
+              attrs:
+                id: '2'
+                uname: vmhdbcost02
+              children:
+              - tag: instance_attributes
+                attrs:
+                  id: nodes-2
+                children:
+                - tag: nvpair
+                  attrs:
+                    name: lpa_hdc_lpt
+                    id: nodes-2-lpa_hdc_lpt
+                    value: '30'
+                - tag: nvpair
+                  attrs:
+                    name: hana_hdc_op_mode
+                    id: nodes-2-hana_hdc_op_mode
+                    value: logreplay
+                - tag: nvpair
+                  attrs:
+                    name: hana_hdc_vhost
+                    id: nodes-2-hana_hdc_vhost
+                    value: vmhdbcost02
+                - tag: nvpair
+                  attrs:
+                    name: hana_hdc_remoteHost
+                    id: nodes-2-hana_hdc_remoteHost
+                    value: vmhdbcost01
+                - tag: nvpair
+                  attrs:
+                    name: hana_hdc_site
+                    id: nodes-2-hana_hdc_site
+                    value: SECONDARY_SITE_NAME
+                - tag: nvpair
+                  attrs:
+                    name: hana_hdc_srmode
+                    id: nodes-2-hana_hdc_srmode
+                    value: sync
+          - tag: resources
+            children:
+            - tag: primitive
+              attrs:
+                class: stonith
+                id: stonith-sbd
+                type: external/sbd
+              children:
+              - tag: instance_attributes
+                attrs:
+                  id: stonith-sbd-instance_attributes
+                children:
+                - tag: nvpair
+                  attrs:
+                    name: pcmk_delay_max
+                    id: stonith-sbd-instance_attributes-pcmk_delay_max
+                    value: '15'
+              - tag: operations
+                children:
+                - tag: op
+                  attrs:
+                    name: monitor
+                    id: stonith-sbd-monitor-15
+                    interval: '15'
+                    timeout: '15'
+            - tag: primitive
+              attrs:
+                class: ocf
+                id: rsc_SAP_QAS_HDB20
+                provider: heartbeat
+                type: SAPInstance
+              children:
+              - tag: instance_attributes
+                attrs:
+                  id: rsc_SAP_QAS_HDB20-instance_attributes
+                children:
+                - tag: nvpair
+                  attrs:
+                    name: InstanceName
+                    id: rsc_SAP_QAS_HDB20-instance_attributes-InstanceName
+                    value: QAS_HDB20_vmhdbcost02
+                - tag: nvpair
+                  attrs:
+                    name: MONITOR_SERVICES
+                    id: rsc_SAP_QAS_HDB20-instance_attributes-MONITOR_SERVICES
+                    value: hdbindexserver|hdbnameserver
+                - tag: nvpair
+                  attrs:
+                    name: START_PROFILE
+                    id: rsc_SAP_QAS_HDB20-instance_attributes-START_PROFILE
+                    value: /usr/sap/QAS/SYS/profile/QAS_HDB20_vmhdbcost02
+              - tag: operations
+                children:
+                - tag: op
+                  attrs:
+                    name: start
+                    id: rsc_SAP_QAS_HDB20-start-0
+                    interval: '0'
+                    timeout: '600'
+                - tag: op
+                  attrs:
+                    name: monitor
+                    id: rsc_SAP_QAS_HDB20-monitor-120
+                    interval: '120'
+                    timeout: '700'
+                - tag: op
+                  attrs:
+                    name: stop
+                    id: rsc_SAP_QAS_HDB20-stop-0
+                    interval: '0'
+                    timeout: '300'
+            - tag: master
+              attrs:
+                id: msl_SAPHana_HDC_HDB10
+              children:
+              - tag: meta_attributes
+                attrs:
+                  id: msl_SAPHana_HDC_HDB10-meta_attributes
+                children:
+                - tag: nvpair
+                  attrs:
+                    name: clone-max
+                    id: msl_SAPHana_HDC_HDB10-meta_attributes-clone-max
+                    value: '2'
+                - tag: nvpair
+                  attrs:
+                    name: clone-node-max
+                    id: msl_SAPHana_HDC_HDB10-meta_attributes-clone-node-max
+                    value: '1'
+                - tag: nvpair
+                  attrs:
+                    name: interleave
+                    id: msl_SAPHana_HDC_HDB10-meta_attributes-interleave
+                    value: 'true'
+                - tag: nvpair
+                  attrs:
+                    name: maintenance
+                    id: msl_SAPHana_HDC_HDB10-meta_attributes-maintenance
+                    value: 'false'
+              - tag: primitive
+                attrs:
+                  class: ocf
+                  id: rsc_SAPHana_HDC_HDB10
+                  provider: suse
+                  type: SAPHana
+                children:
+                - tag: instance_attributes
+                  attrs:
+                    id: rsc_SAPHana_HDC_HDB10-instance_attributes
+                  children:
+                  - tag: nvpair
+                    attrs:
+                      name: SID
+                      id: rsc_SAPHana_HDC_HDB10-instance_attributes-SID
+                      value: HDC
+                  - tag: nvpair
+                    attrs:
+                      name: InstanceNumber
+                      id: rsc_SAPHana_HDC_HDB10-instance_attributes-InstanceNumber
+                      value: '10'
+                  - tag: nvpair
+                    attrs:
+                      name: PREFER_SITE_TAKEOVER
+                      id: rsc_SAPHana_HDC_HDB10-instance_attributes-PREFER_SITE_TAKEOVER
+                      value: 'False'
+                  - tag: nvpair
+                    attrs:
+                      name: AUTOMATED_REGISTER
+                      id: rsc_SAPHana_HDC_HDB10-instance_attributes-AUTOMATED_REGISTER
+                      value: 'False'
+                  - tag: nvpair
+                    attrs:
+                      name: DUPLICATE_PRIMARY_TIMEOUT
+                      id: rsc_SAPHana_HDC_HDB10-instance_attributes-DUPLICATE_PRIMARY_TIMEOUT
+                      value: '7200'
+                - tag: operations
+                  children:
+                  - tag: op
+                    attrs:
+                      name: start
+                      id: rsc_SAPHana_HDC_HDB10-start-0
+                      interval: '0'
+                      timeout: '3600'
+                  - tag: op
+                    attrs:
+                      name: stop
+                      id: rsc_SAPHana_HDC_HDB10-stop-0
+                      interval: '0'
+                      timeout: '3600'
+                  - tag: op
+                    attrs:
+                      name: promote
+                      id: rsc_SAPHana_HDC_HDB10-promote-0
+                      interval: '0'
+                      timeout: '3600'
+                  - tag: op
+                    attrs:
+                      name: monitor
+                      id: rsc_SAPHana_HDC_HDB10-monitor-60
+                      interval: '60'
+                      role: Master
+                      timeout: '700'
+                  - tag: op
+                    attrs:
+                      name: monitor
+                      id: rsc_SAPHana_HDC_HDB10-monitor-61
+                      interval: '61'
+                      role: Slave
+                      timeout: '700'
+            - tag: clone
+              attrs:
+                id: cln_SAPHanaTopology_HDC_HDB10
+              children:
+              - tag: meta_attributes
+                attrs:
+                  id: cln_SAPHanaTopology_HDC_HDB10-meta_attributes
+                children:
+                - tag: nvpair
+                  attrs:
+                    name: clone-node-max
+                    id: cln_SAPHanaTopology_HDC_HDB10-meta_attributes-clone-node-max
+                    value: '1'
+                - tag: nvpair
+                  attrs:
+                    name: interleave
+                    id: cln_SAPHanaTopology_HDC_HDB10-meta_attributes-interleave
+                    value: 'true'
+              - tag: primitive
+                attrs:
+                  class: ocf
+                  id: rsc_SAPHanaTopology_HDC_HDB10
+                  provider: suse
+                  type: SAPHanaTopology
+                children:
+                - tag: instance_attributes
+                  attrs:
+                    id: rsc_SAPHanaTopology_HDC_HDB10-instance_attributes
+                  children:
+                  - tag: nvpair
+                    attrs:
+                      name: SID
+                      id: rsc_SAPHanaTopology_HDC_HDB10-instance_attributes-SID
+                      value: HDC
+                  - tag: nvpair
+                    attrs:
+                      name: InstanceNumber
+                      id: rsc_SAPHanaTopology_HDC_HDB10-instance_attributes-InstanceNumber
+                      value: '10'
+                - tag: operations
+                  children:
+                  - tag: op
+                    attrs:
+                      name: monitor
+                      id: rsc_SAPHanaTopology_HDC_HDB10-monitor-10
+                      interval: '10'
+                      timeout: '600'
+                  - tag: op
+                    attrs:
+                      name: start
+                      id: rsc_SAPHanaTopology_HDC_HDB10-start-0
+                      interval: '0'
+                      timeout: '600'
+                  - tag: op
+                    attrs:
+                      name: stop
+                      id: rsc_SAPHanaTopology_HDC_HDB10-stop-0
+                      interval: '0'
+                      timeout: '300'
+            - tag: group
+              attrs:
+                id: g_ip_HDC_HDB10
+              children:
+              - tag: primitive
+                attrs:
+                  class: ocf
+                  id: rsc_ip_HDC_HDB10
+                  provider: heartbeat
+                  type: IPaddr2
+                children:
+                - tag: instance_attributes
+                  attrs:
+                    id: rsc_ip_HDC_HDB10-instance_attributes
+                  children:
+                  - tag: nvpair
+                    attrs:
+                      name: ip
+                      id: rsc_ip_HDC_HDB10-instance_attributes-ip
+                      value: 10.90.1.13
+                  - tag: nvpair
+                    attrs:
+                      name: cidr_netmask
+                      id: rsc_ip_HDC_HDB10-instance_attributes-cidr_netmask
+                      value: '24'
+                  - tag: nvpair
+                    attrs:
+                      name: nic
+                      id: rsc_ip_HDC_HDB10-instance_attributes-nic
+                      value: eth0
+                - tag: meta_attributes
+                  attrs:
+                    id: rsc_ip_HDC_HDB10-meta_attributes
+                  children:
+                  - tag: nvpair
+                    attrs:
+                      name: maintenance
+                      id: rsc_ip_HDC_HDB10-meta_attributes-maintenance
+                      value: 'false'
+                - tag: operations
+                  children:
+                  - tag: op
+                    attrs:
+                      name: monitor
+                      id: rsc_ip_HDC_HDB10-monitor-10s
+                      interval: 10s
+                      timeout: 20s
+              - tag: primitive
+                attrs:
+                  class: ocf
+                  id: rsc_socat_HDC_HDB10
+                  provider: heartbeat
+                  type: azure-lb
+                children:
+                - tag: instance_attributes
+                  attrs:
+                    id: rsc_socat_HDC_HDB10-instance_attributes
+                  children:
+                  - tag: nvpair
+                    attrs:
+                      name: port
+                      id: rsc_socat_HDC_HDB10-instance_attributes-port
+                      value: '62510'
+                - tag: meta_attributes
+                  attrs:
+                    id: rsc_socat_HDC_HDB10-meta_attributes
+                  children:
+                  - tag: nvpair
+                    attrs:
+                      name: resource-stickiness
+                      id: rsc_socat_HDC_HDB10-meta_attributes-resource-stickiness
+                      value: '0'
+                - tag: operations
+                  children:
+                  - tag: op
+                    attrs:
+                      name: monitor
+                      id: rsc_socat_HDC_HDB10-monitor-10
+                      interval: '10'
+                      timeout: '20'
+          - tag: constraints
+            children:
+            - tag: rsc_location
+              attrs:
+                id: loc_QAS_never_on_vmhdbcost01
+                node: vmhdbcost01
+                rsc: rsc_SAP_QAS_HDB20
+                score: -INFINITY
+      crm_mon:
+        tag: crm_mon
+        attrs:
+          version: 2.1.2+20211124.ada5c3b36-150400.4.9.2
+        children:
+        - tag: summary
+          children:
+          - tag: current_dc
+            attrs:
+              name: vmhdbcost02
+              id: '2'
+          - tag: nodes_configured
+            attrs:
+              number: '2'
+          - tag: last_change
+            attrs:
+              time: Mon Aug 26 14:52:19 2024
+          - tag: resources_configured
+            attrs:
+              blocked: '0'
+              disabled: '0'
+              number: '8'
+          - tag: cluster_options
+            attrs:
+              stonith-enabled: 'true'
+        - tag: nodes
+          children:
+          - tag: node
+            attrs:
+              name: vmhdbcost01
+              expected_up: 'true'
+              id: '1'
+              is_dc: 'false'
+              maintenance: 'false'
+              online: 'true'
+              pending: 'false'
+              resources_running: '5'
+              shutdown: 'false'
+              standby: 'false'
+              standby_onfail: 'false'
+              type: member
+              unclean: 'false'
+          - tag: node
+            attrs:
+              name: vmhdbcost02
+              expected_up: 'true'
+              id: '2'
+              is_dc: 'true'
+              maintenance: 'false'
+              online: 'true'
+              pending: 'false'
+              resources_running: '3'
+              shutdown: 'false'
+              standby: 'false'
+              standby_onfail: 'false'
+              type: member
+              unclean: 'false'
+        - tag: resources
+          children:
+          - tag: resource
+            attrs:
+              active: 'true'
+              blocked: 'false'
+              failed: 'false'
+              failure_ignored: 'false'
+              id: stonith-sbd
+              managed: 'true'
+              nodes_running_on: '1'
+              orphaned: 'false'
+              resource_agent: stonith:external/sbd
+              role: Started
+            children:
+            - tag: node
+              attrs:
+                name: vmhdbcost01
+                cached: 'true'
+                id: '1'
+          - tag: resource
+            attrs:
+              active: 'true'
+              blocked: 'false'
+              failed: 'false'
+              failure_ignored: 'false'
+              id: rsc_SAP_QAS_HDB20
+              managed: 'true'
+              nodes_running_on: '1'
+              orphaned: 'false'
+              resource_agent: ocf::heartbeat:SAPInstance
+              role: Started
+            children:
+            - tag: node
+              attrs:
+                name: vmhdbcost02
+                cached: 'true'
+                id: '2'
+          - tag: clone
+            attrs:
+              failed: 'false'
+              failure_ignored: 'false'
+              id: msl_SAPHana_HDC_HDB10
+              managed: 'true'
+              multi_state: 'true'
+              unique: 'false'
+            children:
+            - tag: resource
+              attrs:
+                active: 'true'
+                blocked: 'false'
+                failed: 'false'
+                failure_ignored: 'false'
+                id: rsc_SAPHana_HDC_HDB10
+                managed: 'true'
+                nodes_running_on: '1'
+                orphaned: 'false'
+                resource_agent: ocf::suse:SAPHana
+                role: Slave
+              children:
+              - tag: node
+                attrs:
+                  name: vmhdbcost02
+                  cached: 'true'
+                  id: '2'
+            - tag: resource
+              attrs:
+                active: 'true'
+                blocked: 'false'
+                failed: 'false'
+                failure_ignored: 'false'
+                id: rsc_SAPHana_HDC_HDB10
+                managed: 'true'
+                nodes_running_on: '1'
+                orphaned: 'false'
+                resource_agent: ocf::suse:SAPHana
+                role: Master
+              children:
+              - tag: node
+                attrs:
+                  name: vmhdbcost01
+                  cached: 'true'
+                  id: '1'
+          - tag: clone
+            attrs:
+              failed: 'false'
+              failure_ignored: 'false'
+              id: cln_SAPHanaTopology_HDC_HDB10
+              managed: 'true'
+              multi_state: 'false'
+              unique: 'false'
+            children:
+            - tag: resource
+              attrs:
+                active: 'true'
+                blocked: 'false'
+                failed: 'false'
+                failure_ignored: 'false'
+                id: rsc_SAPHanaTopology_HDC_HDB10
+                managed: 'true'
+                nodes_running_on: '1'
+                orphaned: 'false'
+                resource_agent: ocf::suse:SAPHanaTopology
+                role: Started
+              children:
+              - tag: node
+                attrs:
+                  name: vmhdbcost02
+                  cached: 'true'
+                  id: '2'
+            - tag: resource
+              attrs:
+                active: 'true'
+                blocked: 'false'
+                failed: 'false'
+                failure_ignored: 'false'
+                id: rsc_SAPHanaTopology_HDC_HDB10
+                managed: 'true'
+                nodes_running_on: '1'
+                orphaned: 'false'
+                resource_agent: ocf::suse:SAPHanaTopology
+                role: Started
+              children:
+              - tag: node
+                attrs:
+                  name: vmhdbcost01
+                  cached: 'true'
+                  id: '1'
+          - tag: group
+            attrs:
+              id: g_ip_HDC_HDB10
+            children:
+            - tag: resource
+              attrs:
+                active: 'true'
+                blocked: 'false'
+                failed: 'false'
+                failure_ignored: 'false'
+                id: rsc_ip_HDC_HDB10
+                managed: 'true'
+                nodes_running_on: '1'
+                orphaned: 'false'
+                resource_agent: ocf::heartbeat:IPaddr2
+                role: Started
+              children:
+              - tag: node
+                attrs:
+                  name: vmhdbcost01
+                  cached: 'true'
+                  id: '1'
+            - tag: resource
+              attrs:
+                active: 'true'
+                blocked: 'false'
+                failed: 'false'
+                failure_ignored: 'false'
+                id: rsc_socat_HDC_HDB10
+                managed: 'true'
+                nodes_running_on: '1'
+                orphaned: 'false'
+                resource_agent: ocf::heartbeat:azure-lb
+                role: Started
+              children:
+              - tag: node
+                attrs:
+                  name: vmhdbcost01
+                  cached: 'true'
+                  id: '1'
+        - tag: node_attributes
+          children:
+          - tag: node
+            attrs:
+              name: vmhdbcost01
+            children:
+            - tag: attribute
+              attrs:
+                name: hana_hdc_clone_state
+                value: PROMOTED
+            - tag: attribute
+              attrs:
+                name: hana_hdc_op_mode
+                value: logreplay
+            - tag: attribute
+              attrs:
+                name: hana_hdc_remoteHost
+                value: vmhdbcost02
+            - tag: attribute
+              attrs:
+                name: hana_hdc_roles
+                value: 4:P:master1:master:worker:master
+            - tag: attribute
+              attrs:
+                name: hana_hdc_site
+                value: NUE
+            - tag: attribute
+              attrs:
+                name: hana_hdc_sra
+                value: '-'
+            - tag: attribute
+              attrs:
+                name: hana_hdc_srah
+                value: '-'
+            - tag: attribute
+              attrs:
+                name: hana_hdc_srmode
+                value: sync
+            - tag: attribute
+              attrs:
+                name: hana_hdc_sync_state
+                value: PRIM
+            - tag: attribute
+              attrs:
+                name: hana_hdc_version
+                value: 2.00.057.00
+            - tag: attribute
+              attrs:
+                name: hana_hdc_vhost
+                value: vmhdbcost01
+            - tag: attribute
+              attrs:
+                name: lpa_hdc_lpt
+                value: '1724683939'
+            - tag: attribute
+              attrs:
+                name: maintenance
+                value: off
+            - tag: attribute
+              attrs:
+                name: master-rsc_SAPHana_HDC_HDB10
+                value: '150'
+          - tag: node
+            attrs:
+              name: vmhdbcost02
+            children:
+            - tag: attribute
+              attrs:
+                name: hana_hdc_clone_state
+                value: DEMOTED
+            - tag: attribute
+              attrs:
+                name: hana_hdc_op_mode
+                value: logreplay
+            - tag: attribute
+              attrs:
+                name: hana_hdc_remoteHost
+                value: vmhdbcost01
+            - tag: attribute
+              attrs:
+                name: hana_hdc_roles
+                value: 4:S:master1:master:worker:master
+            - tag: attribute
+              attrs:
+                name: hana_hdc_site
+                value: SECONDARY_SITE_NAME
+            - tag: attribute
+              attrs:
+                name: hana_hdc_srah
+                value: '-'
+            - tag: attribute
+              attrs:
+                name: hana_hdc_srmode
+                value: sync
+            - tag: attribute
+              attrs:
+                name: hana_hdc_sync_state
+                value: SOK
+            - tag: attribute
+              attrs:
+                name: hana_hdc_version
+                value: 2.00.057.00
+            - tag: attribute
+              attrs:
+                name: hana_hdc_vhost
+                value: vmhdbcost02
+            - tag: attribute
+              attrs:
+                name: lpa_hdc_lpt
+                value: '30'
+            - tag: attribute
+              attrs:
+                name: master-rsc_SAPHana_HDC_HDB10
+                value: '100'
+        - tag: node_history
+          children:
+          - tag: node
+            attrs:
+              name: vmhdbcost02
+            children:
+            - tag: resource_history
+              attrs:
+                fail-count: '0'
+                id: rsc_ip_HDC_HDB10
+                migration-threshold: '5000'
+            - tag: resource_history
+              attrs:
+                fail-count: '0'
+                id: rsc_socat_HDC_HDB10
+                migration-threshold: '5000'
+            - tag: resource_history
+              attrs:
+                fail-count: '0'
+                id: rsc_SAPHanaTopology_HDC_HDB10
+                migration-threshold: '5000'
+            - tag: resource_history
+              attrs:
+                fail-count: '0'
+                id: rsc_SAPHana_HDC_HDB10
+                migration-threshold: '5000'
+            - tag: resource_history
+              attrs:
+                fail-count: '0'
+                id: rsc_SAP_QAS_HDB20
+                migration-threshold: '5000'
+          - tag: node
+            attrs:
+              name: vmhdbcost01
+            children:
+            - tag: resource_history
+              attrs:
+                fail-count: '0'
+                id: stonith-sbd
+                migration-threshold: '5000'
+            - tag: resource_history
+              attrs:
+                fail-count: '0'
+                id: rsc_ip_HDC_HDB10
+                migration-threshold: '5000'
+            - tag: resource_history
+              attrs:
+                fail-count: '0'
+                id: rsc_socat_HDC_HDB10
+                migration-threshold: '5000'
+            - tag: resource_history
+              attrs:
+                fail-count: '0'
+                id: rsc_SAPHanaTopology_HDC_HDB10
+                migration-threshold: '5000'
+            - tag: resource_history
+              attrs:
+                fail-count: '0'
+                id: rsc_SAPHana_HDC_HDB10
+                migration-threshold: '5000'
+  cib:
+    tag: cib
+    children:
+    - tag: configuration
+      children:
+      - tag: crm_config
+        children:
+        - tag: cluster_property_set
+          attrs:
+            id: cib-bootstrap-options
+          children:
+          - tag: nvpair
+            attrs:
+              name: have-watchdog
+              id: cib-bootstrap-options-have-watchdog
+              value: 'true'
+          - tag: nvpair
+            attrs:
+              name: dc-version
+              id: cib-bootstrap-options-dc-version
+              value: 2.1.2+20211124.ada5c3b36-150400.4.9.2-2.1.2+20211124.ada5c3b36
+          - tag: nvpair
+            attrs:
+              name: cluster-infrastructure
+              id: cib-bootstrap-options-cluster-infrastructure
+              value: corosync
+          - tag: nvpair
+            attrs:
+              name: cluster-name
+              id: cib-bootstrap-options-cluster-name
+              value: hana_cost_opt
+          - tag: nvpair
+            attrs:
+              name: last-lrm-refresh
+              id: cib-bootstrap-options-last-lrm-refresh
+              value: '1724668021'
+          - tag: nvpair
+            attrs:
+              name: maintenance-mode
+              id: cib-bootstrap-options-maintenance-mode
+              value: 'false'
+          - tag: nvpair
+            attrs:
+              name: stonith-enabled
+              id: cib-bootstrap-options-stonith-enabled
+              value: 'true'
+          - tag: nvpair
+            attrs:
+              name: stonith-timeout
+              id: cib-bootstrap-options-stonith-timeout
+              value: '144'
+        - tag: cluster_property_set
+          attrs:
+            id: SAPHanaSR
+          children:
+          - tag: nvpair
+            attrs:
+              name: hana_hdc_site_srHook_SECONDARY_SITE_NAME
+              id: SAPHanaSR-hana_hdc_site_srHook_SECONDARY_SITE_NAME
+              value: SOK
+          - tag: nvpair
+            attrs:
+              name: hana_hdc_site_srHook_PRIMARY_SITE_NAME
+              id: SAPHanaSR-hana_hdc_site_srHook_PRIMARY_SITE_NAME
+              value: PRIM
+      - tag: nodes
+        children:
+        - tag: node
+          attrs:
+            id: '1'
+            uname: vmhdbcost01
+          children:
+          - tag: instance_attributes
+            attrs:
+              id: nodes-1
+            children:
+            - tag: nvpair
+              attrs:
+                name: hana_hdc_vhost
+                id: nodes-1-hana_hdc_vhost
+                value: vmhdbcost01
+            - tag: nvpair
+              attrs:
+                name: hana_hdc_site
+                id: nodes-1-hana_hdc_site
+                value: PRIMARY_SITE_NAME
+            - tag: nvpair
+              attrs:
+                name: lpa_hdc_lpt
+                id: nodes-1-lpa_hdc_lpt
+                value: '1724683939'
+            - tag: nvpair
+              attrs:
+                name: hana_hdc_op_mode
+                id: nodes-1-hana_hdc_op_mode
+                value: logreplay
+            - tag: nvpair
+              attrs:
+                name: hana_hdc_srmode
+                id: nodes-1-hana_hdc_srmode
+                value: sync
+            - tag: nvpair
+              attrs:
+                name: hana_hdc_remoteHost
+                id: nodes-1-hana_hdc_remoteHost
+                value: vmhdbcost02
+            - tag: nvpair
+              attrs:
+                name: maintenance
+                id: nodes-1-maintenance
+                value: off
+        - tag: node
+          attrs:
+            id: '2'
+            uname: vmhdbcost02
+          children:
+          - tag: instance_attributes
+            attrs:
+              id: nodes-2
+            children:
+            - tag: nvpair
+              attrs:
+                name: lpa_hdc_lpt
+                id: nodes-2-lpa_hdc_lpt
+                value: '30'
+            - tag: nvpair
+              attrs:
+                name: hana_hdc_op_mode
+                id: nodes-2-hana_hdc_op_mode
+                value: logreplay
+            - tag: nvpair
+              attrs:
+                name: hana_hdc_vhost
+                id: nodes-2-hana_hdc_vhost
+                value: vmhdbcost02
+            - tag: nvpair
+              attrs:
+                name: hana_hdc_remoteHost
+                id: nodes-2-hana_hdc_remoteHost
+                value: vmhdbcost01
+            - tag: nvpair
+              attrs:
+                name: hana_hdc_site
+                id: nodes-2-hana_hdc_site
+                value: SECONDARY_SITE_NAME
+            - tag: nvpair
+              attrs:
+                name: hana_hdc_srmode
+                id: nodes-2-hana_hdc_srmode
+                value: sync
+      - tag: resources
+        children:
+        - tag: primitive
+          attrs:
+            class: stonith
+            id: stonith-sbd
+            type: external/sbd
+          children:
+          - tag: instance_attributes
+            attrs:
+              id: stonith-sbd-instance_attributes
+            children:
+            - tag: nvpair
+              attrs:
+                name: pcmk_delay_max
+                id: stonith-sbd-instance_attributes-pcmk_delay_max
+                value: '15'
+          - tag: operations
+            children:
+            - tag: op
+              attrs:
+                name: monitor
+                id: stonith-sbd-monitor-15
+                interval: '15'
+                timeout: '15'
+        - tag: primitive
+          attrs:
+            class: ocf
+            id: rsc_SAP_QAS_HDC20
+            provider: heartbeat
+            type: SAPInstance
+          children:
+          - tag: instance_attributes
+            attrs:
+              id: rsc_SAP_QAS_HDC20-instance_attributes
+            children:
+            - tag: nvpair
+              attrs:
+                name: InstanceName
+                id: rsc_SAP_QAS_HDC20-instance_attributes-InstanceName
+                value: QAS_HDC20_vmhdbcost02
+            - tag: nvpair
+              attrs:
+                name: MONITOR_SERVICES
+                id: rsc_SAP_QAS_HDC20-instance_attributes-MONITOR_SERVICES
+                value: hdcindexserver|hdcnameserver
+            - tag: nvpair
+              attrs:
+                name: START_PROFILE
+                id: rsc_SAP_QAS_HDC20-instance_attributes-START_PROFILE
+                value: /usr/sap/QAS/SYS/profile/QAS_HDC20_vmhdbcost02
+          - tag: operations
+            children:
+            - tag: op
+              attrs:
+                name: start
+                id: rsc_SAP_QAS_HDC20-start-0
+                interval: '0'
+                timeout: '600'
+            - tag: op
+              attrs:
+                name: monitor
+                id: rsc_SAP_QAS_HDC20-monitor-120
+                interval: '120'
+                timeout: '700'
+            - tag: op
+              attrs:
+                name: stop
+                id: rsc_SAP_QAS_HDC20-stop-0
+                interval: '0'
+                timeout: '300'
+        - tag: master
+          attrs:
+            id: msl_SAPHana_HDC_HDC10
+          children:
+          - tag: meta_attributes
+            attrs:
+              id: msl_SAPHana_HDC_HDC10-meta_attributes
+            children:
+            - tag: nvpair
+              attrs:
+                name: clone-max
+                id: msl_SAPHana_HDC_HDC10-meta_attributes-clone-max
+                value: '2'
+            - tag: nvpair
+              attrs:
+                name: clone-node-max
+                id: msl_SAPHana_HDC_HDC10-meta_attributes-clone-node-max
+                value: '1'
+            - tag: nvpair
+              attrs:
+                name: interleave
+                id: msl_SAPHana_HDC_HDC10-meta_attributes-interleave
+                value: 'true'
+            - tag: nvpair
+              attrs:
+                name: maintenance
+                id: msl_SAPHana_HDC_HDC10-meta_attributes-maintenance
+                value: 'false'
+          - tag: primitive
+            attrs:
+              class: ocf
+              id: rsc_SAPHana_HDC_HDC10
+              provider: suse
+              type: SAPHana
+            children:
+            - tag: instance_attributes
+              attrs:
+                id: rsc_SAPHana_HDC_HDC10-instance_attributes
+              children:
+              - tag: nvpair
+                attrs:
+                  name: SID
+                  id: rsc_SAPHana_HDC_HDC10-instance_attributes-SID
+                  value: HDC
+              - tag: nvpair
+                attrs:
+                  name: InstanceNumber
+                  id: rsc_SAPHana_HDC_HDC10-instance_attributes-InstanceNumber
+                  value: '10'
+              - tag: nvpair
+                attrs:
+                  name: PREFER_SITE_TAKEOVER
+                  id: rsc_SAPHana_HDC_HDC10-instance_attributes-PREFER_SITE_TAKEOVER
+                  value: 'False'
+              - tag: nvpair
+                attrs:
+                  name: AUTOMATED_REGISTER
+                  id: rsc_SAPHana_HDC_HDC10-instance_attributes-AUTOMATED_REGISTER
+                  value: 'False'
+              - tag: nvpair
+                attrs:
+                  name: DUPLICATE_PRIMARY_TIMEOUT
+                  id: rsc_SAPHana_HDC_HDC10-instance_attributes-DUPLICATE_PRIMARY_TIMEOUT
+                  value: '7200'
+            - tag: operations
+              children:
+              - tag: op
+                attrs:
+                  name: start
+                  id: rsc_SAPHana_HDC_HDC10-start-0
+                  interval: '0'
+                  timeout: '3600'
+              - tag: op
+                attrs:
+                  name: stop
+                  id: rsc_SAPHana_HDC_HDC10-stop-0
+                  interval: '0'
+                  timeout: '3600'
+              - tag: op
+                attrs:
+                  name: promote
+                  id: rsc_SAPHana_HDC_HDC10-promote-0
+                  interval: '0'
+                  timeout: '3600'
+              - tag: op
+                attrs:
+                  name: monitor
+                  id: rsc_SAPHana_HDC_HDC10-monitor-60
+                  interval: '60'
+                  role: Master
+                  timeout: '700'
+              - tag: op
+                attrs:
+                  name: monitor
+                  id: rsc_SAPHana_HDC_HDC10-monitor-61
+                  interval: '61'
+                  role: Slave
+                  timeout: '700'
+        - tag: clone
+          attrs:
+            id: cln_SAPHanaTopology_HDC_HDC10
+          children:
+          - tag: meta_attributes
+            attrs:
+              id: cln_SAPHanaTopology_HDC_HDC10-meta_attributes
+            children:
+            - tag: nvpair
+              attrs:
+                name: clone-node-max
+                id: cln_SAPHanaTopology_HDC_HDC10-meta_attributes-clone-node-max
+                value: '1'
+            - tag: nvpair
+              attrs:
+                name: interleave
+                id: cln_SAPHanaTopology_HDC_HDC10-meta_attributes-interleave
+                value: 'true'
+          - tag: primitive
+            attrs:
+              class: ocf
+              id: rsc_SAPHanaTopology_HDC_HDC10
+              type: SAPHanaTopology
+            children:
+            - tag: instance_attributes
+              attrs:
+                id: rsc_SAPHanaTopology_HDC_HDC10-instance_attributes
+              children:
+              - tag: nvpair
+                attrs:
+                  name: SID
+                  id: rsc_SAPHanaTopology_HDC_HDC10-instance_attributes-SID
+                  value: HDC
+              - tag: nvpair
+                attrs:
+                  name: InstanceNumber
+                  id: rsc_SAPHanaTopology_HDC_HDC10-instance_attributes-InstanceNumber
+                  value: '10'
+            - tag: operations
+              children:
+              - tag: op
+                attrs:
+                  name: monitor
+                  id: rsc_SAPHanaTopology_HDC_HDC10-monitor-10
+                  interval: '10'
+                  timeout: '600'
+              - tag: op
+                attrs:
+                  name: start
+                  id: rsc_SAPHanaTopology_HDC_HDC10-start-0
+                  interval: '0'
+                  timeout: '600'
+              - tag: op
+                attrs:
+                  name: stop
+                  id: rsc_SAPHanaTopology_HDC_HDC10-stop-0
+                  interval: '0'
+                  timeout: '300'
+        - tag: group
+          attrs:
+            id: g_ip_HDC_HDC10
+          children:
+          - tag: primitive
+            attrs:
+              class: ocf
+              id: rsc_ip_HDC_HDC10
+              provider: heartbeat
+              type: IPaddr2
+            children:
+            - tag: instance_attributes
+              attrs:
+                id: rsc_ip_HDC_HDC10-instance_attributes
+              children:
+              - tag: nvpair
+                attrs:
+                  name: ip
+                  id: rsc_ip_HDC_HDC10-instance_attributes-ip
+                  value: 10.90.100.100
+              - tag: nvpair
+                attrs:
+                  name: cidr_netmask
+                  id: rsc_ip_HDC_HDC10-instance_attributes-cidr_netmask
+                  value: '24'
+              - tag: nvpair
+                attrs:
+                  name: nic
+                  id: rsc_ip_HDC_HDC10-instance_attributes-nic
+                  value: eth0
+            - tag: meta_attributes
+              attrs:
+                id: rsc_ip_HDC_HDC10-meta_attributes
+              children:
+              - tag: nvpair
+                attrs:
+                  name: maintenance
+                  id: rsc_ip_HDC_HDC10-meta_attributes-maintenance
+                  value: 'false'
+            - tag: operations
+              children:
+              - tag: op
+                attrs:
+                  name: monitor
+                  id: rsc_ip_HDC_HDC10-monitor-10s
+                  interval: 10s
+                  timeout: 20s
+          - tag: primitive
+            attrs:
+              class: ocf
+              id: rsc_socat_HDC_HDC10
+              provider: heartbeat
+              type: azure-lb
+            children:
+            - tag: instance_attributes
+              attrs:
+                id: rsc_socat_HDC_HDC10-instance_attributes
+              children:
+              - tag: nvpair
+                attrs:
+                  name: port
+                  id: rsc_socat_HDC_HDC10-instance_attributes-port
+                  value: '99999'
+            - tag: meta_attributes
+              attrs:
+                id: rsc_socat_HDC_HDC10-meta_attributes
+              children:
+              - tag: nvpair
+                attrs:
+                  name: resource-stickiness
+                  id: rsc_socat_HDC_HDC10-meta_attributes-resource-stickiness
+                  value: '0'
+            - tag: operations
+              children:
+              - tag: op
+                attrs:
+                  name: monitor
+                  id: rsc_socat_HDC_HDC10-monitor-10
+                  interval: '10'
+                  timeout: '20'
+      - tag: constraints
+        children:
+        - tag: rsc_location
+          attrs:
+            id: loc_QAS_never_on_vmhdbcost01
+            node: vmhdbcost01
+            rsc: rsc_SAP_QAS_HDC20
+            score: -INFINITY
+  crm_mon:
+    tag: crm_mon
+    attrs:
+      version: 2.1.2+20211124.ada5c3b36-150400.4.9.2
+    children:
+    - tag: summary
+      children:
+      - tag: current_dc
+        attrs:
+          name: vmhdbcost02
+          id: '2'
+      - tag: nodes_configured
+        attrs:
+          number: '2'
+      - tag: last_change
+        attrs:
+          time: Mon Aug 26 14:52:19 2024
+      - tag: resources_configured
+        attrs:
+          blocked: '0'
+          disabled: '0'
+          number: '8'
+      - tag: cluster_options
+        attrs:
+          stonith-enabled: 'true'
+    - tag: nodes
+      children:
+      - tag: node
+        attrs:
+          name: vmhdbcost01
+          expected_up: 'true'
+          id: '1'
+          is_dc: 'false'
+          maintenance: 'false'
+          online: 'true'
+          pending: 'false'
+          resources_running: '5'
+          shutdown: 'false'
+          standby: 'false'
+          standby_onfail: 'false'
+          type: member
+          unclean: 'false'
+      - tag: node
+        attrs:
+          name: vmhdbcost02
+          expected_up: 'true'
+          id: '2'
+          is_dc: 'true'
+          maintenance: 'false'
+          online: 'true'
+          pending: 'false'
+          resources_running: '3'
+          shutdown: 'false'
+          standby: 'false'
+          standby_onfail: 'false'
+          type: member
+          unclean: 'false'
+    - tag: resources
+      children:
+      - tag: resource
+        attrs:
+          active: 'true'
+          blocked: 'false'
+          failed: 'false'
+          failure_ignored: 'false'
+          id: stonith-sbd
+          managed: 'true'
+          nodes_running_on: '1'
+          orphaned: 'false'
+          resource_agent: stonith:external/sbd
+          role: Started
+        children:
+        - tag: node
+          attrs:
+            name: vmhdbcost01
+            cached: 'true'
+            id: '1'
+      - tag: resource
+        attrs:
+          active: 'true'
+          blocked: 'false'
+          failed: 'false'
+          failure_ignored: 'false'
+          id: rsc_SAP_QAS_HDC20
+          managed: 'true'
+          nodes_running_on: '1'
+          orphaned: 'false'
+          resource_agent: ocf::heartbeat:SAPInstance
+          role: Started
+        children:
+        - tag: node
+          attrs:
+            name: vmhdbcost02
+            cached: 'true'
+            id: '2'
+      - tag: clone
+        attrs:
+          failed: 'false'
+          failure_ignored: 'false'
+          id: msl_SAPHana_HDC_HDC10
+          managed: 'true'
+          multi_state: 'true'
+          unique: 'false'
+        children:
+        - tag: resource
+          attrs:
+            active: 'true'
+            blocked: 'false'
+            failed: 'false'
+            failure_ignored: 'false'
+            id: rsc_SAPHana_HDC_HDC10
+            managed: 'true'
+            nodes_running_on: '1'
+            orphaned: 'false'
+            resource_agent: ocf::suse:SAPHana
+            role: Slave
+          children:
+          - tag: node
+            attrs:
+              name: vmhdbcost02
+              cached: 'true'
+              id: '2'
+        - tag: resource
+          attrs:
+            active: 'true'
+            blocked: 'false'
+            failed: 'false'
+            failure_ignored: 'false'
+            id: rsc_SAPHana_HDC_HDC10
+            managed: 'true'
+            nodes_running_on: '1'
+            orphaned: 'false'
+            resource_agent: ocf::suse:SAPHana
+            role: Master
+          children:
+          - tag: node
+            attrs:
+              name: vmhdbcost01
+              cached: 'true'
+              id: '1'
+      - tag: clone
+        attrs:
+          failed: 'false'
+          failure_ignored: 'false'
+          id: cln_SAPHanaTopology_HDC_HDC10
+          managed: 'true'
+          multi_state: 'false'
+          unique: 'false'
+        children:
+        - tag: resource
+          attrs:
+            active: 'true'
+            blocked: 'false'
+            failed: 'false'
+            failure_ignored: 'false'
+            id: rsc_SAPHanaTopology_HDC_HDC10
+            managed: 'true'
+            nodes_running_on: '1'
+            orphaned: 'false'
+            resource_agent: ocf::suse:SAPHanaTopology
+            role: Started
+          children:
+          - tag: node
+            attrs:
+              name: vmhdbcost02
+              cached: 'true'
+              id: '2'
+        - tag: resource
+          attrs:
+            active: 'true'
+            blocked: 'false'
+            failed: 'false'
+            failure_ignored: 'false'
+            id: rsc_SAPHanaTopology_HDC_HDC10
+            managed: 'true'
+            nodes_running_on: '1'
+            orphaned: 'false'
+            resource_agent: ocf::suse:SAPHanaTopology
+            role: Started
+          children:
+          - tag: node
+            attrs:
+              name: vmhdbcost01
+              cached: 'true'
+              id: '1'
+      - tag: group
+        attrs:
+          id: g_ip_HDC_HDC10
+        children:
+        - tag: resource
+          attrs:
+            active: 'true'
+            blocked: 'false'
+            failed: 'false'
+            failure_ignored: 'false'
+            id: rsc_ip_HDC_HDC10
+            managed: 'true'
+            nodes_running_on: '1'
+            orphaned: 'false'
+            resource_agent: ocf::heartbeat:IPaddr2
+            role: Started
+          children:
+          - tag: node
+            attrs:
+              name: vmhdbcost01
+              cached: 'true'
+              id: '1'
+        - tag: resource
+          attrs:
+            active: 'true'
+            blocked: 'false'
+            failed: 'false'
+            failure_ignored: 'false'
+            id: rsc_socat_HDC_HDC10
+            managed: 'true'
+            nodes_running_on: '1'
+            orphaned: 'false'
+            resource_agent: ocf::heartbeat:azure-lb
+            role: Started
+          children:
+          - tag: node
+            attrs:
+              name: vmhdbcost01
+              cached: 'true'
+              id: '1'
+    - tag: node_attributes
+      children:
+      - tag: node
+        attrs:
+          name: vmhdbcost01
+        children:
+        - tag: attribute
+          attrs:
+            name: hana_hdc_clone_state
+            value: PROMOTED
+        - tag: attribute
+          attrs:
+            name: hana_hdc_op_mode
+            value: logreplay
+        - tag: attribute
+          attrs:
+            name: hana_hdc_remoteHost
+            value: vmhdbcost02
+        - tag: attribute
+          attrs:
+            name: hana_hdc_roles
+            value: 4:P:master1:master:worker:master
+        - tag: attribute
+          attrs:
+            name: hana_hdc_site
+            value: PRIMARY_SITE_NAME
+        - tag: attribute
+          attrs:
+            name: hana_hdc_sra
+            value: '-'
+        - tag: attribute
+          attrs:
+            name: hana_hdc_srah
+            value: '-'
+        - tag: attribute
+          attrs:
+            name: hana_hdc_srmode
+            value: sync
+        - tag: attribute
+          attrs:
+            name: hana_hdc_sync_state
+            value: PRIM
+        - tag: attribute
+          attrs:
+            name: hana_hdc_version
+            value: 2.00.057.00
+        - tag: attribute
+          attrs:
+            name: hana_hdc_vhost
+            value: vmhdbcost01
+        - tag: attribute
+          attrs:
+            name: lpa_hdc_lpt
+            value: '1724683939'
+        - tag: attribute
+          attrs:
+            name: maintenance
+            value: off
+        - tag: attribute
+          attrs:
+            name: master-rsc_SAPHana_HDC_HDC10
+            value: '150'
+      - tag: node
+        attrs:
+          name: vmhdbcost02
+        children:
+        - tag: attribute
+          attrs:
+            name: hana_hdc_clone_state
+            value: DEMOTED
+        - tag: attribute
+          attrs:
+            name: hana_hdc_op_mode
+            value: logreplay
+        - tag: attribute
+          attrs:
+            name: hana_hdc_remoteHost
+            value: vmhdbcost01
+        - tag: attribute
+          attrs:
+            name: hana_hdc_roles
+            value: 4:S:master1:master:worker:master
+        - tag: attribute
+          attrs:
+            name: hana_hdc_site
+            value: SECONDARY_SITE_NAME
+        - tag: attribute
+          attrs:
+            name: hana_hdc_srah
+            value: '-'
+        - tag: attribute
+          attrs:
+            name: hana_hdc_srmode
+            value: sync
+        - tag: attribute
+          attrs:
+            name: hana_hdc_sync_state
+            value: SOK
+        - tag: attribute
+          attrs:
+            name: hana_hdc_version
+            value: 2.00.057.00
+        - tag: attribute
+          attrs:
+            name: hana_hdc_vhost
+            value: vmhdbcost02
+        - tag: attribute
+          attrs:
+            name: lpa_hdc_lpt
+            value: '30'
+        - tag: attribute
+          attrs:
+            name: master-rsc_SAPHana_HDC_HDC10
+            value: '100'
+    - tag: node_history
+      children:
+      - tag: node
+        attrs:
+          name: vmhdbcost02
+        children:
+        - tag: resource_history
+          attrs:
+            fail-count: '0'
+            id: rsc_ip_HDC_HDC10
+            migration-threshold: '5000'
+        - tag: resource_history
+          attrs:
+            fail-count: '0'
+            id: rsc_socat_HDC_HDC10
+            migration-threshold: '5000'
+        - tag: resource_history
+          attrs:
+            fail-count: '0'
+            id: rsc_SAPHanaTopology_HDC_HDC10
+            migration-threshold: '5000'
+        - tag: resource_history
+          attrs:
+            fail-count: '0'
+            id: rsc_SAPHana_HDC_HDC10
+            migration-threshold: '5000'
+        - tag: resource_history
+          attrs:
+            fail-count: '0'
+            id: rsc_SAP_QAS_HDC20
+            migration-threshold: '5000'
+      - tag: node
+        attrs:
+          name: vmhdbcost01
+        children:
+        - tag: resource_history
+          attrs:
+            fail-count: '0'
+            id: stonith-sbd
+            migration-threshold: '5000'
+        - tag: resource_history
+          attrs:
+            fail-count: '0'
+            id: rsc_ip_HDC_HDC10
+            migration-threshold: '5000'
+        - tag: resource_history
+          attrs:
+            fail-count: '0'
+            id: rsc_socat_HDC_HDC10
+            migration-threshold: '5000'
+        - tag: resource_history
+          attrs:
+            fail-count: '0'
+            id: rsc_SAPHanaTopology_HDC_HDC10
+            migration-threshold: '5000'
+        - tag: resource_history
+          attrs:
+            fail-count: '0'
+            id: rsc_SAPHana_HDC_HDC10
+            migration-threshold: '5000'

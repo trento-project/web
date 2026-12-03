@@ -19,6 +19,21 @@ const hostToDeregister = {
   features: 'ENQREP',
 };
 
+// The fleet hosts of the instances that the tests change.
+const additionalApplicationServerFleet = {
+  host: 'vmnwdev04',
+  sid: 'NWD',
+  instance: 'D02',
+};
+
+const databaseSecondaryFleet = {
+  host: 'vmhdbdev02',
+  sid: 'HDD',
+  instance: 'HDB10',
+};
+
+const messageServerHost = 'vmnwdev01';
+
 // Selectors
 
 const sapSystemName = 'div[class="font-bold"]:contains("Name") + div span';
@@ -128,7 +143,10 @@ const _getFormattedExpectedValue = (key, value) => {
 
 export const shouldDisplayExpectedStatusChanges = () =>
   cy.wrap(Object.entries(healthMap)).each(([state, health]) => {
-    basePage.loadScenario(`sap-system-detail-${state.toUpperCase()}`);
+    cy.fleet.act('sap-instance-status', {
+      ...additionalApplicationServerFleet,
+      status: state.toUpperCase(),
+    });
 
     cy.get(`${thirdRowStatusCellSelector} svg`)
       .should('have.class', health)
@@ -170,9 +188,12 @@ export const eachHostHasTheExpectedData = () =>
     });
   });
 
+// The host restores after its agent starts, so it gets more than the default time.
 export const hostToDeregisterIsDisplayed = () => {
-  cy.get(hostToDeregisterName).should('be.visible');
-  return cy.get(hostToDeregisterFeatures).should('be.visible');
+  cy.get(hostToDeregisterName, { timeout: 20000 }).should('be.visible');
+  return cy
+    .get(hostToDeregisterFeatures, { timeout: 20000 })
+    .should('be.visible');
 };
 export const hostToDeregisterIsNotDisplayed = () => {
   cy.get(hostToDeregisterName).should('not.exist');
@@ -239,20 +260,22 @@ export const hostRowIsMarkedInSync = () =>
 
 // API
 
-export const restoreInstanceHealth = () =>
-  basePage.loadScenario('sap-system-detail-GREEN');
+export const databaseInstanceReportsRedStatus = () =>
+  cy.fleet.act('sap-instance-status', {
+    ...databaseSecondaryFleet,
+    status: 'RED',
+  });
 
-export const restoreDatabaseInstanceHealth = () =>
-  basePage.loadScenario('hana-database-detail-GREEN');
-
+// Only the agent of the host reports its instance, so it stops before web
+// deregisters the host.
 export const apiDeregisterHost = () =>
-  basePage.apiDeregisterHost(hostToDeregister.id);
+  basePage.stopAgentsAndDeregisterHosts([hostToDeregister.id]);
 
 export const restoreDeregisteredHost = () =>
-  basePage.loadScenario(`host-${hostToDeregister.name}-restore`);
+  basePage.startAgentsAndWaitForHosts([hostToDeregister.id]);
 
-export const loadAbsentHostScenario = () =>
-  basePage.loadScenario('sap-systems-overview-NWD-00-absent');
+export const markMessageServerAbsent = () =>
+  cy.fleet.act('sap-instances-absent', { host: messageServerHost });
 
 export const apiCreateUserWithApplicationCleanupAbility = () =>
   basePage.apiCreateUserWithAbilities([
@@ -260,32 +283,23 @@ export const apiCreateUserWithApplicationCleanupAbility = () =>
   ]);
 
 export const loadNewSapSystem = () =>
-  basePage.loadScenario('sap-system-detail-NEW');
+  cy.fleet.act('sap-instance-add', {
+    host: additionalApplicationServerFleet.host,
+    sid: additionalApplicationServerFleet.sid,
+    name: 'D99',
+    number: '99',
+    virtual_host: 'sapnwdaas1',
+    features: 'ABAP|GATEWAY|ICMAN|IGS',
+  });
 
-export const startSapSystemAgentsHeartbeat = () =>
-  basePage.startAgentsHeartbeat([
-    ...attachedHosts.map((host) => host.AgentId),
-    ...attachedDatabaseInstances.map((instance) => instance.AgentId),
-  ]);
+export const startSapSystemAgent = () =>
+  cy.fleet.startAgent(attachedHosts[1].AgentId);
 
-export const startSapSystemAgentHeartbeat = () =>
-  basePage.startAgentsHeartbeat([attachedHosts[1].AgentId]);
+export const stopSapSystemAgent = () =>
+  cy.fleet.stopAgent(attachedHosts[1].AgentId);
 
-export const stopSapSystemAgentHeartbeat = () =>
-  basePage.stopAgentsHeartbeat([attachedHosts[1].AgentId]);
+export const startDatabaseAgent = () =>
+  cy.fleet.startAgent(attachedDatabaseInstances[0].AgentId);
 
-export const startDatabaseAgentHeartbeat = () =>
-  basePage.startAgentsHeartbeat([attachedDatabaseInstances[0].AgentId]);
-
-export const stopDatabaseAgentHeartbeat = () =>
-  basePage.stopAgentsHeartbeat([attachedDatabaseInstances[0].AgentId]);
-
-export const markSapSystemAsPresent = () =>
-  basePage.loadScenario(
-    `sap-systems-overview-${selectedSystem.Sid}-${selectedSystem.Hosts[1].Instance}-present`
-  );
-
-export const markDatabaseAsPresent = () =>
-  basePage.loadScenario(
-    `sap-systems-overview-${selectedSystem.Database}-${attachedDatabaseInstances[0].Instance}-present`
-  );
+export const stopDatabaseAgent = () =>
+  cy.fleet.stopAgent(attachedDatabaseInstances[0].AgentId);

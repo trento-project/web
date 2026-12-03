@@ -6,14 +6,7 @@ import * as hostDetailsPage from '../pageObject/host_details_po';
 import { selectedHost } from '../fixtures/host-details/selected_host';
 
 context('Host Details', () => {
-  before(() => {
-    hostDetailsPage.preloadTestData();
-    hostDetailsPage.startAgentHeartbeat();
-  });
-
-  after(() => {
-    hostDetailsPage.stopAgentsHeartbeat();
-  });
+  before(() => cy.fleet.reset());
 
   describe('Navigation to the selected host', () => {
     it('should navigate to the selected host', () => {
@@ -67,9 +60,7 @@ context('Host Details', () => {
   });
 
   describe('Cloud details for this host should be displayed', () => {
-    after(() => {
-      hostDetailsPage.restoreHost('azure');
-    });
+    after(() => hostDetailsPage.resetFleet());
 
     it('should show Azure cloud details correctly', () => {
       hostDetailsPage.visitSelectedHost();
@@ -84,7 +75,7 @@ context('Host Details', () => {
     });
 
     it('should show AWS cloud details correctly', () => {
-      hostDetailsPage.loadScenario('host-details-aws');
+      hostDetailsPage.loadCloudProvider('aws');
       hostDetailsPage.visitSelectedHost();
       hostDetailsPage.expectedProviderIsDisplayed('aws');
       hostDetailsPage.expectedInstanceIdIsDisplayed('aws');
@@ -97,13 +88,13 @@ context('Host Details', () => {
     });
 
     it('should show AWS cloud details correctly when no metadata are available', () => {
-      hostDetailsPage.loadScenario('host-details-aws-no-metadata');
+      hostDetailsPage.loadCloudProvider('aws-no-metadata');
       hostDetailsPage.visitSelectedHost();
       hostDetailsPage.expectedProviderIsDisplayed('aws');
     });
 
     it('should show GCP cloud details correctly', () => {
-      hostDetailsPage.loadScenario('host-details-gcp');
+      hostDetailsPage.loadCloudProvider('gcp');
       hostDetailsPage.visitSelectedHost();
       hostDetailsPage.expectedProviderIsDisplayed('gcp');
       hostDetailsPage.expectedInstanceNameIsDisplayed('gcp');
@@ -116,25 +107,25 @@ context('Host Details', () => {
     });
 
     it('should show KVM cloud details correctly', () => {
-      hostDetailsPage.loadScenario('host-details-kvm');
+      hostDetailsPage.loadCloudProvider('kvm');
       hostDetailsPage.visitSelectedHost();
       hostDetailsPage.expectedProviderIsDisplayed('kvm');
     });
 
     it('should show vmware cloud details correctly', () => {
-      hostDetailsPage.loadScenario('host-details-vmware');
+      hostDetailsPage.loadCloudProvider('vmware');
       hostDetailsPage.visitSelectedHost();
       hostDetailsPage.expectedProviderIsDisplayed('vmware');
     });
 
     it('should show Nutanix cloud details correctly', () => {
-      hostDetailsPage.loadScenario('host-details-nutanix');
+      hostDetailsPage.loadCloudProvider('nutanix');
       hostDetailsPage.visitSelectedHost();
       hostDetailsPage.expectedProviderIsDisplayed('nutanix');
     });
 
     it('should display provider not recognized message', () => {
-      hostDetailsPage.loadScenario('host-details-unknown');
+      hostDetailsPage.loadCloudProvider('unknown');
       hostDetailsPage.visitSelectedHost();
       hostDetailsPage.notRecognizedProviderIsDisplayed();
     });
@@ -207,7 +198,7 @@ context('Host Details', () => {
       hostDetailsPage.visitSelectedHost();
     });
 
-    beforeEach(() => hostDetailsPage.stopAgentsHeartbeat());
+    beforeEach(() => hostDetailsPage.stopAgentHeartbeat());
 
     it('should mark host data as stale when its agent stops reporting', () => {
       hostDetailsPage.hostHealthIsMarkedAsStale();
@@ -223,8 +214,6 @@ context('Host Details', () => {
       hostDetailsPage.hostStaleBannerIsNotDisplayed();
       hostDetailsPage.agentStatusIsReporting();
 
-      hostDetailsPage.markHdpDatabaseAsPresent();
-
       hostDetailsPage.sapInstanceRowIsMarkedInSync();
     });
   });
@@ -238,14 +227,14 @@ context('Host Details', () => {
       });
 
       it('should show the "Clean up" button once heartbeat is lost and debounce period has elapsed', () => {
-        hostDetailsPage.stopAgentsHeartbeat();
+        hostDetailsPage.stopAgentHeartbeat();
         hostDetailsPage.heartbeatFailingToasterIsDisplayed();
         hostDetailsPage.cleanUpUnhealthyHostButtonIsDisplayed();
       });
     });
 
     describe('"Clean up" button should deregister a host', () => {
-      before(() => hostDetailsPage.stopAgentsHeartbeat());
+      before(() => hostDetailsPage.stopAgentHeartbeat());
 
       it('should allow to deregister a host after clean-up confirmation', () => {
         hostDetailsPage.clickCleanUpUnhealthyHostButton();
@@ -312,7 +301,7 @@ context('Host Details', () => {
 
     describe('Clean up', () => {
       it('should forbid host clean up', () => {
-        hostDetailsPage.stopAgentsHeartbeat();
+        hostDetailsPage.stopAgentHeartbeat();
         hostDetailsPage.apiCreateUserWithoutAbilities();
         hostDetailsPage.apiAcceptAnalyticsEula();
         hostDetailsPage.loginWithoutAbilities();
@@ -321,7 +310,7 @@ context('Host Details', () => {
       });
 
       it('should allow host clean up', () => {
-        hostDetailsPage.stopAgentsHeartbeat();
+        hostDetailsPage.stopAgentHeartbeat();
         hostDetailsPage.apiCreateUserWithHostCleanupAbilities();
         hostDetailsPage.apiAcceptAnalyticsEula();
         hostDetailsPage.loginWithAbilities();

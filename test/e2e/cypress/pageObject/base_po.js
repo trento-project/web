@@ -301,64 +301,6 @@ export const waitForRequest = (
     });
   });
 
-export const preloadTestData = ({ isDataLoadedFunc = isTestDataLoaded } = {}) =>
-  /**
-   * Preload required test data.
-   * It must run photofinish scenario twice as the order of sent payloads is relevant
-   * and the tests require a fully loaded scenario which only happens when the
-   * scenario is sent in the second time.
-   */
-  isDataLoadedFunc().then((isLoaded) => {
-    if (!isLoaded) loadScenario('healthy-27-node-SAP-cluster');
-    return loadScenario('healthy-27-node-SAP-cluster');
-  });
-
-export const loadScenario = (scenario) => {
-  const [projectRoot, photofinishBinary] = [
-    Cypress.expose('project_root'),
-    Cypress.expose('photofinish_binary'),
-  ];
-  const isTrentoProdInstance = Cypress.expose('web_mode') === 'prod';
-  const photofinishExecTimeout = isTrentoProdInstance ? 180000 : 60000;
-
-  const baseUrl = Cypress.config().baseUrl;
-
-  if (!photofinishBinary) {
-    cy.log('Photofinish binary not present');
-    return;
-  }
-
-  let photofinishCommand = `cd ${projectRoot} && ${photofinishBinary} run --url "${baseUrl}/api/v1/collect" ${scenario}`;
-
-  const runPhotofinish = (apiKey) => {
-    photofinishCommand = apiKey
-      ? `${photofinishCommand} "${apiKey}"`
-      : photofinishCommand;
-    cy.log(`Shooting scenario "${scenario}" to: ${baseUrl}`);
-    return cy.task(
-      'exec',
-      { command: photofinishCommand, timeout: photofinishExecTimeout },
-      { timeout: photofinishExecTimeout + 5000 }
-    );
-  };
-
-  if (Cypress.expose('web_mode') === 'dev') return runPhotofinish();
-  else return getApiKey().then((apiKey) => runPhotofinish(apiKey));
-};
-
-export const getApiKey = () =>
-  apiLogin().then(({ accessToken }) =>
-    cy
-      .request({
-        url: '/api/v1/settings/api_key',
-        method: 'GET',
-        auth: {
-          bearer: accessToken,
-        },
-      })
-      .then((response) => response.body.generated_api_key)
-  );
-
 const apiGetHosts = (accessToken) =>
   cy
     .request({
@@ -367,21 +309,6 @@ const apiGetHosts = (accessToken) =>
       log: false,
     })
     .then(({ body }) => body);
-
-const isTestDataLoaded = () =>
-  apiLogin()
-    .then(({ accessToken }) => apiGetHosts(accessToken))
-    .then((hosts) => hosts.length !== 0);
-
-export const startAgentsHeartbeat = (agents) => {
-  if (Cypress.expose('web_mode') === 'dev') {
-    return cy.task('startAgentHeartbeat', { agents });
-  }
-
-  return getApiKey().then((apiKey) =>
-    cy.task('startAgentHeartbeat', { agents, apiKey })
-  );
-};
 
 export const apiCreateUserWithAbilities = (abilities) =>
   apiLogin().then(({ accessToken }) =>
@@ -438,33 +365,60 @@ export const apiDeregisterHost = (hostId) =>
     } else return;
   });
 
-export const stopAgentsHeartbeat = (agents = []) =>
-  cy.task('stopAgentsHeartbeat', { agents });
-
-const hostnamesWithPassingHeartbeat = (hosts) =>
-  hosts
-    .filter(({ heartbeat }) => heartbeat === 'passing')
-    .map(({ hostname }) => hostname);
-
-export const waitForHeartbeatsExpired = (timeout = 30000, interval = 1000) =>
+// Polls a GET endpoint of web until `isDone(body)` holds, for at most `timeout` ms.
+const pollApiUntil = (url, isDone, failure, timeout, interval = 1000) =>
   apiLogin().then(({ accessToken }) => {
     const deadline = Date.now() + timeout;
 
-    const pollUntilNoHeartbeats = () =>
-      apiGetHosts(accessToken).then((hosts) => {
-        const hostnames = hostnamesWithPassingHeartbeat(hosts);
-        if (hostnames.length === 0) return;
-        if (Date.now() > deadline) {
-          throw new Error(
-            `Hosts heartbeats not expired after ${timeout}ms: ${hostnames.join(', ')}`
-          );
-        }
-        // eslint-disable-next-line cypress/no-unnecessary-waiting
-        return cy.wait(interval, { log: false }).then(pollUntilNoHeartbeats);
-      });
+    const poll = () =>
+      cy
+        .request({ url, auth: { bearer: accessToken }, log: false })
+        .then(({ body }) => {
+          if (isDone(body)) return;
+          if (Date.now() > deadline) {
+            throw new Error(`${failure} after ${timeout}ms`);
+          }
+          // eslint-disable-next-line cypress/no-unnecessary-waiting
+          return cy.wait(interval, { log: false }).then(poll);
+        });
 
-    return pollUntilNoHeartbeats();
+    return poll();
   });
+
+// A cluster, and a host in it, come back with the next cluster discovery of a
+// host that registers again, after its heartbeat passes.
+export const waitForClusterListed = (clusterId, timeout = 30000) =>
+  pollApiUntil(
+    '/api/v2/clusters',
+    (clusters) => clusters.some(({ id }) => id === clusterId),
+    `Cluster ${clusterId} not listed`,
+    timeout
+  );
+
+export const waitForHostInCluster = (hostId, clusterId, timeout = 30000) =>
+  pollApiUntil(
+    '/api/v1/hosts',
+    (hosts) =>
+      hosts.some((host) => host.id === hostId && host.cluster_id === clusterId),
+    `Host ${hostId} not listed in cluster ${clusterId}`,
+    timeout
+  );
+
+// cy.fleet.stopAgent returns when web shows none of the hosts with a passing
+// heartbeat, so web shows each of them with a critical one.
+export const stopAgentsAndWaitForCriticalHeartbeats = (hostIds) =>
+  cy.fleet.stopAgent(hostIds);
+
+// Web deregisters a host only when its heartbeat is critical, so the agent stops first.
+// cy.fleet.startAgent, or the next cy.fleet.reset, registers the host again.
+export const stopAgentsAndDeregisterHosts = (hostIds) =>
+  stopAgentsAndWaitForCriticalHeartbeats(hostIds).then(() =>
+    cy.wrap(hostIds).each((hostId) => apiDeregisterHost(hostId))
+  );
+
+// cy.fleet.startAgent returns when web shows each host with a passing heartbeat.
+export const startAgentsAndWaitForHosts = (hostIds) =>
+  cy.fleet.startAgent(hostIds);
 
 export const isHostRegistered = (hostId) =>
   apiLogin()

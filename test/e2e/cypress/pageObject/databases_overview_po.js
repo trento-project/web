@@ -24,17 +24,17 @@ export const hdqDatabase = {
 const nwqSystem = {
   sid: 'NWQ',
   ascsInstance: {
-    id: '25677e37-fd33-5005-896c-9275b1284534',
+    id: '25677e37-fd33-5005-896c-9275b1284534', // vmnwqas01
   },
 };
 
 const hddDatabase = {
   sid: 'HDD',
   instance: {
-    instanceNumber: '10',
     row: 0,
   },
   agentId: '13e8c25c-3180-5a9a-95c8-51ec38e50cfc',
+  primaryHost: 'vmhdbdev01',
 };
 
 // Selectors
@@ -93,14 +93,14 @@ export const hdqDatabaseIsNotDisplayed = () =>
   cy.get(hdqDatabaseCell).should('not.exist');
 
 export const hdqDatabaseIsDisplayed = () =>
-  cy.get(hdqDatabaseCell).should('be.visible');
+  cy.get(hdqDatabaseCell, { timeout: 20000 }).should('be.visible');
 
 export const hddDatabaseIsNotDisplayed = () =>
   cy.get(hddDatabaseCell).should('not.exist');
 
 export const bothDatabaseInstancesAreDisplayed = () => {
-  cy.get(databaseInstance1).should('be.visible');
-  return cy.get(databaseInstance2).should('be.visible');
+  cy.get(databaseInstance1, { timeout: 20000 }).should('be.visible');
+  return cy.get(databaseInstance2, { timeout: 20000 }).should('be.visible');
 };
 
 export const activePillIsDisplayedInTheRightHost = () =>
@@ -161,8 +161,10 @@ export const hddDatabaseInstanceRowIsMarkedInSync = () =>
 
 // UI Interactions
 
+// The database restores after its primary agent starts, so the row gets more
+// than the default time.
 export const expandHdqDatabaseRow = () =>
-  cy.get(hdqDatabaseRowCollapsibleCell).click();
+  cy.get(hdqDatabaseRowCollapsibleCell, { timeout: 20000 }).click();
 
 export const expandHddDatabaseRow = () =>
   cy.get(hddDatabaseRowCollapsibleCell).click();
@@ -178,51 +180,33 @@ export const clickCleanUpButton = () => {
 export const clickModalCleanUpButton = () => cy.get(cleanUpButtonModal).click();
 
 // API Interactions
-export const preloadTestData = () =>
-  basePage.preloadTestData({ isDataLoadedFunc: isTestDataLoaded });
+const hdqDatabasePrimaryHostId = hdqDatabase.instances[0].id;
 
-const isTestDataLoaded = () =>
-  basePage.apiLogin().then(({ accessToken }) =>
-    cy
-      .request({
-        url: '/api/v1/sap_systems',
-        method: 'GET',
-        auth: {
-          bearer: accessToken,
-        },
-      })
-      .then(({ body }) => body.length !== 0)
-  );
-
+// Only the agent of the primary host stops: web registers a database again only
+// from a non-secondary instance, so the secondary host cannot bring it back.
 export const deregisterHdqDatabasePrimaryInstance = () =>
-  basePage.apiDeregisterHost(hdqDatabase.instances[0].id);
+  basePage.stopAgentsAndDeregisterHosts([hdqDatabasePrimaryHostId]);
 
+// Only the agent of the host of the ASCS instance stops: web registers a SAP
+// system again only from a message server plus an ABAP or J2EE instance.
 export const deregisterNwqSystemAscsInstance = () =>
-  basePage.apiDeregisterHost(nwqSystem.ascsInstance.id);
+  basePage.stopAgentsAndDeregisterHosts([nwqSystem.ascsInstance.id]);
 
+// The agent of the primary host runs, so the host is back in web.
 export const restoreHdqDatabasePrimaryInstance = () =>
-  basePage.loadScenario(`host-${hdqDatabase.instances[0].name}-restore`);
+  basePage.startAgentsAndWaitForHosts([hdqDatabasePrimaryHostId]);
 
 export const markHddDatabaseAsAbsent = () =>
-  basePage.loadScenario(
-    `sap-systems-overview-${hddDatabase.sid}-${hddDatabase.instance.instanceNumber}-absent`
-  );
+  cy.fleet.act('sap-instances-absent', { host: hddDatabase.primaryHost });
 
 export const markHddDatabaseAsPresent = () =>
-  basePage.loadScenario(
-    `sap-systems-overview-${hddDatabase.sid}-${hddDatabase.instance.instanceNumber}-present`
-  );
+  cy.fleet.act('sap-instances-present', { host: hddDatabase.primaryHost });
 
-export const startHddDatabaseAgentHeartbeat = () =>
-  basePage.startAgentsHeartbeat([hddDatabase.agentId]);
+export const startHddDatabaseAgent = () =>
+  cy.fleet.startAgent(hddDatabase.agentId);
 
-export const startAllDatabasesAgentsHeartbeat = () =>
-  apiGetDatabaseAgentIds().then((agentIds) =>
-    basePage.startAgentsHeartbeat(agentIds)
-  );
-
-export const stopHddDatabaseAgentHeartbeat = () =>
-  basePage.stopAgentsHeartbeat([hddDatabase.agentId]);
+export const stopHddDatabaseAgent = () =>
+  cy.fleet.stopAgent(hddDatabase.agentId);
 
 export const apiCreateUserWithDatabaseTagsAbilities = () =>
   basePage.apiCreateUserWithAbilities([
@@ -245,15 +229,6 @@ const apiGetDatabases = () =>
       },
     });
   });
-
-const apiGetDatabaseAgentIds = () =>
-  apiGetDatabases().then(({ body }) => [
-    ...new Set(
-      body.flatMap((database) =>
-        database.database_instances.map((instance) => instance.host_id)
-      )
-    ),
-  ]);
 
 export const apiRemoveAllDatabaseTags = () =>
   apiGetDatabases()

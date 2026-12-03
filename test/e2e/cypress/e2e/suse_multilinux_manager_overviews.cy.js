@@ -4,7 +4,7 @@
 import * as hostDetailsPage from '../pageObject/host_details_po.js';
 
 context('SUSE Multi-Linux Manager overviews', () => {
-  before(() => hostDetailsPage.preloadTestData());
+  before(() => cy.fleet.reset());
 
   beforeEach(() => {
     cy.clearAllSessionStorage();
@@ -50,7 +50,7 @@ context('SUSE Multi-Linux Manager overviews', () => {
     });
 
     it('host is not found on SUSE Multi-Linux Manager', () => {
-      hostDetailsPage.interceptSoftwareUpdatesRequestsMockedForProdInstance();
+      hostDetailsPage.interceptSoftwareUpdatesRequestsHostNotFound();
 
       hostDetailsPage.visitVmdrbddev02Host();
       hostDetailsPage.expectedRelevantPatchesAreDisplayed(

@@ -1,0 +1,119 @@
+# SPDX-FileCopyrightText: SUSE LLC
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+name: Start the barbecue fleet
+description: >-
+  Installs the release BARBECUE_VERSION of barbecue
+  (https://github.com/trento-project/barbecue) and starts the fake SAP
+  hosts of the e2e tests against the web on http://localhost:4000. They run the real
+  trento-agent and use the RabbitMQ of docker-compose.yaml. Needs the workflow env
+  BARBECUE_VERSION, BARBECUE_SHA256 (checksum of the CLI tarball),
+  BARBECUE_CONTROLLER_DIGEST and BARBECUE_FAKEHOST_DIGEST (digests of the images),
+  BARBECUE_IMAGES (the registry of the images) and BARBECUE_PROJECT. The tarball and
+  the images are checked against these pins, so when BARBECUE_VERSION changes, the
+  three pins change with it. BARBECUE_IMAGES_TAG must stay unset, so the images have
+  the tag of the release. Sets BARBECUE_STATE_DIR for the next steps.
+
+outputs:
+  binary:
+    description: The path of the barbecue CLI
+    value: ${{ steps.cli.outputs.binary }}
+
+runs:
+  using: composite
+  steps:
+    # Installs the release BARBECUE_VERSION of the workflow env: the CLI of the GitHub
+    # release, checked against the pinned BARBECUE_SHA256. The pin is the authority, so
+    # a replaced release asset with a replaced sha256sums.txt does not pass.
+    - name: Install barbecue
+      id: cli
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        set -euo pipefail
+        if [ -z "${BARBECUE_SHA256:-}" ]; then
+          echo "BARBECUE_SHA256 is empty. Set it in the workflow env to the checksum of the CLI tarball of the release." >&2
+          exit 1
+        fi
+        asset="barbecue-x86_64-unknown-linux-gnu.tar.gz"
+        download="$RUNNER_TEMP/barbecue-download"
+        dir="$RUNNER_TEMP/barbecue"
+        mkdir -p "$download" "$dir"
+        gh release download "v$BARBECUE_VERSION" --repo trento-project/barbecue \
+          --pattern "$asset" --dir "$download"
+        (
+          cd "$download"
+          printf '%s  %s\n' "$BARBECUE_SHA256" "$asset" | sha256sum -c
+        )
+        tar -xzf "$download/$asset" -C "$dir" barbecue
+        echo "$dir" >> "$GITHUB_PATH"
+        echo "binary=$dir/barbecue" >> "$GITHUB_OUTPUT"
+        reported="$("$dir/barbecue" --version)"
+        echo "$reported"
+        case "$reported" in
+          "barbecue $BARBECUE_VERSION "*) ;;
+          *) echo "Expected barbecue $BARBECUE_VERSION, got: $reported" >&2; exit 1 ;;
+        esac
+
+    # Pulls the images by their pinned digests and tags them with the names that barbecue
+    # expects. Barbecue never pulls by itself and compose pulls only the missing images,
+    # so `barbecue up` uses these local images and never resolves the mutable tags.
+    - name: Pull the barbecue images by digest
+      shell: bash
+      env:
+        # The version of the trento-agent in the fakehost image. It is part of the image
+        # name of barbecue.
+        AGENT_VERSION: "3.2.0"
+      run: |
+        set -euo pipefail
+        for var in BARBECUE_CONTROLLER_DIGEST BARBECUE_FAKEHOST_DIGEST; do
+          if [ -z "${!var:-}" ]; then
+            echo "$var is empty. Set it in the workflow env to the digest of the image index of the release." >&2
+            exit 1
+          fi
+        done
+        pin_image() {
+          local name="$1" digest="$2" tag="$3"
+          # The Cypress jobs pull at the same time, and ghcr answers 503 now and then.
+          local attempt
+          for attempt in 1 2 3 4; do
+            docker pull "$BARBECUE_IMAGES/$name@$digest" && break
+            if [ "$attempt" -eq 4 ]; then
+              echo "Could not pull $BARBECUE_IMAGES/$name@$digest after $attempt attempts" >&2
+              exit 1
+            fi
+            sleep $((attempt * 15))
+          done
+          docker tag "$BARBECUE_IMAGES/$name@$digest" "$BARBECUE_IMAGES/$name:$tag"
+          if ! docker image inspect --format '{{json .RepoDigests}}' "$BARBECUE_IMAGES/$name:$tag" \
+            | grep -qF "$digest"; then
+            echo "$BARBECUE_IMAGES/$name:$tag does not have the pinned digest $digest" >&2
+            exit 1
+          fi
+        }
+        pin_image barbecue-controller "$BARBECUE_CONTROLLER_DIGEST" "$BARBECUE_VERSION"
+        pin_image barbecue-fakehost "$BARBECUE_FAKEHOST_DIGEST" "$BARBECUE_VERSION-agent-$AGENT_VERSION"
+
+    # The admin password of priv/repo/seeds.exs and the RabbitMQ of docker-compose.yaml
+    # (plain AMQP port), as files for barbecue. The fake hosts reach localhost through
+    # the docker host.
+    - name: Start the fleet
+      shell: bash
+      run: |
+        set -euo pipefail
+        export BARBECUE_STATE_DIR="$RUNNER_TEMP/barbecue-state"
+        echo "BARBECUE_STATE_DIR=$BARBECUE_STATE_DIR" >> "$GITHUB_ENV"
+        secrets="$RUNNER_TEMP/barbecue-secrets"
+        (
+          umask 077
+          mkdir -p "$secrets"
+          printf '%s\n' adminpassword > "$secrets/admin-password"
+          printf '%s\n' amqp://trento:trento@localhost:5673 > "$secrets/facts-service-url"
+        )
+        barbecue up --project "$BARBECUE_PROJECT" \
+          --server-url http://localhost:4000 \
+          --admin-password-file "$secrets/admin-password" \
+          --facts-service-url-file "$secrets/facts-service-url" \
+          --scenario test/e2e/barbecue/scenarios/fleet \
+          --images "$BARBECUE_IMAGES"

@@ -31,13 +31,39 @@ const hostToDeregister = {
   sid: 'WDF',
 };
 
+// Web shows the provider of a cluster as its DC reports it.
+const designatedController = 'vmhdbprd01';
+
+// The cloud provider of the fleet model for a provider of web. The agent identifies no
+// provider on xen, and web shows that as unknown.
+const fleetProviders = {
+  unknown: 'xen',
+  kvm: 'kvm',
+  vmware: 'vmware',
+  nutanix: 'nutanix',
+};
+
 const catalog = catalogCheckFactory.buildList(5);
 
+// A cluster is stopped when pacemaker runs on no node. The other states are states of the
+// pacemaker controller.
 const clusterStates = {
-  idle: { displayedText: 'Idle', icon: 'jungle-green' },
+  idle: {
+    displayedText: 'Idle',
+    icon: 'jungle-green',
+    pacemakerState: 'S_IDLE',
+  },
   stopped: { displayedText: 'Stopped', icon: 'gray' },
-  'transition-engine': { displayedText: 'Transition Engine', icon: 'red' },
-  'policy-engine': { displayedText: 'Policy Engine', icon: 'yellow' },
+  'transition-engine': {
+    displayedText: 'Transition Engine',
+    icon: 'red',
+    pacemakerState: 'S_TRANSITION_ENGINE',
+  },
+  'policy-engine': {
+    displayedText: 'Policy Engine',
+    icon: 'yellow',
+    pacemakerState: 'S_POLICY_ENGINE',
+  },
 };
 
 //Attributes
@@ -603,10 +629,17 @@ export const interceptCatalogRequestMocked = () => {
 };
 
 export const apiDeregisterWdfHost = () =>
-  basePage.apiDeregisterHost(hostToDeregister.id);
+  basePage.stopAgentsAndDeregisterHosts([hostToDeregister.id]);
 
 export const apiRestoreWdfHost = () =>
-  basePage.loadScenario(`host-${hostToDeregister.name}-restore`);
+  basePage
+    .startAgentsAndWaitForHosts([hostToDeregister.id])
+    .then(() =>
+      basePage.waitForHostInCluster(
+        hostToDeregister.id,
+        availableHanaCluster.id
+      )
+    );
 
 export const apiCreateUserWithChecksExecutionAbility = () =>
   basePage.apiCreateUserWithAbilities([
@@ -624,24 +657,65 @@ export const apiCreateUserWithChecksSelectionAbility = () =>
     },
   ]);
 
-export const deregisterHanaClusterCostOptHosts = () =>
-  cy
-    .wrap(availableHanaClusterCostOpt.hosts)
-    .each(({ id }) => basePage.apiDeregisterHost(id));
+export const startHanaClusterAgent = () =>
+  basePage.startAgentsAndWaitForHosts([availableHanaCluster.hosts[1].id]);
 
-export const deregisterAngiClusterCostOptHosts = () =>
-  cy
-    .wrap(availableAngiCluster.hosts)
-    .each(({ id }) => basePage.apiDeregisterHost(id));
+export const stopHanaClusterAgent = () =>
+  basePage.stopAgentsAndWaitForCriticalHeartbeats([
+    availableHanaCluster.hosts[1].id,
+  ]);
 
-export const startHanaClusterAgentsHeartbeat = () =>
-  basePage.startAgentsHeartbeat(availableHanaCluster.hosts.map(({ id }) => id));
+// Fleet
 
-export const startHanaClusterAgentHeartbeat = () =>
-  basePage.startAgentsHeartbeat([availableHanaCluster.hosts[1].id]);
+export const setClusterState = (state) => {
+  const { pacemakerState } = clusterStates[state];
+  const cluster = availableHanaCluster.name;
+  return pacemakerState
+    ? cy.fleet.act('cluster-state', { cluster, state: pacemakerState })
+    : cy.fleet.act('cluster-stop', { cluster });
+};
 
-export const stopHanaClusterAgentHeartbeat = () =>
-  basePage.stopAgentsHeartbeat([availableHanaCluster.hosts[1].id]);
+const setSbdDevices = (devices) =>
+  cy.fleet.act('cluster-sbd-devices', {
+    cluster: availableHanaCluster.name,
+    devices: devices.map(({ deviceName }) => deviceName).join(';'),
+  });
+
+// SBD_DEVICE of the fleet lists only the first device, and the agent reports only the
+// devices of SBD_DEVICE.
+export const configureAllSbdDevices = () =>
+  setSbdDevices(availableHanaCluster.sbd);
+
+export const restoreSbdDevices = () =>
+  setSbdDevices(availableHanaCluster.sbd.slice(0, 1));
+
+export const breakSbdDevice = (index) =>
+  cy.fleet.act('cluster-sbd-device-unhealthy', {
+    cluster: availableHanaCluster.name,
+    device: availableHanaCluster.sbd[index].deviceName,
+  });
+
+export const setClusterProvider = (provider) =>
+  cy.fleet.act('cluster-node-provider', {
+    host: designatedController,
+    provider: fleetProviders[provider],
+  });
+
+export const startHanaClusterCostOptHosts = () =>
+  cy.fleet.act('hana-scale-up-cost-opt-start');
+
+export const startHanaAngiClusterHosts = () =>
+  cy.fleet.act('hana-scale-up-angi-start');
+
+export const failOverHanaAngiCluster = () => {
+  const [primarySite, secondarySite] = availableAngiCluster.sites;
+  return cy.fleet.act('cluster-angi-failover', {
+    cluster: availableAngiCluster.name,
+    sid: availableAngiCluster.sid,
+    source: primarySite.name,
+    target: secondarySite.name,
+  });
+};
 
 // Helpers
 

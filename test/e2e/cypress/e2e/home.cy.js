@@ -4,7 +4,7 @@
 import * as homePage from '../pageObject/home_po';
 
 context('Homepage', () => {
-  before(() => homePage.preloadTestData());
+  before(() => cy.fleet.reset());
 
   beforeEach(() => {
     cy.clearAllSessionStorage();
@@ -67,27 +67,25 @@ context('Homepage', () => {
 
   describe('Stale data', () => {
     beforeEach(() => {
-      homePage.startNwpSystemAgentsHeartbeat();
+      homePage.startNwpSystemAgents();
     });
 
-    after(() => homePage.stopAgentsHeartbeat());
-
     it('should mark the application instances and hosts health as stale when a non clustered application instance agent stops reporting', () => {
-      homePage.stopNwpApplicationInstanceAgentHeartbeat();
+      homePage.stopNwpApplicationInstanceAgent();
       homePage.nwpSystemRowIsMarkedStale();
       homePage.nwpApplicationInstancesHealthIsMarkedAsStale();
       homePage.nwpHostsHealthIsMarkedAsStale();
     });
 
     it('should mark the application cluster health as stale when a clustered application instance agent stops reporting', () => {
-      homePage.stopNwpClusteredApplicationInstanceAgentHeartbeat();
+      homePage.stopNwpClusteredApplicationInstanceAgent();
       homePage.nwpSystemRowIsMarkedStale();
       homePage.nwpApplicationClusterHealthIsMarkedAsStale();
       homePage.nwpHostsHealthIsMarkedAsStale();
     });
 
     it('should mark the database and database cluster health as stale when a clustered database instance agent stops reporting', () => {
-      homePage.stopNwpClusteredDatabaseInstanceAgentHeartbeat();
+      homePage.stopNwpClusteredDatabaseInstanceAgent();
       homePage.nwpSystemRowIsMarkedStale();
       homePage.nwpDatabaseHealthIsMarkedAsStale();
       homePage.nwpDatabaseClusterHealthIsMarkedAsStale();
@@ -95,14 +93,14 @@ context('Homepage', () => {
     });
 
     it('should mark system as in sync when all agents start reporting again', () => {
-      homePage.startNwpSystemAgentsHeartbeat();
-      homePage.restoreNwpSystemData();
+      homePage.startNwpSystemAgents();
       homePage.nwpSystemRowIsMarkedInSync();
     });
   });
 
   describe('Deregistration', () => {
     before(() => {
+      homePage.stopNwpClusteredDatabaseInstanceAgent();
       homePage.visit();
       homePage.validateUrl();
     });

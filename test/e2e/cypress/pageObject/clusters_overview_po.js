@@ -197,30 +197,15 @@ const _getClusterTags = (jsonData) => {
   return clusterTags;
 };
 
-const _getClustersAgentIds = () =>
-  basePage
-    .apiLogin()
-    .then(({ accessToken }) => {
-      const url = '/api/v1/hosts';
-      return cy.request({
-        method: 'GET',
-        url: url,
-        auth: {
-          bearer: accessToken,
-        },
-      });
-    })
-    .then(({ body }) =>
-      body.filter(({ cluster_id }) => cluster_id !== null).map(({ id }) => id)
-    );
-
 export const apiDeregisterAllClusterHosts = () =>
-  cy
-    .wrap(hanaCluster1.hosts)
-    .each((hostId) => basePage.apiDeregisterHost(hostId));
+  basePage.stopAgentsAndDeregisterHosts(hanaCluster1.hosts);
 
 export const apiRestoreClusterHosts = () =>
-  basePage.loadScenario(`cluster-${hanaCluster1.name}-restore`);
+  basePage
+    .startAgentsAndWaitForHosts(hanaCluster1.hosts)
+    .then(() =>
+      basePage.waitForClusterListed(_clusterIdByName(hanaCluster1.name))
+    );
 
 const _apiSetTag = (clusterName, tag) => {
   const clusterID = _clusterIdByName(clusterName);
@@ -282,20 +267,19 @@ export const apiRemoveUnhealthyClusterChecks = () =>
     []
   );
 
-export const restoreClusterName = () => basePage.loadScenario('cluster-4-SOK');
+export const unnameHanaCluster1 = () =>
+  cy.fleet.act('cluster-unnamed', { cluster: hanaCluster1.name, on: true });
+
+export const restoreClusterName = () =>
+  cy.fleet.act('cluster-unnamed', { cluster: hanaCluster1.name, on: false });
 
 export const apiCreateUserWithClusterTagsAbilities = () =>
   basePage.apiCreateUserWithAbilities([
     { name: 'all', resource: 'cluster_tags' },
   ]);
 
-export const startHanaCluster1AgentHeartbeat = () =>
-  basePage.startAgentsHeartbeat([hanaCluster1.hosts[0]]);
+export const startHanaCluster1Agent = () =>
+  basePage.startAgentsAndWaitForHosts([hanaCluster1.hosts[0]]);
 
-export const startAllClustersAgentsHeartbeat = () =>
-  _getClustersAgentIds().then((agentIds) =>
-    basePage.startAgentsHeartbeat(agentIds)
-  );
-
-export const stopHanaCluster1AgentHeartbeat = () =>
-  basePage.stopAgentsHeartbeat([hanaCluster1.hosts[0]]);
+export const stopHanaCluster1Agent = () =>
+  basePage.stopAgentsAndWaitForCriticalHeartbeats([hanaCluster1.hosts[0]]);

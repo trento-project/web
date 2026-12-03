@@ -16,19 +16,23 @@ defmodule Trento.Infrastructure.Commanded.RollUp.RollUp do
   def roll_up_aggregate(stream_id, roll_up_event, stream_archive_id) do
     {:ok, pid} = Postgrex.start_link(Trento.EventStore.config())
 
-    case Postgrex.transaction(pid, &do_rollup(stream_id, roll_up_event, stream_archive_id, &1)) do
-      {:ok, :ok} ->
-        Logger.info("Aggregate rolled-up: #{stream_id} -> #{stream_archive_id}")
+    try do
+      case Postgrex.transaction(pid, &do_rollup(stream_id, roll_up_event, stream_archive_id, &1)) do
+        {:ok, :ok} ->
+          Logger.info("Aggregate rolled-up: #{stream_id} -> #{stream_archive_id}")
 
-        :ok
+          :ok
 
-      {:error, reason} = error ->
-        Logger.error(
-          "Error while rolling up aggregate: #{stream_id}, roll-up event: #{inspect(roll_up_event)}, error: #{inspect(reason)}",
-          error: reason
-        )
+        {:error, reason} = error ->
+          Logger.error(
+            "Error while rolling up aggregate: #{stream_id}, roll-up event: #{inspect(roll_up_event)}, error: #{inspect(reason)}",
+            error: reason
+          )
 
-        error
+          error
+      end
+    after
+      GenServer.stop(pid)
     end
   end
 

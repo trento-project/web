@@ -1,0 +1,93 @@
+# SPDX-FileCopyrightText: SUSE LLC
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+# Cluster states of the specs clusters_overview, hana_cluster_details and
+# checks_customization, in barbecue's library action format. Every string is a template that
+# reads `params` and `model`, and each `params.<name>` that a template reads is a required
+# parameter.
+
+# corosync.conf of `cluster` names no cluster (`on: true`), or names it after the model again
+# (`on: false`). Without a cluster name the agent sends no name, and web shows the cluster ID.
+cluster-unnamed:
+  - set:
+      path: 'clusters[name={{ params.cluster }}].corosync.cluster_name'
+      value: "{{ '' if params.on else params.cluster }}"
+
+# Pacemaker stops on every node of `cluster`: `crm_mon -1` fails, each agent sends the offline
+# cluster payload, and web shows the cluster as Stopped. cluster-state starts it again.
+cluster-stop:
+  - set:
+      path: 'clusters[name={{ params.cluster }}].crm_mon.nodes.node[*].@online'
+      value: 'false'
+
+# Pacemaker runs on every node of `cluster`, and its controller is in `state` (S_IDLE,
+# S_POLICY_ENGINE, S_TRANSITION_ENGINE, ...) as `crmadmin -qS` reports it. Web shows the state
+# that the DC reports.
+cluster-state:
+  - set:
+      path: 'clusters[name={{ params.cluster }}].crm_mon.nodes.node[*].@online'
+      value: 'true'
+  - set:
+      path: 'clusters[name={{ params.cluster }}].state'
+      value: '{{ params.state }}'
+
+# SBD_DEVICE of `cluster` lists `devices`, separated by ";", and every SBD device of the
+# model is healthy. The agent asks sbd only for the devices of SBD_DEVICE
+# (internal/core/cluster/sbd.go).
+cluster-sbd-devices:
+  - set:
+      path: 'clusters[name={{ params.cluster }}].sbd.config.SBD_DEVICE'
+      value: '{{ params.devices }}'
+  - set:
+      path: 'clusters[name={{ params.cluster }}].sbd.devices[*].status'
+      value: healthy
+
+# The SBD device `device` of `cluster` breaks: `sbd -d <device> dump` fails, and the agent
+# reports the device as unhealthy. Only a device of SBD_DEVICE reaches web.
+cluster-sbd-device-unhealthy:
+  - set:
+      path: 'clusters[name={{ params.cluster }}].sbd.devices[device="{{ params.device }}"].status'
+      value: unhealthy
+
+# `host` runs on `provider`, a cloud provider of the model: azure, aws, gcp, kvm, vmware,
+# nutanix, or xen for a platform that the agent does not identify (web shows it as unknown).
+# The agent finds the provider of a cluster with the cloud probes of its own host, and web
+# shows the provider that the DC of the cluster reports.
+cluster-node-provider:
+  - set:
+      path: 'hosts[name={{ params.host }}].cloud.provider'
+      value: '{{ params.provider }}'
+
+# HANA system replication of `sid` in the angi `cluster` fails over from site `source` to
+# site `target`, in the SAPHanaSR attributes of the CIB that web reads for the angi
+# architecture: `target` is the primary (srr P, srPoll PRIM), and `source` still says P but
+# polls SFAIL. Web shows `source` as Failed and the secondary sync state as SFAIL.
+cluster-angi-failover:
+  - set:
+      path: 'clusters[name={{ params.cluster }}].cib.configuration.crm_config.cluster_property_set[id=SAPHanaSR].nvpair[name=hana_{{ params.sid | lower }}_glob_prim].@value'
+      value: '{{ params.target }}'
+  - set:
+      path: 'clusters[name={{ params.cluster }}].cib.configuration.crm_config.cluster_property_set[id=SAPHanaSR].nvpair[name=hana_{{ params.sid | lower }}_site_srr_{{ params.target }}].@value'
+      value: P
+  - set:
+      path: 'clusters[name={{ params.cluster }}].cib.configuration.crm_config.cluster_property_set[id=SAPHanaSR].nvpair[name=hana_{{ params.sid | lower }}_site_srPoll_{{ params.target }}].@value'
+      value: PRIM
+  - set:
+      path: 'clusters[name={{ params.cluster }}].cib.configuration.crm_config.cluster_property_set[id=SAPHanaSR].nvpair[name=hana_{{ params.sid | lower }}_site_srPoll_{{ params.source }}].@value'
+      value: SFAIL
+
+# The paused hosts of the base hana-scale-up-cost-opt join the fleet: their agents start, and
+# web lists the cluster hana_cost_opt. The next reset pauses them and removes them from web.
+hana-scale-up-cost-opt-start:
+  - unset:
+      path: 'hosts[name=vmhdbcost01].agent.running'
+  - unset:
+      path: 'hosts[name=vmhdbcost02].agent.running'
+
+# The paused hosts of the base hana-scale-up-angi join the fleet: their agents start, and web
+# lists the cluster hana_angi. The next reset pauses them and removes them from web.
+hana-scale-up-angi-start:
+  - unset:
+      path: 'hosts[name=vmangi01].agent.running'
+  - unset:
+      path: 'hosts[name=vmangi02].agent.running'

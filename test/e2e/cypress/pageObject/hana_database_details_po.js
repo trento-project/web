@@ -16,6 +16,26 @@ import { healthMap } from '../fixtures/sap-system-details/selected_system.js';
 
 const url = '/databases';
 
+// The fleet hosts of the HDD instances: the secondary (site WDF) is the first
+// host of the layout, the primary (site NBG) the second.
+const databaseFleet = {
+  sid: 'HDD',
+  instance: 'HDB10',
+  primary: 'vmhdbdev01',
+  secondary: 'vmhdbdev02',
+  primarySite: 'NBG',
+  secondarySite: 'WDF',
+};
+
+const hanaInstanceStopped = (host) =>
+  cy.fleet.act('sap-hana-instance-stopped', {
+    host,
+    sid: databaseFleet.sid,
+    instance: databaseFleet.instance,
+    primary_site: databaseFleet.primarySite,
+    secondary_site: databaseFleet.secondarySite,
+  });
+
 // Selectors
 const databaseNameLabel =
   'div[class*="grid-flow-row"]:contains("Name") div span';
@@ -356,27 +376,52 @@ export const hostRowIsMarkedInSync = () =>
 // API
 
 export const loadNewSapInstance = () =>
-  basePage.loadScenario(`hana-database-detail-NEW`);
+  cy.fleet.act('sap-instance-add', {
+    host: databaseFleet.secondary,
+    sid: databaseFleet.sid,
+    name: 'HDB11',
+    number: '11',
+    virtual_host: databaseFleet.secondary,
+    features: 'HDB|HDB_WORKER',
+  });
 
+// SAPControl of the first host of the layout reports the status (Green, Red,
+// Yellow or Gray).
+export const instanceReportsStatus = (status) =>
+  cy.fleet.act('sap-instance-status', {
+    host: databaseFleet.secondary,
+    sid: databaseFleet.sid,
+    instance: databaseFleet.instance,
+    status: status.toUpperCase(),
+  });
+
+// The secondary instance stops, and the primary reports the replication as
+// failed.
+export const stopSecondaryInstance = () => {
+  hanaInstanceStopped(databaseFleet.secondary);
+  return cy.fleet.act('sap-hana-replication-status', {
+    host: databaseFleet.primary,
+    sid: databaseFleet.sid,
+    instance: databaseFleet.instance,
+    status: 'ERROR',
+  });
+};
+
+export const stopBothInstances = () => {
+  hanaInstanceStopped(databaseFleet.primary);
+  return hanaInstanceStopped(databaseFleet.secondary);
+};
+
+// Only the agent of the host reports its instance, so it stops before web
+// deregisters the host.
 export const deregisterFirstAttachedHost = () =>
-  basePage.apiDeregisterHost(attachedHosts[0].AgentId);
+  basePage.stopAgentsAndDeregisterHosts([attachedHosts[0].AgentId]);
 
 export const restoreFirstAttachedHost = () =>
-  basePage.loadScenario(`host-${attachedHosts[0].Name}-restore`);
+  basePage.startAgentsAndWaitForHosts([attachedHosts[0].AgentId]);
 
-export const restoreDatabaseInstanceHealth = () =>
-  basePage.loadScenario('hana-database-detail-GREEN');
+export const startDatabaseAgent = () =>
+  cy.fleet.startAgent(attachedHosts[1].AgentId);
 
-export const markDatabaseAsPresent = () =>
-  basePage.loadScenario(
-    `sap-systems-overview-${selectedDatabase.Sid}-${selectedDatabase.Hosts[1].Instance}-present`
-  );
-
-export const startDatabaseAgentsHeartbeat = () =>
-  basePage.startAgentsHeartbeat(attachedHosts.map((host) => host.AgentId));
-
-export const startDatabaseAgentHeartbeat = () =>
-  basePage.startAgentsHeartbeat([attachedHosts[1].AgentId]);
-
-export const stopDatabaseAgentHeartbeat = () =>
-  basePage.stopAgentsHeartbeat([attachedHosts[1].AgentId]);
+export const stopDatabaseAgent = () =>
+  cy.fleet.stopAgent(attachedHosts[1].AgentId);

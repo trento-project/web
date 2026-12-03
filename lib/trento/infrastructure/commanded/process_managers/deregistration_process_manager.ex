@@ -453,6 +453,13 @@ defmodule Trento.Infrastructure.Commanded.ProcessManagers.DeregistrationProcessM
   def error({:error, :application_instance_not_registered}, _command_or_event, _context),
     do: {:skip, :continue_pending}
 
+  # Ignore error if a stale command returns cluster_not_registered error.
+  # This happens when the cluster was deregistered right before the host was marked as stale.
+  # Stopping the process manager would replay the same event until the supervisor gives up.
+
+  def error({:error, :cluster_not_registered}, _command_or_event, _context),
+    do: {:skip, :continue_pending}
+
   # Retry the rollup errors, stop the process on other errors
 
   def error({:error, :host_rolling_up}, _command_or_event, %{context: context}),
