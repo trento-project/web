@@ -1,16 +1,5 @@
 [
   {
-    "timestamp": "2026-10-07T22:47:46Z",
-    "commit": "971bd03a6e012f1d9486cea5b8aa6449e7cb788a",
-    "run_id": "37694969810",
-    "suite": "Jest — Node 24.13.1",
-    "metrics": {
-      "completed_runs": 50,
-      "failed_runs": 0
-    },
-    "top_flaky_tests": []
-  },
-  {
     "timestamp": "2026-10-07T22:48:56Z",
     "commit": "971bd03a6e012f1d9486cea5b8aa6449e7cb788a",
     "run_id": "37694969810",
@@ -4639,6 +4628,34 @@
       },
       {
         "name": "should delete the user personal access token and revoke access to guarded resources::Users Edit user personal access tokens should delete the user personal access token and revoke access to guarded resources",
+        "score": 0.02501
+      }
+    ]
+  },
+  {
+    "timestamp": "2026-12-05T23:57:30Z",
+    "commit": "c915c2519f9142563003d02c31a1a3286433ee67",
+    "run_id": "47585152010",
+    "suite": "Backend — Elixir 1.19.5-otp-27, OTP 27.3.4.11",
+    "metrics": {
+      "completed_runs": 46,
+      "failed_runs": 9
+    },
+    "top_flaky_tests": [
+      {
+        "name": "Elixir.Trento.Release.Backfill.HostsTest::test backfill/2 backfills health details for hosts with nil health_details",
+        "score": 0.1640
+      },
+      {
+        "name": "Elixir.Trento.Release.Backfill.HostsTest::test backfill/2 skips hosts that fail to load aggregate",
+        "score": 0.09908
+      },
+      {
+        "name": "Elixir.Trento.Infrastructure.Alerting.AlertingTest::test Alerting the configured recipient about crucial facts with email notifications Notify heartbeat failed filtering out deregistered clusters",
+        "score": 0.05001
+      },
+      {
+        "name": "Elixir.TrentoWeb.V1.ClusterControllerTest::test cluster bulk operations should perform bulk cluster_resource_refresh operation when the user has resource_refresh-cluster ability",
         "score": 0.02501
       }
     ]
