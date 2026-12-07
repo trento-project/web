@@ -1,16 +1,5 @@
 [
   {
-    "timestamp": "2026-10-09T22:23:30Z",
-    "commit": "b43fde6397acbb340fd45d9b5bffb618537585fc",
-    "run_id": "37995968040",
-    "suite": "Jest — Node 24.13.1",
-    "metrics": {
-      "completed_runs": 50,
-      "failed_runs": 0
-    },
-    "top_flaky_tests": []
-  },
-  {
     "timestamp": "2026-10-09T22:24:45Z",
     "commit": "b43fde6397acbb340fd45d9b5bffb618537585fc",
     "run_id": "37995968040",
@@ -4538,5 +4527,33 @@
       "failed_runs": 0
     },
     "top_flaky_tests": []
+  },
+  {
+    "timestamp": "2026-12-07T01:12:53Z",
+    "commit": "c915c2519f9142563003d02c31a1a3286433ee67",
+    "run_id": "47727526879",
+    "suite": "E2E",
+    "metrics": {
+      "completed_runs": 100,
+      "failed_runs": 5
+    },
+    "top_flaky_tests": [
+      {
+        "name": "should not load the page twice::Activity Log page Navigation should not load the page twice",
+        "score": 0.08281
+      },
+      {
+        "name": "should mark SAP system data as sync when the agent starts reporting data again::SAP system details Stale data should mark SAP system data as sync when the agent starts reporting data again",
+        "score": 0.02501
+      },
+      {
+        "name": "should mark SAP system data as sync when the agent with a database instance starts reporting data again::SAP system details Stale data should mark SAP system data as sync when the agent with a database instance starts reporting data again",
+        "score": 0.02501
+      },
+      {
+        "name": "should not display eula if analytics is enabled in the profile view::Users Analytics eula should not display eula if analytics is enabled in the profile view",
+        "score": 0.02501
+      }
+    ]
   }
 ]
