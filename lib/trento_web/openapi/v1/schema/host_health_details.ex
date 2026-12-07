@@ -19,7 +19,6 @@ defmodule TrentoWeb.OpenApi.V1.Schema.HostHealthDetails do
         saptune_health: HealthValueDetails,
         software_updates_discovery_health: HealthValueDetails
       },
-      required: [:checks_health, :saptune_health, :software_updates_discovery_health],
       example: %{
         checks_health: %{value: "passing"},
         saptune_health: %{value: "passing"},

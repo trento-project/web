@@ -23,7 +23,7 @@ defmodule TrentoWeb.OpenApi.V2.Schema.ClusterHealthDetails do
             sbd_health: HealthValueDetails,
             replication_health: HealthValueDetails
           },
-          required: [:checks_health, :sbd_health, :replication_health]
+          required: [:replication_health]
         },
         %OpenApiSpex.Schema{
           description: "Health details for clusters of type `ascs_ers`",
@@ -33,7 +33,7 @@ defmodule TrentoWeb.OpenApi.V2.Schema.ClusterHealthDetails do
             sbd_health: HealthValueDetails,
             distributed_health: HealthValueDetails
           },
-          required: [:checks_health, :sbd_health, :distributed_health]
+          required: [:distributed_health]
         }
       ],
       example: %{
