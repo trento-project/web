@@ -240,17 +240,13 @@ export const pageTitleHealthIsCorrectlyDisplayed = (
   basePage.healthIconIsCorrectlyDisplayed('@pageHealthIcon', health);
 };
 
-export const healthTooltipIsDisplayed = () => {
-  const healthDetailsLabels = [
-    'Overall Checks Results',
-    'Saptune Tuning Status',
-    'Relevant Patches',
-  ];
-
-  return cy.wrap(healthDetailsLabels).each((label) => {
-    cy.get('.rc-tooltip').should('be.visible').and('contain', label);
-  });
-};
+export const healthTooltipIsDisplayed = () =>
+  cy
+    .get('.rc-tooltip')
+    .should('be.visible')
+    .and('contain', 'Saptune Tuning Status')
+    .and('not.contain', 'Overall Checks Results')
+    .and('not.contain', 'Relevant Patches');
 
 export const clusterNameHasExpectedValue = () =>
   cy.get(clusterNameLabel).should('have.text', selectedHost.clusterName);
