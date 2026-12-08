@@ -240,13 +240,17 @@ export const pageTitleHealthIsCorrectlyDisplayed = (
   basePage.healthIconIsCorrectlyDisplayed('@pageHealthIcon', health);
 };
 
-export const healthTooltipIsDisplayed = () =>
-  cy
-    .get('.rc-tooltip')
+export const healthTooltipIsDisplayed = () => {
+  const patchAssertion = Cypress.expose('is_regression_test')
+    ? 'contain'
+    : 'not.contain';
+
+  cy.get('.rc-tooltip')
     .should('be.visible')
     .and('contain', 'Saptune Tuning Status')
     .and('not.contain', 'Overall Checks Results')
-    .and('not.contain', 'Relevant Patches');
+    .and(patchAssertion, 'Relevant Patches');
+};
 
 export const clusterNameHasExpectedValue = () =>
   cy.get(clusterNameLabel).should('have.text', selectedHost.clusterName);
