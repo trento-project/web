@@ -97,6 +97,7 @@ Trento.Clusters.Projections.AscsErsClusterHealthDetails.md
 Trento.Clusters.Projections.ClusterProjector.md
 Trento.Clusters.Projections.ClusterReadModel.md
 Trento.Clusters.Projections.HanaClusterHealthDetails.md
+Trento.Clusters.Services.HealthService.md
 Trento.Clusters.ValueObjects.AscsErsClusterDetails.md
 Trento.Clusters.ValueObjects.AscsErsClusterHealthDetails.md
 Trento.Clusters.ValueObjects.AscsErsClusterNode.md
@@ -317,6 +318,7 @@ Trento.Hosts.Projections.HostProjector.md
 Trento.Hosts.Projections.HostReadModel.md
 Trento.Hosts.Projections.SlesSubscriptionReadModel.md
 Trento.Hosts.Projections.SlesSubscriptionsProjector.md
+Trento.Hosts.Services.HealthService.md
 Trento.Hosts.ValueObjects.AwsProvider.md
 Trento.Hosts.ValueObjects.AzureProvider.md
 Trento.Hosts.ValueObjects.GcpProvider.md

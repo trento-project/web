@@ -299,6 +299,8 @@ SAP workloads.
   - [Trento.Clusters.Lifespan](Trento.Clusters.Lifespan.md): Cluster aggregate lifespan.
   - [Trento.Clusters.Policy](Trento.Clusters.Policy.md): Policy for the Clusters resource
 
+  - [Trento.Clusters.Services.HealthService](Trento.Clusters.Services.HealthService.md): Provides Cluster health related functions.
+
   - [Trento.Clusters.Commands.CompleteChecksExecution](Trento.Clusters.Commands.CompleteChecksExecution.md): Complete the checks execution with the incoming result
 
   - [Trento.Clusters.Commands.DeregisterClusterHost](Trento.Clusters.Commands.DeregisterClusterHost.md): Deregister a host from a cluster
@@ -425,6 +427,8 @@ It contains the snapshot of the cluster aggregate that will be used to restore t
 (agent, in other term) that compose the target infrastructure running SAP systems.
   - [Trento.Hosts.Lifespan](Trento.Hosts.Lifespan.md): Host aggregate lifespan.
   - [Trento.Hosts.Policy](Trento.Hosts.Policy.md): Policy for the Host resource
+  - [Trento.Hosts.Services.HealthService](Trento.Hosts.Services.HealthService.md): Provides Host health related functions.
+
   - [Trento.Hosts.Commands.ClearSoftwareUpdatesDiscovery](Trento.Hosts.Commands.ClearSoftwareUpdatesDiscovery.md): Clears the software updates discovery when its output is not needed anymore
 
   - [Trento.Hosts.Commands.CompleteHostChecksExecution](Trento.Hosts.Commands.CompleteHostChecksExecution.md): Complete the checks execution with the incoming result

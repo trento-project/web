@@ -98,6 +98,7 @@ Trento.Clusters.Projections.AscsErsClusterHealthDetails.html
 Trento.Clusters.Projections.ClusterProjector.html
 Trento.Clusters.Projections.ClusterReadModel.html
 Trento.Clusters.Projections.HanaClusterHealthDetails.html
+Trento.Clusters.Services.HealthService.html
 Trento.Clusters.ValueObjects.AscsErsClusterDetails.html
 Trento.Clusters.ValueObjects.AscsErsClusterHealthDetails.html
 Trento.Clusters.ValueObjects.AscsErsClusterNode.html
@@ -318,6 +319,7 @@ Trento.Hosts.Projections.HostProjector.html
 Trento.Hosts.Projections.HostReadModel.html
 Trento.Hosts.Projections.SlesSubscriptionReadModel.html
 Trento.Hosts.Projections.SlesSubscriptionsProjector.html
+Trento.Hosts.Services.HealthService.html
 Trento.Hosts.ValueObjects.AwsProvider.html
 Trento.Hosts.ValueObjects.AzureProvider.html
 Trento.Hosts.ValueObjects.GcpProvider.html
@@ -642,7 +644,7 @@ dist/lato-latin-700-normal-2XVSBPG4.woff2
 dist/lato-latin-ext-400-normal-N27NCBWW.woff2
 dist/lato-latin-ext-700-normal-Q2L5DVMW.woff2
 dist/remixicon-ZWU5GQ4X.woff2
-dist/search_data-3ECBB221.js
-dist/sidebar_items-60B6B943.js
+dist/search_data-9AF8F7A9.js
+dist/sidebar_items-4323FD0D.js
 index.html
 search.html
