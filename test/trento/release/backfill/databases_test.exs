@@ -50,18 +50,18 @@ defmodule Trento.Release.Backfill.DatabasesTest do
       instance1 = build(:sap_system_instance, status: Status.green())
       instance2 = build(:sap_system_instance, status: Status.yellow())
 
-      Trento.Commanded.Mock
-      |> expect(:aggregate_state, fn Database, ^database1_id, :infinity ->
-        %Database{
-          database_id: database1_id,
-          instances: [instance1]
-        }
-      end)
-      |> expect(:aggregate_state, fn Database, ^database2_id, :infinity ->
-        %Database{
-          database_id: database2_id,
-          instances: [instance2]
-        }
+      expect(Trento.Commanded.Mock, :aggregate_state, 2, fn
+        Database, ^database1_id, :infinity ->
+          %Database{
+            database_id: database1_id,
+            instances: [instance1]
+          }
+
+        Database, ^database2_id, :infinity ->
+          %Database{
+            database_id: database2_id,
+            instances: [instance2]
+          }
       end)
 
       log =
@@ -71,25 +71,17 @@ defmodule Trento.Release.Backfill.DatabasesTest do
 
       assert log =~ "Backfilled the health details of 2 databases"
 
-      assert [
-               %DatabaseReadModel{
-                 id: ^database1_id,
-                 health_details: %DatabaseHealthDetails{
-                   instances_health: %HealthValueDetails{value: Health.passing()}
-                 }
-               },
-               %DatabaseReadModel{
-                 id: ^database2_id,
-                 health_details: %DatabaseHealthDetails{
-                   instances_health: %HealthValueDetails{value: Health.warning()}
-                 }
+      assert %DatabaseReadModel{
+               health_details: %DatabaseHealthDetails{
+                 instances_health: %HealthValueDetails{value: Health.passing()}
                }
-             ] =
-               Repo.all(
-                 from d in DatabaseReadModel,
-                   where: d.id in ^[database1_id, database2_id],
-                   order_by: [asc: d.inserted_at, asc: d.id]
-               )
+             } = Repo.get!(DatabaseReadModel, database1_id)
+
+      assert %DatabaseReadModel{
+               health_details: %DatabaseHealthDetails{
+                 instances_health: %HealthValueDetails{value: Health.warning()}
+               }
+             } = Repo.get!(DatabaseReadModel, database2_id)
     end
 
     test "skips databases that fail to load aggregate", %{task_supervisor: task_supervisor} do
@@ -98,15 +90,15 @@ defmodule Trento.Release.Backfill.DatabasesTest do
 
       instance = build(:sap_system_instance, status: Status.green())
 
-      Trento.Commanded.Mock
-      |> expect(:aggregate_state, fn Database, ^failing_database_id, :infinity ->
-        exit(:unexpected_failure)
-      end)
-      |> expect(:aggregate_state, fn Database, ^successful_database_id, :infinity ->
-        %Database{
-          database_id: successful_database_id,
-          instances: [instance]
-        }
+      expect(Trento.Commanded.Mock, :aggregate_state, 2, fn
+        Database, ^failing_database_id, :infinity ->
+          exit(:unexpected_failure)
+
+        Database, ^successful_database_id, :infinity ->
+          %Database{
+            database_id: successful_database_id,
+            instances: [instance]
+          }
       end)
 
       capture_log(fn ->
