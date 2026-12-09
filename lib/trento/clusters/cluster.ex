@@ -79,9 +79,10 @@ defmodule Trento.Clusters.Cluster do
 
   alias Commanded.Aggregate.Multi
 
-  alias Trento.Services.HealthService
-
   alias Trento.Clusters.Cluster
+  alias Trento.Clusters.Services.HealthService, as: ClusterHealthService
+
+  alias Trento.Services.HealthService
 
   alias Trento.Clusters.ValueObjects.{
     AscsErsClusterDetails,
@@ -852,10 +853,8 @@ defmodule Trento.Clusters.Cluster do
 
   defp aggregate_health_details(health_details) when is_struct(health_details) do
     health_details
-    |> Map.from_struct()
-    |> remove_optional_unknown_healths()
+    |> ClusterHealthService.filter_participating_health_details()
     |> Map.values()
-    |> Enum.reject(&is_nil/1)
     |> HealthService.compute_aggregated_health()
   end
 
@@ -1197,12 +1196,6 @@ defmodule Trento.Clusters.Cluster do
   end
 
   defp maybe_emit_cluster_health_changed_event(_), do: nil
-
-  defp remove_optional_unknown_healths(health_details) do
-    Map.reject(health_details, fn {key, value} ->
-      key in [:checks_health, :sbd_health] and value == Health.unknown()
-    end)
-  end
 
   defp maybe_emit_cluster_deregistered_event(
          %Cluster{cluster_id: cluster_id, hosts: []},

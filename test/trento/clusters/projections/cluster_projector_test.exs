@@ -462,7 +462,7 @@ defmodule Trento.Clusters.Projections.ClusterProjectorTest do
           |> insert()
 
         current_health = Map.get(health_details, health_key).value
-        new_health = Enum.random(Health.values() -- [current_health])
+        new_health = Enum.random(Health.values() -- [current_health, Health.unknown()])
 
         event =
           build(@scenario.event_factory, [

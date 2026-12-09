@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 defmodule TrentoWeb.V1.HostJSON do
+  alias Trento.Hosts.Services.HealthService, as: HostHealthService
   alias Trento.Support.StructHelper
 
   def hosts(%{hosts: hosts}), do: Enum.map(hosts, &host(%{host: &1}))
@@ -19,6 +20,7 @@ defmodule TrentoWeb.V1.HostJSON do
     |> Map.delete(:cluster)
     |> Map.delete(:application_instances)
     |> Map.delete(:database_instances)
+    |> remove_non_participating_health_details()
     |> remove_reason_from_health_details()
   end
 
@@ -39,6 +41,7 @@ defmodule TrentoWeb.V1.HostJSON do
     |> Map.delete(:database_instances)
     |> Map.delete(:prometheus_targets)
     |> Map.delete(:prometheus_mode)
+    |> remove_non_participating_health_details()
     |> remove_reason_from_health_details()
   end
 
@@ -80,10 +83,17 @@ defmodule TrentoWeb.V1.HostJSON do
   def host_health_details_changed(data) do
     data
     |> StructHelper.to_atomized_map()
+    |> remove_non_participating_health_details()
     |> remove_reason_from_health_details()
     |> Map.take([:id, :health_details])
   end
 
+  defp remove_non_participating_health_details(data) do
+    Map.update!(data, :health_details, &HostHealthService.filter_participating_health_details/1)
+  end
+
+  # We don't expose reason for now. Remove this function once we start
+  # using :reason.
   defp remove_reason_from_health_details(%{health_details: nil} = data), do: data
 
   defp remove_reason_from_health_details(data) do
