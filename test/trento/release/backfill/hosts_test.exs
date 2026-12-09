@@ -48,8 +48,7 @@ defmodule Trento.Release.Backfill.HostsTest do
       %{id: host1_id} = insert(:host, health_details: nil)
       %{id: host2_id} = insert(:host, health_details: nil)
 
-      Trento.Commanded.Mock
-      |> expect(:aggregate_state, 2, fn
+      expect(Trento.Commanded.Mock, :aggregate_state, 2, fn
         Host, ^host1_id, :infinity ->
           %Host{
             host_id: host1_id,
@@ -105,8 +104,7 @@ defmodule Trento.Release.Backfill.HostsTest do
       %{id: failing_host_id} = insert(:host, health_details: nil)
       %{id: successful_host_id} = insert(:host, health_details: nil)
 
-      Trento.Commanded.Mock
-      |> expect(:aggregate_state, 2, fn
+      expect(Trento.Commanded.Mock, :aggregate_state, 2, fn
         Host, ^failing_host_id, :infinity ->
           exit(:unexpected_failure)
 

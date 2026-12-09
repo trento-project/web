@@ -50,8 +50,7 @@ defmodule Trento.Release.Backfill.DatabasesTest do
       instance1 = build(:sap_system_instance, status: Status.green())
       instance2 = build(:sap_system_instance, status: Status.yellow())
 
-      Trento.Commanded.Mock
-      |> expect(:aggregate_state, 2, fn
+      expect(Trento.Commanded.Mock, :aggregate_state, 2, fn
         Database, ^database1_id, :infinity ->
           %Database{
             database_id: database1_id,
@@ -91,8 +90,7 @@ defmodule Trento.Release.Backfill.DatabasesTest do
 
       instance = build(:sap_system_instance, status: Status.green())
 
-      Trento.Commanded.Mock
-      |> expect(:aggregate_state, 2, fn
+      expect(Trento.Commanded.Mock, :aggregate_state, 2, fn
         Database, ^failing_database_id, :infinity ->
           exit(:unexpected_failure)
 

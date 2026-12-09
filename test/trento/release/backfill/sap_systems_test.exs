@@ -50,8 +50,7 @@ defmodule Trento.Release.Backfill.SapSystemsTest do
       instance1 = build(:sap_system_instance, status: Status.green())
       instance2 = build(:sap_system_instance, status: Status.red())
 
-      Trento.Commanded.Mock
-      |> expect(:aggregate_state, 2, fn
+      expect(Trento.Commanded.Mock, :aggregate_state, 2, fn
         SapSystem, ^sap_system1_id, :infinity ->
           %SapSystem{
             sap_system_id: sap_system1_id,
@@ -95,8 +94,7 @@ defmodule Trento.Release.Backfill.SapSystemsTest do
 
       instance = build(:sap_system_instance, status: Status.green())
 
-      Trento.Commanded.Mock
-      |> expect(:aggregate_state, 2, fn
+      expect(Trento.Commanded.Mock, :aggregate_state, 2, fn
         SapSystem, ^failing_sap_system_id, :infinity ->
           exit(:unexpected_failure)
 

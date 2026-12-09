@@ -86,8 +86,7 @@ defmodule Trento.Release.Backfill.ClustersTest do
         |> cluster_make_ascs_ers(health_details: nil)
         |> insert()
 
-      Trento.Commanded.Mock
-      |> expect(:aggregate_state, 2, fn
+      expect(Trento.Commanded.Mock, :aggregate_state, 2, fn
         Cluster, ^hana_cluster_id, :infinity ->
           %Cluster{
             cluster_id: hana_cluster_id,
@@ -150,8 +149,7 @@ defmodule Trento.Release.Backfill.ClustersTest do
         |> cluster_make_ascs_ers(health_details: nil)
         |> insert()
 
-      Trento.Commanded.Mock
-      |> expect(:aggregate_state, 2, fn
+      expect(Trento.Commanded.Mock, :aggregate_state, 2, fn
         Cluster, ^hana_cluster_id, :infinity ->
           %Cluster{
             cluster_id: hana_cluster_id,
@@ -204,8 +202,7 @@ defmodule Trento.Release.Backfill.ClustersTest do
         |> cluster_make_ascs_ers(health_details: nil)
         |> insert()
 
-      Trento.Commanded.Mock
-      |> expect(:aggregate_state, 2, fn
+      expect(Trento.Commanded.Mock, :aggregate_state, 2, fn
         Cluster, ^failing_cluster_id, :infinity ->
           exit(:unexpected_failure)
 
