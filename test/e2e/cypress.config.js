@@ -28,6 +28,7 @@ export default defineConfig({
     idp_url: 'http://localhost:8081',
     wanda_mode: DEMO, //demo: local dev instance with, docker compose with wanda profile / prod: instance installed via rpm
     web_mode: DEV, //dev: local dev instance / prod: instance installed via rpm
+    is_regression_test: false,
   },
   // Internal Cypress environment variables (not exposed by default)
   env: {

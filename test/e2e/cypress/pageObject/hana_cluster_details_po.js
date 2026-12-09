@@ -271,17 +271,13 @@ export const architectureTooltipIsDisplayed = (clusterType) => {
   return cy.get(architectureTypeLabel).should('be.visible');
 };
 
-export const healthTooltipIsDisplayed = () => {
-  const healthDetailsLabels = [
-    'Overall Checks Results',
-    'System Replication Status',
-    'Overall SBD Device Health',
-  ];
-
-  return cy.wrap(healthDetailsLabels).each((label) => {
-    cy.get('.rc-tooltip').should('be.visible').and('contain', label);
-  });
-};
+export const healthTooltipIsDisplayed = () =>
+  cy
+    .get('.rc-tooltip')
+    .should('be.visible')
+    .and('contain', 'System Replication Status')
+    .and('contain', 'Overall SBD Device Health')
+    .and('not.contain', 'Overall Checks Results');
 
 export const expectedReplicationModeIsDisplayed = (clusterType) => {
   const replicationMode = getPropertyFromClusterType(

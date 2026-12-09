@@ -845,7 +845,7 @@ defmodule Trento.Hosts.Projections.HostProjectorTest do
         event_health_field = @scenario.event_health_field
 
         current_health = Map.get(health_details, characteristic_field).value
-        new_health = Enum.random(Health.values() -- [current_health])
+        new_health = Enum.random(Health.values() -- [current_health, Health.unknown()])
 
         event =
           build(@scenario.event_factory, [
@@ -883,9 +883,11 @@ defmodule Trento.Hosts.Projections.HostProjectorTest do
 
       assert_broadcast(
         "host_health_details_changed",
-        %{id: ^host_id, health_details: %{software_updates_discovery_health: _}} = message,
+        %{id: ^host_id, health_details: broadcasted_health_details} = message,
         1000
       )
+
+      refute Map.has_key?(broadcasted_health_details, :software_updates_discovery_health)
 
       expected_keys =
         MapSet.new([

@@ -711,17 +711,17 @@ defmodule Trento.Factory do
 
   def hana_cluster_health_details_projection_factory do
     %HanaClusterHealthDetailsProjection{
-      checks_health: %HealthValueDetails{value: Enum.random(Health.values())},
-      sbd_health: %HealthValueDetails{value: Enum.random(Health.values())},
-      replication_health: %HealthValueDetails{value: Enum.random(Health.values())}
+      checks_health: build(:health_value_details),
+      sbd_health: build(:health_value_details),
+      replication_health: build(:health_value_details)
     }
   end
 
   def ascs_ers_cluster_health_details_projection_factory do
     %AscsErsClusterHealthDetailsProjection{
-      checks_health: %HealthValueDetails{value: Enum.random(Health.values())},
-      sbd_health: %HealthValueDetails{value: Enum.random(Health.values())},
-      distributed_health: %HealthValueDetails{value: Enum.random(Health.values())}
+      checks_health: build(:health_value_details),
+      sbd_health: build(:health_value_details),
+      distributed_health: build(:health_value_details)
     }
   end
 
@@ -735,24 +735,22 @@ defmodule Trento.Factory do
 
   def host_health_details_projection_factory do
     %HostHealthDetailsProjection{
-      checks_health: %HealthValueDetails{value: Enum.random(Health.values())},
-      saptune_health: %HealthValueDetails{value: Enum.random(Health.values())},
-      software_updates_discovery_health: %HealthValueDetails{
-        value: Enum.random(Health.values())
-      }
+      checks_health: build(:health_value_details),
+      saptune_health: build(:health_value_details),
+      software_updates_discovery_health: build(:health_value_details)
     }
   end
 
   def sap_system_health_details_projection_factory do
     %SapSystemHealthDetailsProjection{
-      instances_health: %HealthValueDetails{value: Enum.random(Health.values())},
-      database_health: %HealthValueDetails{value: Enum.random(Health.values())}
+      instances_health: build(:health_value_details),
+      database_health: build(:health_value_details)
     }
   end
 
   def database_health_details_projection_factory do
     %DatabaseHealthDetailsProjection{
-      instances_health: %HealthValueDetails{value: Enum.random(Health.values())}
+      instances_health: build(:health_value_details)
     }
   end
 

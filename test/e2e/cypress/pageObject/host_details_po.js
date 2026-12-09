@@ -241,15 +241,15 @@ export const pageTitleHealthIsCorrectlyDisplayed = (
 };
 
 export const healthTooltipIsDisplayed = () => {
-  const healthDetailsLabels = [
-    'Overall Checks Results',
-    'Saptune Tuning Status',
-    'Relevant Patches',
-  ];
+  const patchAssertion = Cypress.expose('is_regression_test')
+    ? 'contain'
+    : 'not.contain';
 
-  return cy.wrap(healthDetailsLabels).each((label) => {
-    cy.get('.rc-tooltip').should('be.visible').and('contain', label);
-  });
+  cy.get('.rc-tooltip')
+    .should('be.visible')
+    .and('contain', 'Saptune Tuning Status')
+    .and('not.contain', 'Overall Checks Results')
+    .and(patchAssertion, 'Relevant Patches');
 };
 
 export const clusterNameHasExpectedValue = () =>
