@@ -49,25 +49,26 @@ defmodule Trento.Release.Backfill.HostsTest do
       %{id: host2_id} = insert(:host, health_details: nil)
 
       Trento.Commanded.Mock
-      |> expect(:aggregate_state, fn Host, ^host1_id, :infinity ->
-        %Host{
-          host_id: host1_id,
-          health_details: %HealthDetails{
-            checks_health: Health.passing(),
-            saptune_health: Health.warning(),
-            software_updates_discovery_health: SoftwareUpdatesHealth.not_set()
+      |> expect(:aggregate_state, 2, fn
+        Host, ^host1_id, :infinity ->
+          %Host{
+            host_id: host1_id,
+            health_details: %HealthDetails{
+              checks_health: Health.passing(),
+              saptune_health: Health.warning(),
+              software_updates_discovery_health: SoftwareUpdatesHealth.not_set()
+            }
           }
-        }
-      end)
-      |> expect(:aggregate_state, fn Host, ^host2_id, :infinity ->
-        %Host{
-          host_id: host2_id,
-          health_details: %HealthDetails{
-            checks_health: Health.critical(),
-            saptune_health: Health.passing(),
-            software_updates_discovery_health: SoftwareUpdatesHealth.critical()
+
+        Host, ^host2_id, :infinity ->
+          %Host{
+            host_id: host2_id,
+            health_details: %HealthDetails{
+              checks_health: Health.critical(),
+              saptune_health: Health.passing(),
+              software_updates_discovery_health: SoftwareUpdatesHealth.critical()
+            }
           }
-        }
       end)
 
       log =
@@ -77,35 +78,27 @@ defmodule Trento.Release.Backfill.HostsTest do
 
       assert log =~ "Backfilled the health details of 2 hosts"
 
-      assert [
-               %HostReadModel{
-                 id: ^host1_id,
-                 health_details: %HostHealthDetails{
-                   checks_health: %HealthValueDetails{value: Health.passing()},
-                   saptune_health: %HealthValueDetails{value: Health.warning()},
-                   software_updates_discovery_health: %HealthValueDetails{
-                     value: Health.unknown(),
-                     reason: "not_set"
-                   }
-                 }
-               },
-               %HostReadModel{
-                 id: ^host2_id,
-                 health_details: %HostHealthDetails{
-                   checks_health: %HealthValueDetails{value: Health.critical()},
-                   saptune_health: %HealthValueDetails{value: Health.passing()},
-                   software_updates_discovery_health: %HealthValueDetails{
-                     value: SoftwareUpdatesHealth.critical(),
-                     reason: ""
-                   }
+      assert %HostReadModel{
+               health_details: %HostHealthDetails{
+                 checks_health: %HealthValueDetails{value: Health.passing()},
+                 saptune_health: %HealthValueDetails{value: Health.warning()},
+                 software_updates_discovery_health: %HealthValueDetails{
+                   value: Health.unknown(),
+                   reason: "not_set"
                  }
                }
-             ] =
-               Repo.all(
-                 from h in HostReadModel,
-                   where: h.id in ^[host1_id, host2_id],
-                   order_by: [asc: h.inserted_at, asc: h.id]
-               )
+             } = Repo.get!(HostReadModel, host1_id)
+
+      assert %HostReadModel{
+               health_details: %HostHealthDetails{
+                 checks_health: %HealthValueDetails{value: Health.critical()},
+                 saptune_health: %HealthValueDetails{value: Health.passing()},
+                 software_updates_discovery_health: %HealthValueDetails{
+                   value: SoftwareUpdatesHealth.critical(),
+                   reason: ""
+                 }
+               }
+             } = Repo.get!(HostReadModel, host2_id)
     end
 
     test "skips hosts that fail to load aggregate", %{task_supervisor: task_supervisor} do
@@ -113,18 +106,19 @@ defmodule Trento.Release.Backfill.HostsTest do
       %{id: successful_host_id} = insert(:host, health_details: nil)
 
       Trento.Commanded.Mock
-      |> expect(:aggregate_state, fn Host, ^failing_host_id, :infinity ->
-        exit(:unexpected_failure)
-      end)
-      |> expect(:aggregate_state, fn Host, ^successful_host_id, :infinity ->
-        %Host{
-          host_id: successful_host_id,
-          health_details: %HealthDetails{
-            checks_health: Health.passing(),
-            saptune_health: Health.passing(),
-            software_updates_discovery_health: SoftwareUpdatesHealth.not_set()
+      |> expect(:aggregate_state, 2, fn
+        Host, ^failing_host_id, :infinity ->
+          exit(:unexpected_failure)
+
+        Host, ^successful_host_id, :infinity ->
+          %Host{
+            host_id: successful_host_id,
+            health_details: %HealthDetails{
+              checks_health: Health.passing(),
+              saptune_health: Health.passing(),
+              software_updates_discovery_health: SoftwareUpdatesHealth.not_set()
+            }
           }
-        }
       end)
 
       capture_log(fn ->
