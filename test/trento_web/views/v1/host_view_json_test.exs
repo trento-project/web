@@ -8,9 +8,8 @@ defmodule TrentoWeb.V1.HostJSONTest do
 
   import Trento.Factory
 
-  alias TrentoWeb.V1.HostJSON
-
   alias Trento.Hosts.Projections.HostReadModel
+  alias TrentoWeb.V1.HostJSON
 
   test "should render health changed relevant information" do
     %HostReadModel{id: id, hostname: hostname} = host = build(:host, health: :passing)
@@ -21,7 +20,13 @@ defmodule TrentoWeb.V1.HostJSONTest do
 
   test "should render host_health_details_changed relevant information" do
     id = Faker.UUID.v4()
-    health_details_projection = build(:host_health_details_projection)
+
+    health_details_projection =
+      build(:host_health_details_projection,
+        checks_health: build(:health_value_details, value: :passing),
+        saptune_health: build(:health_value_details, value: :warning),
+        software_updates_discovery_health: build(:health_value_details, value: :critical)
+      )
 
     data =
       HostJSON.host_health_details_changed(%{
@@ -30,18 +35,47 @@ defmodule TrentoWeb.V1.HostJSONTest do
       })
 
     expected_health_details = %{
-      checks_health: %{value: health_details_projection.checks_health.value},
-      saptune_health: %{value: health_details_projection.saptune_health.value},
-      software_updates_discovery_health: %{
-        value: health_details_projection.software_updates_discovery_health.value
-      }
+      checks_health: %{value: :passing},
+      saptune_health: %{value: :warning},
+      software_updates_discovery_health: %{value: :critical}
     }
 
     assert %{id: id, health_details: expected_health_details} == data
   end
 
+  test "should filter out non-participating health details in host_health_details_changed" do
+    id = Faker.UUID.v4()
+
+    health_details_projection =
+      build(:host_health_details_projection,
+        checks_health: build(:health_value_details, value: :unknown),
+        saptune_health: build(:health_value_details, value: :unknown),
+        software_updates_discovery_health:
+          build(:health_value_details, value: :unknown, reason: "not_set")
+      )
+
+    data =
+      HostJSON.host_health_details_changed(%{
+        id: id,
+        health_details: health_details_projection
+      })
+
+    assert %{id: id, health_details: %{}} == data
+  end
+
   test "should render single host information" do
-    host = build(:host, sles_subscriptions: build_list(1, :sles_subscription))
+    health_details =
+      build(:host_health_details_projection,
+        checks_health: build(:health_value_details, value: :passing),
+        saptune_health: build(:health_value_details, value: :passing),
+        software_updates_discovery_health: build(:health_value_details, value: :passing)
+      )
+
+    host =
+      build(:host,
+        sles_subscriptions: build_list(1, :sles_subscription),
+        health_details: health_details
+      )
 
     rendered_host = HostJSON.host(%{host: host})
 

@@ -68,6 +68,7 @@ defmodule Trento.Hosts.Host do
   alias Commanded.Aggregate.Multi
 
   alias Trento.Hosts.Host
+  alias Trento.Hosts.Services.HealthService, as: HostHealthService
 
   alias Trento.Services.HealthService
 
@@ -955,35 +956,17 @@ defmodule Trento.Hosts.Host do
 
   defp maybe_emit_host_health_changed_event(%Host{
          host_id: host_id,
-         health_details: %HealthDetails{
-           checks_health: checks_health,
-           saptune_health: saptune_health,
-           software_updates_discovery_health: software_updates_discovery_health
-         },
+         health_details: %HealthDetails{} = health_details,
          health: current_health
        }) do
     new_health =
-      []
-      |> maybe_add_checks_health(checks_health)
-      |> maybe_add_saptune_health(saptune_health)
-      |> maybe_add_software_updates_discovery_health(software_updates_discovery_health)
-      |> Enum.filter(& &1)
+      health_details
+      |> HostHealthService.filter_participating_health_details()
+      |> Map.values()
       |> HealthService.compute_aggregated_health()
 
     if new_health != current_health do
       %HostHealthChanged{host_id: host_id, health: new_health}
     end
   end
-
-  defp maybe_add_checks_health(healths, Health.unknown()), do: healths
-  defp maybe_add_checks_health(healths, checks_health), do: [checks_health | healths]
-
-  defp maybe_add_saptune_health(healths, Health.unknown()), do: healths
-  defp maybe_add_saptune_health(healths, saptune_health), do: [saptune_health | healths]
-
-  defp maybe_add_software_updates_discovery_health(healths, SoftwareUpdatesHealth.not_set()),
-    do: healths
-
-  defp maybe_add_software_updates_discovery_health(healths, software_updates_discovery_health),
-    do: [software_updates_discovery_health | healths]
 end

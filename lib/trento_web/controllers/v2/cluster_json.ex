@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 defmodule TrentoWeb.V2.ClusterJSON do
+  alias Trento.Clusters.Services.HealthService, as: ClusterHealthService
   alias Trento.Clusters.ValueObjects.SapInstance
   alias Trento.Support.StructHelper
 
@@ -15,6 +16,7 @@ defmodule TrentoWeb.V2.ClusterJSON do
     |> Map.delete(:__meta__)
     |> adapt_sids()
     |> adapt_resources()
+    |> remove_non_participating_health_details()
     |> remove_reason_from_health_details()
   end
 
@@ -36,6 +38,7 @@ defmodule TrentoWeb.V2.ClusterJSON do
   def cluster_health_details_changed(data) do
     data
     |> StructHelper.to_atomized_map()
+    |> remove_non_participating_health_details()
     |> remove_reason_from_health_details()
     |> Map.take([:cluster_id, :health_details])
   end
@@ -90,6 +93,14 @@ defmodule TrentoWeb.V2.ClusterJSON do
 
   defp remove_sid_from_resources(resources) do
     Enum.map(resources, &Map.drop(&1, [:sid]))
+  end
+
+  defp remove_non_participating_health_details(data) do
+    Map.update!(
+      data,
+      :health_details,
+      &ClusterHealthService.filter_participating_health_details/1
+    )
   end
 
   # We don't expose reason for now. Remove this function once we start

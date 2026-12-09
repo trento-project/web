@@ -7,9 +7,8 @@ defmodule TrentoWeb.V2.ClusterJSONTest do
 
   require Trento.Clusters.Enums.SapInstanceResourceType, as: SapInstanceResourceType
 
-  alias TrentoWeb.V2.ClusterJSON
-
   alias Trento.Clusters.Projections.ClusterReadModel
+  alias TrentoWeb.V2.ClusterJSON
 
   test "should render health changed relevant information" do
     %ClusterReadModel{id: id, name: name, health: health} = cluster = build(:cluster)
@@ -97,20 +96,27 @@ defmodule TrentoWeb.V2.ClusterJSONTest do
     %{
       name: "HANA",
       factory: :hana_cluster_health_details_projection,
-      health_fields: [:checks_health, :sbd_health, :replication_health]
+      health_fields: [:checks_health, :sbd_health, :replication_health],
+      participating_field: :replication_health
     },
     %{
       name: "ASCS/ERS",
       factory: :ascs_ers_cluster_health_details_projection,
-      health_fields: [:checks_health, :sbd_health, :distributed_health]
+      health_fields: [:checks_health, :sbd_health, :distributed_health],
+      participating_field: :distributed_health
     }
   ]
   for scenario <- @scenarios do
     @scenario scenario
 
-    test "cluster_health_details_changed renders correctly for #{scenario.name}" do
+    test "cluster_health_details_changed renders correctly for #{@scenario.name}" do
       id = Faker.UUID.v4()
-      health_details_projection = build(@scenario.factory)
+
+      health_details_attrs =
+        for field <- @scenario.health_fields,
+            do: {field, build(:health_value_details, value: :passing)}
+
+      health_details_projection = build(@scenario.factory, health_details_attrs)
 
       data =
         ClusterJSON.cluster_health_details_changed(%{
@@ -121,7 +127,29 @@ defmodule TrentoWeb.V2.ClusterJSONTest do
       expected_health_details =
         for field <- @scenario.health_fields,
             into: %{},
-            do: {field, %{value: Map.fetch!(health_details_projection, field).value}}
+            do: {field, %{value: :passing}}
+
+      assert %{cluster_id: id, health_details: expected_health_details} == data
+    end
+
+    test "cluster_health_details_changed filters out non-participating health details for #{@scenario.name}" do
+      id = Faker.UUID.v4()
+
+      health_details_attrs =
+        for field <- @scenario.health_fields,
+            do: {field, build(:health_value_details, value: :unknown)}
+
+      health_details_projection = build(@scenario.factory, health_details_attrs)
+
+      data =
+        ClusterJSON.cluster_health_details_changed(%{
+          cluster_id: id,
+          health_details: health_details_projection
+        })
+
+      expected_health_details = %{
+        @scenario.participating_field => %{value: :unknown}
+      }
 
       assert %{cluster_id: id, health_details: expected_health_details} == data
     end
