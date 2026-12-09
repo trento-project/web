@@ -47,10 +47,26 @@ const HEALTH_DETAILS_LABELS = {
   database_health: 'Database Health',
 };
 
+const HEALTH_TO_STATUS = {
+  passing: 'green',
+  warning: 'yellow',
+  critical: 'red',
+  unknown: 'gray',
+};
+
+const STATUS_KEYS = ['instances_health', 'database_health'];
+
+const formatHealthDetailValue = (key, value) => {
+  if (STATUS_KEYS.includes(key)) {
+    return capitalize(HEALTH_TO_STATUS[value] || value);
+  }
+  return capitalize(value);
+};
+
 const formatHealthDetails = (healthDetails) =>
   Object.entries(HEALTH_DETAILS_LABELS).reduce((acc, [key, label]) => {
     if (healthDetails?.[key]?.value) {
-      acc[label] = capitalize(healthDetails[key].value);
+      acc[label] = formatHealthDetailValue(key, healthDetails[key].value);
     }
     return acc;
   }, {});

@@ -196,6 +196,7 @@ export const WithHealthDetails = {
     healthDetails: {
       checks_health: { value: 'passing' },
       software_updates_discovery_health: { value: 'warning' },
+      instances_health: { value: 'passing' },
     },
   },
 };

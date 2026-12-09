@@ -188,7 +188,7 @@ describe('HealthIcon', () => {
         instances_health: { value: 'passing' },
         database_health: { value: 'warning' },
       },
-      ['Overall Instance Status: Passing', 'Database Health: Warning'],
+      ['Overall Instance Status: Green', 'Database Health: Yellow'],
     ],
   ])(
     'shows tooltip with paired health details correctly',

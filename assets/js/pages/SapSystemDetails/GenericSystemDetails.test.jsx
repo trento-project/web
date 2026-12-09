@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import React from 'react';
-import { capitalize } from 'lodash';
 import { faker } from '@faker-js/faker';
 import { screen, within } from '@testing-library/react';
 import '@testing-library/jest-dom';
@@ -158,7 +157,10 @@ describe('GenericSystemDetails', () => {
   it('should display health details tooltip on hover', async () => {
     const user = userEvent.setup();
     const title = faker.string.uuid();
-    const healthDetails = sapSystemHealthDetailsFactory.build();
+    const healthDetails = sapSystemHealthDetailsFactory.build({
+      instances_health: { value: 'passing' },
+      database_health: { value: 'warning' },
+    });
     const sapSystem = sapSystemFactory.build({
       health_details: healthDetails,
       hosts: hostFactory.buildList(2),
@@ -175,16 +177,8 @@ describe('GenericSystemDetails', () => {
     const healthIcon = screen.getByRole('img', { name: /system health/i });
     await user.hover(healthIcon);
 
-    expect(
-      screen.getByText(
-        `Overall Instance Status: ${capitalize(healthDetails.instances_health.value)}`
-      )
-    ).toBeVisible();
-    expect(
-      screen.getByText(
-        `Database Health: ${capitalize(healthDetails.database_health.value)}`
-      )
-    ).toBeVisible();
+    expect(screen.getByText('Overall Instance Status: Green')).toBeVisible();
+    expect(screen.getByText('Database Health: Yellow')).toBeVisible();
   });
 
   it('should not display health details tooltip on hover for database', async () => {
