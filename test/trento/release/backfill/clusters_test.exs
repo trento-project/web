@@ -86,28 +86,28 @@ defmodule Trento.Release.Backfill.ClustersTest do
         |> cluster_make_ascs_ers(health_details: nil)
         |> insert()
 
-      Trento.Commanded.Mock
-      |> expect(:aggregate_state, fn Cluster, ^hana_cluster_id, :infinity ->
-        %Cluster{
-          cluster_id: hana_cluster_id,
-          type: hana_cluster_type,
-          health_details: %HanaClusterHealthDetailsValueObject{
-            checks_health: Health.passing(),
-            sbd_health: Health.warning(),
-            replication_health: Health.critical()
+      expect(Trento.Commanded.Mock, :aggregate_state, 2, fn
+        Cluster, ^hana_cluster_id, :infinity ->
+          %Cluster{
+            cluster_id: hana_cluster_id,
+            type: hana_cluster_type,
+            health_details: %HanaClusterHealthDetailsValueObject{
+              checks_health: Health.passing(),
+              sbd_health: Health.warning(),
+              replication_health: Health.critical()
+            }
           }
-        }
-      end)
-      |> expect(:aggregate_state, fn Cluster, ^ascs_cluster_id, :infinity ->
-        %Cluster{
-          cluster_id: ascs_cluster_id,
-          type: ClusterType.ascs_ers(),
-          health_details: %AscsErsClusterHealthDetailsValueObject{
-            checks_health: Health.passing(),
-            sbd_health: Health.passing(),
-            distributed_health: Health.warning()
+
+        Cluster, ^ascs_cluster_id, :infinity ->
+          %Cluster{
+            cluster_id: ascs_cluster_id,
+            type: ClusterType.ascs_ers(),
+            health_details: %AscsErsClusterHealthDetailsValueObject{
+              checks_health: Health.passing(),
+              sbd_health: Health.passing(),
+              distributed_health: Health.warning()
+            }
           }
-        }
       end)
 
       log =
@@ -117,29 +117,21 @@ defmodule Trento.Release.Backfill.ClustersTest do
 
       assert log =~ "Backfilled the health details of 2 clusters"
 
-      assert [
-               %ClusterReadModel{
-                 id: ^hana_cluster_id,
-                 health_details: %HanaClusterHealthDetails{
-                   checks_health: %HealthValueDetails{value: Health.passing()},
-                   sbd_health: %HealthValueDetails{value: Health.warning()},
-                   replication_health: %HealthValueDetails{value: Health.critical()}
-                 }
-               },
-               %ClusterReadModel{
-                 id: ^ascs_cluster_id,
-                 health_details: %AscsErsClusterHealthDetails{
-                   checks_health: %HealthValueDetails{value: Health.passing()},
-                   sbd_health: %HealthValueDetails{value: Health.passing()},
-                   distributed_health: %HealthValueDetails{value: Health.warning()}
-                 }
+      assert %ClusterReadModel{
+               health_details: %HanaClusterHealthDetails{
+                 checks_health: %HealthValueDetails{value: Health.passing()},
+                 sbd_health: %HealthValueDetails{value: Health.warning()},
+                 replication_health: %HealthValueDetails{value: Health.critical()}
                }
-             ] =
-               Repo.all(
-                 from c in ClusterReadModel,
-                   where: c.id in ^[hana_cluster_id, ascs_cluster_id],
-                   order_by: [asc: c.inserted_at, asc: c.id]
-               )
+             } = Repo.get!(ClusterReadModel, hana_cluster_id)
+
+      assert %ClusterReadModel{
+               health_details: %AscsErsClusterHealthDetails{
+                 checks_health: %HealthValueDetails{value: Health.passing()},
+                 sbd_health: %HealthValueDetails{value: Health.passing()},
+                 distributed_health: %HealthValueDetails{value: Health.warning()}
+               }
+             } = Repo.get!(ClusterReadModel, ascs_cluster_id)
     end
 
     test "populates default health details when aggregate health_details is nil", %{
@@ -157,20 +149,20 @@ defmodule Trento.Release.Backfill.ClustersTest do
         |> cluster_make_ascs_ers(health_details: nil)
         |> insert()
 
-      Trento.Commanded.Mock
-      |> expect(:aggregate_state, fn Cluster, ^hana_cluster_id, :infinity ->
-        %Cluster{
-          cluster_id: hana_cluster_id,
-          type: hana_cluster_type,
-          health_details: nil
-        }
-      end)
-      |> expect(:aggregate_state, fn Cluster, ^ascs_cluster_id, :infinity ->
-        %Cluster{
-          cluster_id: ascs_cluster_id,
-          type: ClusterType.ascs_ers(),
-          health_details: nil
-        }
+      expect(Trento.Commanded.Mock, :aggregate_state, 2, fn
+        Cluster, ^hana_cluster_id, :infinity ->
+          %Cluster{
+            cluster_id: hana_cluster_id,
+            type: hana_cluster_type,
+            health_details: nil
+          }
+
+        Cluster, ^ascs_cluster_id, :infinity ->
+          %Cluster{
+            cluster_id: ascs_cluster_id,
+            type: ClusterType.ascs_ers(),
+            health_details: nil
+          }
       end)
 
       log =
@@ -180,29 +172,21 @@ defmodule Trento.Release.Backfill.ClustersTest do
 
       assert log =~ "Backfilled the health details of 2 clusters"
 
-      assert [
-               %ClusterReadModel{
-                 id: ^hana_cluster_id,
-                 health_details: %HanaClusterHealthDetails{
-                   checks_health: %HealthValueDetails{value: Health.unknown()},
-                   sbd_health: %HealthValueDetails{value: Health.unknown()},
-                   replication_health: %HealthValueDetails{value: Health.unknown()}
-                 }
-               },
-               %ClusterReadModel{
-                 id: ^ascs_cluster_id,
-                 health_details: %AscsErsClusterHealthDetails{
-                   checks_health: %HealthValueDetails{value: Health.unknown()},
-                   sbd_health: %HealthValueDetails{value: Health.unknown()},
-                   distributed_health: %HealthValueDetails{value: Health.unknown()}
-                 }
+      assert %ClusterReadModel{
+               health_details: %HanaClusterHealthDetails{
+                 checks_health: %HealthValueDetails{value: Health.unknown()},
+                 sbd_health: %HealthValueDetails{value: Health.unknown()},
+                 replication_health: %HealthValueDetails{value: Health.unknown()}
                }
-             ] =
-               Repo.all(
-                 from c in ClusterReadModel,
-                   where: c.id in ^[hana_cluster_id, ascs_cluster_id],
-                   order_by: [asc: c.inserted_at, asc: c.id]
-               )
+             } = Repo.get!(ClusterReadModel, hana_cluster_id)
+
+      assert %ClusterReadModel{
+               health_details: %AscsErsClusterHealthDetails{
+                 checks_health: %HealthValueDetails{value: Health.unknown()},
+                 sbd_health: %HealthValueDetails{value: Health.unknown()},
+                 distributed_health: %HealthValueDetails{value: Health.unknown()}
+               }
+             } = Repo.get!(ClusterReadModel, ascs_cluster_id)
     end
 
     test "skips clusters that fail to load aggregate", %{task_supervisor: task_supervisor} do
@@ -218,16 +202,16 @@ defmodule Trento.Release.Backfill.ClustersTest do
         |> cluster_make_ascs_ers(health_details: nil)
         |> insert()
 
-      Trento.Commanded.Mock
-      |> expect(:aggregate_state, fn Cluster, ^failing_cluster_id, :infinity ->
-        exit(:unexpected_failure)
-      end)
-      |> expect(:aggregate_state, fn Cluster, ^successful_cluster_id, :infinity ->
-        %Cluster{
-          cluster_id: successful_cluster_id,
-          type: ClusterType.ascs_ers(),
-          health_details: nil
-        }
+      expect(Trento.Commanded.Mock, :aggregate_state, 2, fn
+        Cluster, ^failing_cluster_id, :infinity ->
+          exit(:unexpected_failure)
+
+        Cluster, ^successful_cluster_id, :infinity ->
+          %Cluster{
+            cluster_id: successful_cluster_id,
+            type: ClusterType.ascs_ers(),
+            health_details: nil
+          }
       end)
 
       capture_log(fn ->
