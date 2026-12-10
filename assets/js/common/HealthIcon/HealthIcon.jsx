@@ -43,7 +43,7 @@ const HEALTH_DETAILS_LABELS = {
   software_updates_discovery_health: 'Relevant Patches',
 
   // SAP System
-  instances_health: 'Overall Instance Status',
+  instances_health: 'Overall Instance Health',
   database_health: 'Database Health',
 };
 
