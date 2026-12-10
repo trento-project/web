@@ -1,16 +1,5 @@
 [
   {
-    "timestamp": "2026-10-11T21:35:58Z",
-    "commit": "bb87f110ed3348f5ac38ebe96aa62f354c8ec23c",
-    "run_id": "38174754831",
-    "suite": "Jest — Node 20.20.0",
-    "metrics": {
-      "completed_runs": 50,
-      "failed_runs": 0
-    },
-    "top_flaky_tests": []
-  },
-  {
     "timestamp": "2026-10-12T01:05:14Z",
     "commit": "bb87f110ed3348f5ac38ebe96aa62f354c8ec23c",
     "run_id": "38178535846",
@@ -4457,6 +4446,22 @@
       {
         "name": "should not display eula if analytics is enabled in the profile view::Users Analytics eula should not display eula if analytics is enabled in the profile view",
         "score": 0.02501
+      }
+    ]
+  },
+  {
+    "timestamp": "2026-12-10T07:30:58Z",
+    "commit": "3f70acc07da0301e647c57eaaf0248e7a5df83ec",
+    "run_id": "48496272625",
+    "suite": "Backend — Elixir 1.19.5-otp-27, OTP 27.3.4.11",
+    "metrics": {
+      "completed_runs": 40,
+      "failed_runs": 1
+    },
+    "top_flaky_tests": [
+      {
+        "name": "Elixir.Trento.Infrastructure.Alerting.AlertingTest::test Alerting the configured recipient about crucial facts with email notifications Notify heartbeat failed filtering out deregistered clusters",
+        "score": 0.05001
       }
     ]
   }
