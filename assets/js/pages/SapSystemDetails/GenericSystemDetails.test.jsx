@@ -177,7 +177,7 @@ describe('GenericSystemDetails', () => {
 
     expect(
       screen.getByText(
-        `Overall Instance Status: ${capitalize(healthDetails.instances_health.value)}`
+        `Overall Instance Health: ${capitalize(healthDetails.instances_health.value)}`
       )
     ).toBeVisible();
     expect(
@@ -206,7 +206,7 @@ describe('GenericSystemDetails', () => {
     await user.hover(healthIcon);
 
     expect(
-      screen.queryByText(/overall instance status/i)
+      screen.queryByText(/overall instance health/i)
     ).not.toBeInTheDocument();
   });
 
