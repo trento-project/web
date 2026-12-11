@@ -27,7 +27,7 @@ jobs:
 
   publish-containers:
     name: Publish GHCR Containers
-    uses: trento-project/.github/.github/workflows/publish-containers.yaml@94dac57211d792dda649383e7f23326b24a9087b # v1.11.0
+    uses: trento-project/.github/.github/workflows/publish-containers.yaml@e639a3318eaf4341cdc07dbe0f94076b0c877506 # v1.13.1
     needs: check-env-creation-privilege
     if: needs.check-env-creation-privilege.outputs.create_env == 'true'
     with:
