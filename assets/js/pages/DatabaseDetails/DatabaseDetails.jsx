@@ -9,6 +9,7 @@ import { getFromConfig } from '@lib/config';
 import { DATABASE_TYPE } from '@lib/model/sapSystems';
 
 import BackButton from '@common/BackButton';
+import { DatabaseTopology } from '@common/SystemTopology';
 
 import { GenericSystemDetails } from '@pages/SapSystemDetails';
 
@@ -54,6 +55,7 @@ function DatabaseDetails() {
         title="HANA Database Details"
         type={DATABASE_TYPE}
         system={database}
+        topology={<DatabaseTopology databaseID={id} />}
         userAbilities={abilities}
         userTimezone={timezone}
         cleanUpPermittedFor={['cleanup:database_instance']}

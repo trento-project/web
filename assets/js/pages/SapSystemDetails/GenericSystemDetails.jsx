@@ -133,6 +133,7 @@ export function GenericSystemDetails({
   onInstanceCleanUp = noop,
   onRequestOperation = noop,
   onCleanForbiddenOperation = noop,
+  topology = null,
 }) {
   const [cleanUpModalOpen, setCleanUpModalOpen] = useState(false);
   const [instanceToDeregister, setInstanceToDeregister] = useState(undefined);
@@ -433,6 +434,16 @@ export function GenericSystemDetails({
           />
         )}
       </div>
+      {topology && (
+        <div className="mt-16">
+          <div className="flex flex-direction-row">
+            <h2 className="text-2xl font-bold self-center">Topology</h2>
+          </div>
+          <div className="mt-4 bg-white shadow rounded-lg overflow-hidden">
+            {topology}
+          </div>
+        </div>
+      )}
       <div className="mt-16">
         <div className="flex flex-direction-row">
           <h2 className="text-2xl font-bold self-center">Layout</h2>

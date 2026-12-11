@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: SUSE LLC
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Link } from 'react-router';
 import classNames from 'classnames';
 
@@ -19,7 +19,19 @@ import { getCounters, isMostRelevantPrio } from './summarySelection';
 
 const HEALTH_PARAM = 'health';
 
-const healthSummaryTableConfig = {
+const buildHealthSummaryTableConfig = (renderSystemTopology) => ({
+  collapsibleDetailRenderer: renderSystemTopology
+    ? (row, { rowExpanded }) => (
+        <div
+          className={classNames('w-0 min-w-full', {
+            'border-b border-gray-200': rowExpanded,
+          })}
+        >
+          {rowExpanded && renderSystemTopology(row.id)}
+        </div>
+      )
+    : undefined,
+  pagination: true,
   usePadding: false,
   rowClassName: ({
     applicationStaleAt,
@@ -155,9 +167,19 @@ const healthSummaryTableConfig = {
       },
     },
   ],
-};
+});
 
-function HomeHealthSummary({ sapSystemsHealth, loading, userTimezone }) {
+function HomeHealthSummary({
+  sapSystemsHealth,
+  loading,
+  userTimezone,
+  renderSystemTopology,
+}) {
+  const tableConfig = useMemo(
+    () => buildHealthSummaryTableConfig(renderSystemTopology),
+    [renderSystemTopology]
+  );
+
   const [searchParams, setSearchParams] =
     usePersistentSearchParams('dashboard');
 
@@ -221,9 +243,11 @@ function HomeHealthSummary({ sapSystemsHealth, loading, userTimezone }) {
         </div>
 
         <Table
-          config={healthSummaryTableConfig}
+          config={tableConfig}
           data={normalizedSummaryData}
           roundedTop={false}
+          searchParams={searchParams}
+          setSearchParams={setSearchParams}
         />
       </div>
     </div>

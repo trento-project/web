@@ -8,6 +8,7 @@
 @import './tooltip.scss';
 @import './input.scss';
 @import './input-number.css';
+@import './topology.css';
 
 @tailwind base;
 

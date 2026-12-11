@@ -1,0 +1,367 @@
+// SPDX-FileCopyrightText: SUSE LLC
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+import React, {
+  useEffect,
+  useEffectEvent,
+  useId,
+  useImperativeHandle,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import { createPortal } from 'react-dom';
+import { useNavigate } from 'react-router';
+
+import ClusterTile from './ClusterTile';
+import { buildClusterView } from './clusterView';
+import { GlyphDefs, GlyphPrefixContext, HtmlGlyph } from './Glyph';
+import SystemTile from './SystemTile';
+import TopologyPanel from './TopologyPanel';
+import useViewBox from './useViewBox';
+import { NO_FOCUS, nodeOf, problemOf, spotlightOf, upFrom } from './focus';
+import {
+  HEALTH_LABELS,
+  hostIssue,
+  issueFor,
+  nodeLabel,
+  pieceDescription,
+} from './labels';
+import { buildDatabaseView } from './model';
+
+const MARGIN_X = 12;
+const MARGIN_Y = 6;
+const MIN_SCALE = 1.4;
+const MAX_SCALE = 2;
+const SCROLLER_PADDING = 8;
+const TOOLTIP_WIDTH = 290;
+const TOOLTIP_HEIGHT = 120;
+const WINDOW_EDGE = 8;
+
+const systemBox = (system) => ({
+  x: -MARGIN_X,
+  y: -MARGIN_Y,
+  w: system.width + 2 * MARGIN_X,
+  h: system.height + 2 * MARGIN_Y,
+});
+
+const resolveFocus = (topologies, system, focus) => {
+  if (focus.problemKey)
+    return problemOf(topologies, system, focus.problemKey) ? focus : NO_FOCUS;
+  if (focus.nodeKey) return nodeOf(system, focus.nodeKey) ? focus : NO_FOCUS;
+  return focus;
+};
+
+const viewOf = (topologies, systemID, databaseID, sapSystemIDs, clusterID) => {
+  if (clusterID)
+    return buildClusterView(
+      topologies.lists.clusters.find(({ id }) => id === clusterID),
+      topologies
+    );
+  if (!databaseID) return topologies.byID[systemID];
+  const users = sapSystemIDs
+    .map((id) => topologies.byID[id])
+    .filter((user) => user?.databaseID === databaseID);
+  return buildDatabaseView(databaseID, topologies, users);
+};
+
+const keyOf = (focus) => focus?.nodeKey || focus?.problemKey || null;
+
+const NO_IDS = [];
+
+const tooltipPlace = (x, y) => {
+  const left = Math.max(
+    WINDOW_EDGE,
+    Math.min(x + 14, window.innerWidth - TOOLTIP_WIDTH - WINDOW_EDGE)
+  );
+  return y + 16 + TOOLTIP_HEIGHT > window.innerHeight
+    ? { left, bottom: window.innerHeight - y + 12 }
+    : { left, top: y + 16 };
+};
+
+function Tooltip({ ref }) {
+  const [tip, setTip] = useState(null);
+  useImperativeHandle(
+    ref,
+    () => ({ show: setTip, hide: () => setTip(null) }),
+    []
+  );
+  if (!tip) return null;
+  return createPortal(
+    <div
+      role="tooltip"
+      className="fixed pointer-events-none z-50 bg-pine-green text-white rounded-lg px-3 py-2 text-xs leading-relaxed max-w-[280px]"
+      style={tip.place}
+    >
+      {tip.content}
+    </div>,
+    document.body
+  );
+}
+
+const tooltipFor = (system, key) => {
+  const node = system.nodes[key];
+  if (!node) return null;
+  const sub =
+    node.kind === 'tier'
+      ? `${Object.values(system.nodes).filter(({ kind }) => kind === node.tier).length} instances`
+      : pieceDescription(node);
+  return (
+    <>
+      <b className="text-sm">{nodeLabel(node, system)}</b>
+      <span className="flex items-center gap-1">
+        <HtmlGlyph health={node.health} className="w-3 h-3" />
+        {HEALTH_LABELS[node.health]}
+      </span>
+      <span className="block">
+        {node.kind === 'host' ? hostIssue(node) : sub}
+      </span>
+    </>
+  );
+};
+
+const neighboursOf = (system, key) => {
+  const keys = new Set([key]);
+  const edges = system.edges.filter(
+    ({ from, to }) => from === key || to === key
+  );
+  const node = system.nodes[key];
+  if (node?.kind === 'cluster') {
+    node.hostIDs.forEach((id) => {
+      keys.add(`host:${id}`);
+      edges.push(...system.edges.filter(({ to }) => to === `host:${id}`));
+    });
+  }
+  edges.forEach(({ from, to }) => {
+    keys.add(from);
+    keys.add(to);
+  });
+  return { keys, edgeKeys: new Set(edges.map((edge) => edge.key)) };
+};
+
+const LEGEND_HEALTHS = ['passing', 'warning', 'critical'];
+
+function Legend({ system }) {
+  const clusterMode = system.mode === 'cluster';
+  return (
+    <ul
+      aria-label="Legend"
+      className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 pb-3 text-xs text-gray-500"
+    >
+      {LEGEND_HEALTHS.map((health) => (
+        <li key={health} className="flex items-center gap-1.5">
+          <HtmlGlyph health={health} className="w-3.5 h-3.5" />
+          {HEALTH_LABELS[health]}
+        </li>
+      ))}
+      {clusterMode && (
+        <li className="flex items-center gap-1.5">
+          <b className="font-semibold text-jungle-green-500">Green name</b>{' '}
+          opens its page
+        </li>
+      )}
+      {system.band && (
+        <li className="flex items-center gap-1.5">
+          Dashed box: outside this view, opens its page
+        </li>
+      )}
+      <li className="flex items-center gap-1.5">
+        <svg width="28" height="8" aria-hidden="true">
+          <line className="tn-legend-flow" x1="0" y1="4" x2="28" y2="4" />
+        </svg>
+        Path from a failing piece
+      </li>
+    </ul>
+  );
+}
+
+function SystemTopologyView({
+  topologies,
+  systemID,
+  databaseID = null,
+  sapSystemIDs = NO_IDS,
+  clusterID = null,
+  initialNodeKey = null,
+}) {
+  const system = useMemo(
+    () => viewOf(topologies, systemID, databaseID, sapSystemIDs, clusterID),
+    [topologies, systemID, databaseID, sapSystemIDs, clusterID]
+  );
+  const navigate = useNavigate();
+  const glyphPrefix = `tn-g-${useId().replace(/[^\w-]/g, '')}`;
+  const [focusState, setFocus] = useState(() => ({
+    nodeKey: initialNodeKey,
+    problemKey: null,
+  }));
+  const [preview, setPreview] = useState(null);
+  const rootRef = useRef(null);
+  const svgRef = useRef(null);
+  const tipRef = useRef(null);
+  const highlightedRef = useRef(null);
+  const refocusRef = useRef(false);
+
+  const focus = system
+    ? resolveFocus(topologies, system, focusState)
+    : focusState;
+  if (focus !== focusState) setFocus(focus);
+
+  const box = useMemo(() => (system ? systemBox(system) : null), [system]);
+  useViewBox(svgRef, box);
+
+  const go = (next) => {
+    if (next === focus) return;
+    refocusRef.current = true;
+    setPreview(null);
+    setFocus(next);
+  };
+
+  const moveFocusUp = useEffectEvent(() => go(upFrom(focus)));
+  const shown = Boolean(system);
+
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return undefined;
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') moveFocusUp();
+    };
+    root.addEventListener('keydown', onKeyDown);
+    return () => root.removeEventListener('keydown', onKeyDown);
+  }, [shown]);
+
+  useEffect(() => {
+    if (!refocusRef.current) return;
+    refocusRef.current = false;
+    const active = document.activeElement;
+    if (!active || active === document.body) {
+      rootRef.current?.focus({ preventScroll: true });
+    }
+  }, [focusState]);
+
+  if (!system) return null;
+
+  const activate = (element) => {
+    const chip = element.closest('[data-goto]');
+    if (chip) {
+      navigate(chip.getAttribute('data-goto'));
+      return;
+    }
+    const nodeElement = element.closest('[data-key]');
+    go(
+      nodeElement
+        ? { nodeKey: nodeElement.getAttribute('data-key'), problemKey: null }
+        : NO_FOCUS
+    );
+  };
+
+  const clearHighlight = () => {
+    const body = highlightedRef.current;
+    if (!body) return;
+    body.classList.remove('tn-hovering');
+    body
+      .querySelectorAll('.tn-hl')
+      .forEach((element) => element.classList.remove('tn-hl'));
+    highlightedRef.current = null;
+  };
+
+  const highlight = (key) => {
+    const body = svgRef.current.querySelector('.tn-body');
+    const { keys, edgeKeys } = neighboursOf(system, key);
+    body.classList.add('tn-hovering');
+    body.querySelectorAll('[data-key], [data-for]').forEach((element) => {
+      const elementKey =
+        element.getAttribute('data-key') || element.getAttribute('data-for');
+      if (keys.has(elementKey)) element.classList.add('tn-hl');
+    });
+    body.querySelectorAll('[data-edge]').forEach((element) => {
+      if (edgeKeys.has(element.getAttribute('data-edge')))
+        element.classList.add('tn-hl');
+    });
+    highlightedRef.current = body;
+  };
+
+  const onMouseMove = (event) => {
+    const nodeElement = event.target.closest('[data-key]');
+    const key = nodeElement ? nodeElement.getAttribute('data-key') : null;
+    const content = key && tooltipFor(system, key);
+    if (content) {
+      tipRef.current?.show({
+        content,
+        place: tooltipPlace(event.clientX, event.clientY),
+      });
+    } else {
+      tipRef.current?.hide();
+    }
+
+    clearHighlight();
+    if (key) highlight(key);
+  };
+
+  const onMouseLeave = () => {
+    tipRef.current?.hide();
+    clearHighlight();
+  };
+
+  const spotNode =
+    nodeOf(system, keyOf(preview)) || nodeOf(system, keyOf(focus));
+  const base = systemBox(system);
+  const Tile = system.mode === 'cluster' ? ClusterTile : SystemTile;
+  const canvasBasis = base.w * MIN_SCALE + 2 * SCROLLER_PADDING;
+
+  return (
+    <GlyphPrefixContext value={glyphPrefix}>
+      <div
+        ref={rootRef}
+        role="group"
+        aria-label={`${system.sid} topology`}
+        tabIndex={-1}
+        className="tn-topology flex flex-wrap bg-white outline-none [container-type:inline-size]"
+        style={{ '--tn-canvas-basis': `${canvasBasis}px` }}
+      >
+        <div
+          className="tn-canvas relative grow-[999] min-w-0"
+          style={{ flexBasis: canvasBasis }}
+        >
+          <div className="overflow-x-auto p-2">
+            <svg
+              ref={svgRef}
+              className="block mx-auto"
+              style={{
+                width: '100%',
+                minWidth: base.w * MIN_SCALE,
+                maxWidth: base.w * MAX_SCALE,
+                aspectRatio: `${base.w} / ${base.h}`,
+              }}
+              onClick={(event) => activate(event.target)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault();
+                  activate(event.target);
+                }
+              }}
+              onMouseMove={onMouseMove}
+              onMouseLeave={onMouseLeave}
+            >
+              <GlyphDefs />
+              <Tile
+                system={system}
+                issue={issueFor(system, topologies.problems)}
+                spotlight={spotNode && new Set(spotlightOf(system, spotNode))}
+              />
+            </svg>
+          </div>
+          <Legend system={system} />
+          <Tooltip ref={tipRef} />
+        </div>
+        <TopologyPanel
+          topologies={topologies}
+          system={system}
+          focus={focus}
+          onFocus={go}
+          onPreview={setPreview}
+        />
+      </div>
+    </GlyphPrefixContext>
+  );
+}
+
+export default SystemTopologyView;
