@@ -1,29 +1,5 @@
 [
   {
-    "timestamp": "2026-10-13T21:56:40Z",
-    "commit": "3e31e59182654c6f484eb43d39616a7d2285fc13",
-    "run_id": "38473151624",
-    "suite": "Backend — Elixir 1.19.5-otp-27, OTP 27.3.4.11",
-    "metrics": {
-      "completed_runs": 43,
-      "failed_runs": 2
-    },
-    "top_flaky_tests": [
-      {
-        "name": "Elixir.Trento.DiscoveryTest::test request discovery should request cluster hosts discovery",
-        "score": 0.05001
-      },
-      {
-        "name": "Elixir.TrentoWeb.SessionControllerTest::test login endpoint should validate totp correctly",
-        "score": 0.05001
-      },
-      {
-        "name": "Elixir.Trento.Infrastructure.Messaging.Adapter.AMQP.ConsumerTest::test handle_error/1 should reject unknown events and move them to the dead letter queue",
-        "score": 0.02501
-      }
-    ]
-  },
-  {
     "timestamp": "2026-10-13T22:29:04Z",
     "commit": "3e31e59182654c6f484eb43d39616a7d2285fc13",
     "run_id": "38474276506",
@@ -4375,6 +4351,17 @@
     "commit": "44c17a97288ba6f2d9e16b05814e8c64dbfd4cb2",
     "run_id": "48753879481",
     "suite": "Jest — Node 24.13.1",
+    "metrics": {
+      "completed_runs": 50,
+      "failed_runs": 0
+    },
+    "top_flaky_tests": []
+  },
+  {
+    "timestamp": "2026-12-11T09:25:05Z",
+    "commit": "44c17a97288ba6f2d9e16b05814e8c64dbfd4cb2",
+    "run_id": "48753879481",
+    "suite": "Jest — Node 20.20.0",
     "metrics": {
       "completed_runs": 50,
       "failed_runs": 0
