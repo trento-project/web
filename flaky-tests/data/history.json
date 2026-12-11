@@ -1,16 +1,5 @@
 [
   {
-    "timestamp": "2026-10-13T00:16:37Z",
-    "commit": "bb87f110ed3348f5ac38ebe96aa62f354c8ec23c",
-    "run_id": "38323753920",
-    "suite": "Jest — Node 20.20.0",
-    "metrics": {
-      "completed_runs": 50,
-      "failed_runs": 0
-    },
-    "top_flaky_tests": []
-  },
-  {
     "timestamp": "2026-10-13T03:52:03Z",
     "commit": "bb87f110ed3348f5ac38ebe96aa62f354c8ec23c",
     "run_id": "38328428627",
@@ -4433,6 +4422,22 @@
       },
       {
         "name": "should start autorefresh ticker::Activity Log page Autorefresh should start autorefresh ticker",
+        "score": 0.02501
+      }
+    ]
+  },
+  {
+    "timestamp": "2026-12-11T09:05:48Z",
+    "commit": "44c17a97288ba6f2d9e16b05814e8c64dbfd4cb2",
+    "run_id": "48750831577",
+    "suite": "Backend — Elixir 1.19.5-otp-27, OTP 27.3.4.11",
+    "metrics": {
+      "completed_runs": 44,
+      "failed_runs": 1
+    },
+    "top_flaky_tests": [
+      {
+        "name": "Elixir.Trento.Infrastructure.Alerting.AlertingTest::test Alerting the configured recipient about crucial facts with email notifications Notify heartbeat failed filtering out deregistered clusters",
         "score": 0.02501
       }
     ]
