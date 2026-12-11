@@ -12,7 +12,7 @@ on:
 jobs:
   backport:
     name: Backport
-    uses: trento-project/.github/.github/workflows/backport-pr.yaml@9eeba3813dd18bf0350ba0c867ef0f3f2cc26342 # v1.13.0
+    uses: trento-project/.github/.github/workflows/backport-pr.yaml@e639a3318eaf4341cdc07dbe0f94076b0c877506 # v1.13.1
     secrets:
       gh_token: ${{ secrets.TRENTOBOT_GH_PAT }}
       ssh_key: ${{ secrets.TRENTOBOT_SSH_KEY }}
