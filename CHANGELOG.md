@@ -1,5 +1,39 @@
 # Changelog
 
+## [3.2.1](https://github.com/trento-project/web/tree/2.4.0/compare/3.2.0...3.2.1) - 2026-12-11
+
+### What's Changed
+
+* Fix flakiness of backfill tests (#5187) @trentobot, @skrech
+* Fix regression from back-porting Cluster Health Details (#5112) @skrech
+
+#### Features
+
+* Health Details tooltip -- rename Status to Health (#5190) @trentobot, @skrech
+* Expose only Health Details that participate in aggregation logic (#5183) @trentobot, @skrech
+* Add backfill release task for Health Details (#5160) @trentobot, @skrech
+* Unified Health Details handling across resources (#5124) @trentobot, @skrech
+* Health Details for Databases (#5119) @trentobot, @skrech
+* Health details for SAP Systems (frontend) (#5116) @trentobot, @skrech
+* Health Details for SAP Systems (backend) (#5114) @trentobot, @skrech
+* Health Details for Hosts (frontend) (#5113) @trentobot, @skrech
+* Health Details for Hosts (backend) (#5109) @trentobot, @skrech
+* Health Details for Clusters (frontend) (#5107) @trentobot, @skrech
+* Health Details for Clusters (backend) (#5106) @trentobot, @skrech
+
+#### Bug Fixes
+
+* Fix the Kubernetes scenario dump script on SUSE images (#5191) @trentobot, @nelsonkopliku
+* Remove stale_at value on ClusterDeregistered projection (#5011) @trentobot, @arbulu89
+* Verify the SSO state and bump assent to 0.3.2 (#5007) @trentobot, @nelsonkopliku
+
+#### Dependencies
+
+* Bump hackney from 4.8.6 to 4.10.2 (CVE-2026-112880, CVE-2026-113440, CVE-2026-115693, CVE-2026-115700, CVE-2026-97200, bsc#1287850) (#5061) @trentobot, [@dependabot[bot]](https://github.com/apps/dependabot)
+* Bump dompurify from 3.4.17 to 3.5.1 in /assets (CVE-2026-116802, CVE-2026-116803, CVE-2026-116804, bsc#1288113) (#5188) @trentobot, [@dependabot[bot]](https://github.com/apps/dependabot)
+
+**Full Changelog**: https://github.com/trento-project/web/compare/3.2.0...3.2.1
+
 ## [3.2.0](https://github.com/trento-project/web/tree/2.4.0/compare/3.1.6...3.2.0) - 2026-10-20
 
 ### What's Changed
@@ -424,10 +458,8 @@
 * Bump npm from 11.13.0 to 11.14.1 in /test/e2e (#4333) [@dependabot[bot]](https://github.com/apps/dependabot)
 * Bump the eslint group across 1 directory with 2 updates (#4348) [@dependabot[bot]](https://github.com/apps/dependabot)
 * Bump react-router from 7.13.2 to 7.15.0 in /assets (#4354) [@dependabot[bot]](https://github.com/apps/dependabot)
-
 </details>
 **Full Changelog**: https://github.com/trento-project/web/compare/3.1.0...3.2.0
-
 ## [3.1.6](https://github.com/trento-project/web/tree/2.4.0/compare/3.1.5...3.1.6) - 2026-09-10
 
 ### What's Changed
@@ -494,7 +526,6 @@
 </details>
 **Full Changelog**: https://github.com/trento-project/web/compare/3.1.5...3.1.6
 ## [3.1.5](https://github.com/trento-project/web/tree/2.4.0/compare/3.1.4...3.1.5) - 2026-07-15
-
 ### What's Changed
 
 * Trigger release 3.1.5 (#4510) @balanza
@@ -1070,7 +1101,6 @@
 * Fix malformed discovery event causing an error (#3663) @skrech
 * Fix SAP instance cluster maintenance authorization (#3580) @arbulu89
 * Fixes for Analytics Events (#3530) @jagabomb
-
 #### Maintenance
 
 * Use gh action concurrency (#3911) @nelsonkopliku
@@ -1379,7 +1409,6 @@
 * Handle ApplicationInstanceMoved event in deregistration (#3125) @arbulu89
 * Allow the scheduled execution to check also ascs/ers clusters (#3156) @nelsonkopliku
 #### Maintenance
-
 * Version bump automation (#3509) @stefanotorresi
 * Add menu position to operations button (#3503) @arbulu89
 * Automate changelog generation (#3496) @stefanotorresi
@@ -1836,7 +1865,6 @@
 **Fixed bugs:**
 - Fix process manager rename [#2814](https://github.com/trento-project/web/pull/2814) ([arbulu89](https://github.com/arbulu89))
 ## [2.3.1](https://github.com/trento-project/web/tree/2.3.1) (2024-06-10)
-
 [Full Changelog](https://github.com/trento-project/web/compare/2.3.0...2.3.1)
 
 **Fixed bugs:**
