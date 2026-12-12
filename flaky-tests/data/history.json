@@ -1,16 +1,5 @@
 [
   {
-    "timestamp": "2026-10-14T21:28:15Z",
-    "commit": "2e2efed6a86195b26c9beb5f95e167409f746269",
-    "run_id": "38636345240",
-    "suite": "Jest — Node 24.13.1",
-    "metrics": {
-      "completed_runs": 50,
-      "failed_runs": 0
-    },
-    "top_flaky_tests": []
-  },
-  {
     "timestamp": "2026-10-14T21:29:29Z",
     "commit": "2e2efed6a86195b26c9beb5f95e167409f746269",
     "run_id": "38636345240",
@@ -4286,5 +4275,33 @@
       "failed_runs": 0
     },
     "top_flaky_tests": []
+  },
+  {
+    "timestamp": "2026-12-12T10:07:04Z",
+    "commit": "7cefc01e3ff6119724482eceb61cb0f46f30568e",
+    "run_id": "48961358262",
+    "suite": "E2E",
+    "metrics": {
+      "completed_runs": 100,
+      "failed_runs": 100
+    },
+    "top_flaky_tests": [
+      {
+        "name": "should reload all settings data after refresh token flow::Settings page Page reload after refresh token flow should reload all settings data after refresh token flow",
+        "score": 0.07707
+      },
+      {
+        "name": "should mark SAP system data as sync when the agent starts reporting data again::SAP Systems Overview Stale data should mark SAP system data as sync when the agent starts reporting data again",
+        "score": 0.02501
+      },
+      {
+        "name": "should mark SAP system data as sync when the agent with a database instance starts reporting data again::SAP Systems Overview Stale data should mark SAP system data as sync when the agent with a database instance starts reporting data again",
+        "score": 0.02501
+      },
+      {
+        "name": "should not load the page twice::Activity Log page Navigation should not load the page twice",
+        "score": 0.02501
+      }
+    ]
   }
 ]
