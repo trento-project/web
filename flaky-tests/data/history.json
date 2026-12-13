@@ -1,16 +1,5 @@
 [
   {
-    "timestamp": "2026-10-14T21:29:29Z",
-    "commit": "2e2efed6a86195b26c9beb5f95e167409f746269",
-    "run_id": "38636345240",
-    "suite": "Jest — Node 20.20.0",
-    "metrics": {
-      "completed_runs": 50,
-      "failed_runs": 0
-    },
-    "top_flaky_tests": []
-  },
-  {
     "timestamp": "2026-10-15T00:54:30Z",
     "commit": "2e2efed6a86195b26c9beb5f95e167409f746269",
     "run_id": "38642180229",
@@ -4303,5 +4292,16 @@
         "score": 0.02501
       }
     ]
+  },
+  {
+    "timestamp": "2026-12-13T07:28:24Z",
+    "commit": "7cefc01e3ff6119724482eceb61cb0f46f30568e",
+    "run_id": "49081957185",
+    "suite": "Backend — Elixir 1.19.5-otp-27, OTP 27.3.4.11",
+    "metrics": {
+      "completed_runs": 46,
+      "failed_runs": 0
+    },
+    "top_flaky_tests": []
   }
 ]
