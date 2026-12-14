@@ -4,7 +4,7 @@
 export * from './base_po.js';
 import * as basePage from './base_po.js';
 
-import { capitalize } from 'lodash';
+import { capitalize, omit } from 'lodash';
 
 // Test data
 import {
@@ -585,6 +585,16 @@ export const interceptLastExecutionRequestMocked = () => {
     })
     .as(lastExecutionEndpointAlias);
 };
+
+// Simulates the cluster state before any checks execution has completed.
+export const interceptClustersRequestWithoutChecksExecution = () =>
+  cy.intercept({ method: 'GET', url: '/api/v2/clusters', times: 1 }, (req) =>
+    req.continue((res) => {
+      const cluster = res.body.find(({ id }) => id === availableHanaCluster.id);
+      cluster.health = availableHanaCluster.health;
+      cluster.health_details = omit(cluster.health_details, 'checks_health');
+    })
+  );
 
 export const interceptLastExecutionRequest = () => {
   const lastExecutionURL = `${wandaUrl}/api/v2/checks/groups/**/executions/last`;

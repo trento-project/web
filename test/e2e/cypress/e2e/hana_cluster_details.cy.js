@@ -10,6 +10,7 @@ context('HANA cluster details', () => {
     beforeEach(() => {
       hanaClusterDetailsPage.interceptCatalogRequestMocked();
       hanaClusterDetailsPage.interceptLastExecutionRequestMocked();
+      hanaClusterDetailsPage.interceptClustersRequestWithoutChecksExecution();
       hanaClusterDetailsPage.visitAvailableHanaCluster();
       hanaClusterDetailsPage.waitForInitialEndpoints();
     });
