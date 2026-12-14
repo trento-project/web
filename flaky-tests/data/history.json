@@ -1,21 +1,5 @@
 [
   {
-    "timestamp": "2026-10-16T20:01:44Z",
-    "commit": "539f5e47e879d3d9289dfb9f7edcb21e41eed69d",
-    "run_id": "38958142334",
-    "suite": "Backend — Elixir 1.19.5-otp-27, OTP 27.3.4.11",
-    "metrics": {
-      "completed_runs": 41,
-      "failed_runs": 1
-    },
-    "top_flaky_tests": [
-      {
-        "name": "Elixir.Trento.SettingsTest::test Alerting settings from DB successfully updated when called with correct input",
-        "score": 0.02501
-      }
-    ]
-  },
-  {
     "timestamp": "2026-10-16T20:35:42Z",
     "commit": "539f5e47e879d3d9289dfb9f7edcb21e41eed69d",
     "run_id": "38959437053",
@@ -4210,6 +4194,17 @@
     "commit": "7cefc01e3ff6119724482eceb61cb0f46f30568e",
     "run_id": "49242381854",
     "suite": "Jest — Node 24.13.1",
+    "metrics": {
+      "completed_runs": 50,
+      "failed_runs": 0
+    },
+    "top_flaky_tests": []
+  },
+  {
+    "timestamp": "2026-12-14T08:15:19Z",
+    "commit": "7cefc01e3ff6119724482eceb61cb0f46f30568e",
+    "run_id": "49242381854",
+    "suite": "Jest — Node 20.20.0",
     "metrics": {
       "completed_runs": 50,
       "failed_runs": 0
