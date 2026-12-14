@@ -53,7 +53,7 @@ defmodule Trento.Operations.HostPolicyTest do
         saptune_status: nil
       },
       %{
-        name: "requesting a change solution when a solution is not applied",
+        name: "requesting a change solution when a solution is applied",
         operation: :saptune_solution,
         saptune_status: build(:saptune_status)
       }
@@ -63,7 +63,7 @@ defmodule Trento.Operations.HostPolicyTest do
       @saptune_operation operation
       @saptune_status saptune_status
 
-      test "should forbid operation '#{operation}' if the hoest does not have any SAP workload. Scenario: #{name}" do
+      test "should forbid operation '#{operation}' if the host does not have any SAP workload. Scenario: #{name}" do
         host =
           build(:host,
             heartbeat: :passing,

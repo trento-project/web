@@ -1056,7 +1056,7 @@ defmodule TrentoWeb.V1.HostControllerTest do
           post(conn, "/api/v1/hosts/operations/reboot/bulk", %{"host_ids" => [host_id]}),
           post(conn, "/api/v1/hosts/operations/saptune_solution/bulk", %{
             "host_ids" => [host_id],
-            "solution_family" => "s4hana"
+            "params" => %{"solution_family" => "s4hana"}
           })
         ],
         fn conn ->
