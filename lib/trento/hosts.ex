@@ -223,6 +223,15 @@ defmodule Trento.Hosts do
 
   def request_bulk_operation(_, _, _), do: {:error, :operation_not_found}
 
+  @spec saptune_solution_applied?(HostReadModel.t()) :: boolean()
+  def saptune_solution_applied?(%HostReadModel{
+        saptune_status: %{applied_solution: applied_solution}
+      })
+      when not is_nil(applied_solution),
+      do: true
+
+  def saptune_solution_applied?(_), do: false
+
   @spec enrich_host_read_model_query(Ecto.Query.t()) :: Ecto.Query.t()
   defp enrich_host_read_model_query(query) do
     query
@@ -248,17 +257,17 @@ defmodule Trento.Hosts do
     )
   end
 
-  # get_saptune_solution_operation/2 returns the operation to request between
+  # get_saptune_solution_operation/1 returns the operation to request between
   # saptune_solution_apply and saptune_solution_change based on if a Saptune solution
   # is already applied or not.
   @spec get_saptune_solution_operation(HostReadModel.t()) :: atom()
-  defp get_saptune_solution_operation(%HostReadModel{
-         saptune_status: %{applied_solution: applied_solution}
-       })
-       when not is_nil(applied_solution),
-       do: HostOperations.saptune_solution_change()
-
-  defp get_saptune_solution_operation(_), do: HostOperations.saptune_solution_apply()
+  defp get_saptune_solution_operation(%HostReadModel{} = host) do
+    if saptune_solution_applied?(host) do
+      HostOperations.saptune_solution_change()
+    else
+      HostOperations.saptune_solution_apply()
+    end
+  end
 
   # The 2nd and 3rd elements of the key tell whether the host has database and application
   # instances respectively.

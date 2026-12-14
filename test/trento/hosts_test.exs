@@ -580,4 +580,24 @@ defmodule Trento.HostsTest do
                )
     end
   end
+
+  describe "saptune_solution_applied?/1" do
+    test "should return true when the host has an applied solution" do
+      host = build(:host, saptune_status: build(:saptune_status))
+
+      assert Hosts.saptune_solution_applied?(host)
+    end
+
+    test "should return false when the host has no applied solution" do
+      host = build(:host, saptune_status: build(:saptune_status, applied_solution: nil))
+
+      refute Hosts.saptune_solution_applied?(host)
+    end
+
+    test "should return false when the host has no saptune status" do
+      host = build(:host, saptune_status: nil)
+
+      refute Hosts.saptune_solution_applied?(host)
+    end
+  end
 end

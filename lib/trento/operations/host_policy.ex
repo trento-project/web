@@ -15,6 +15,8 @@ defmodule Trento.Operations.HostPolicy do
 
   alias Trento.Support.OperationsHelper
 
+  alias Trento.Hosts
+
   alias Trento.Operations.{ApplicationInstancePolicy, DatabaseInstancePolicy}
 
   alias Trento.Databases.Projections.DatabaseInstanceReadModel
@@ -49,16 +51,15 @@ defmodule Trento.Operations.HostPolicy do
         operation,
         %HostReadModel{
           application_instances: application_instances,
-          database_instances: database_instances,
-          saptune_status: saptune_status
-        },
+          database_instances: database_instances
+        } = host,
         _
       )
       when operation in [:saptune_solution_apply, :saptune_solution_change] do
     [
       authorize_saptune_solution_operation(
         operation,
-        saptune_status
+        host
       ),
       ensure_all_instances_stopped(application_instances),
       ensure_all_instances_stopped(database_instances)
@@ -71,13 +72,13 @@ defmodule Trento.Operations.HostPolicy do
   # saptune_solution_change depending on the currently applied solution
   def authorize_operation(
         :saptune_solution,
-        %HostReadModel{saptune_status: saptune_status} = host,
+        %HostReadModel{} = host,
         params
       ) do
     operation =
-      if can_apply_solution?(saptune_status),
-        do: :saptune_solution_apply,
-        else: :saptune_solution_change
+      if Hosts.saptune_solution_applied?(host),
+        do: :saptune_solution_change,
+        else: :saptune_solution_apply
 
     authorize_operation(operation, host, params)
   end
@@ -146,35 +147,26 @@ defmodule Trento.Operations.HostPolicy do
 
   defp authorize_saptune_solution_operation(
          :saptune_solution_apply,
-         saptune_status
+         host
        ),
        do:
-         saptune_status
-         |> can_apply_solution?()
+         host
+         |> Hosts.saptune_solution_applied?()
+         |> Kernel.not()
          |> or_error(
            "Cannot apply the requested solution because there is an already applied one on this host"
          )
 
   defp authorize_saptune_solution_operation(
          :saptune_solution_change,
-         saptune_status
+         host
        ),
        do:
-         saptune_status
-         |> can_change_solution?()
+         host
+         |> Hosts.saptune_solution_applied?()
          |> or_error(
            "Cannot change the requested solution because there is no currently applied one on this host"
          )
-
-  defp can_apply_solution?(nil = _saptune_status), do: true
-  defp can_apply_solution?(%{applied_solution: nil} = _saptune_status), do: true
-  defp can_apply_solution?(_), do: false
-
-  defp can_change_solution?(%{applied_solution: applied_solution})
-       when not is_nil(applied_solution),
-       do: true
-
-  defp can_change_solution?(_), do: false
 
   defp authorize_reboot_operation(
          pacemaker_disabled,
