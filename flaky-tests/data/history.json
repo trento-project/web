@@ -1,16 +1,5 @@
 [
   {
-    "timestamp": "2026-10-16T20:36:41Z",
-    "commit": "539f5e47e879d3d9289dfb9f7edcb21e41eed69d",
-    "run_id": "38959437053",
-    "suite": "Jest — Node 20.20.0",
-    "metrics": {
-      "completed_runs": 50,
-      "failed_runs": 0
-    },
-    "top_flaky_tests": []
-  },
-  {
     "timestamp": "2026-10-17T00:12:43Z",
     "commit": "539f5e47e879d3d9289dfb9f7edcb21e41eed69d",
     "run_id": "38967372712",
@@ -4221,6 +4210,34 @@
       {
         "name": "should mark SAP system data as sync when the agent with a database instance starts reporting data again::SAP Systems Overview Stale data should mark SAP system data as sync when the agent with a database instance starts reporting data again",
         "score": 0.05001
+      }
+    ]
+  },
+  {
+    "timestamp": "2026-12-15T13:49:33Z",
+    "commit": "0b4cff2733adf4b6cea986e763edeaf422318f3b",
+    "run_id": "49555286951",
+    "suite": "Backend — Elixir 1.19.5-otp-27, OTP 27.3.4.11",
+    "metrics": {
+      "completed_runs": 46,
+      "failed_runs": 4
+    },
+    "top_flaky_tests": [
+      {
+        "name": "Elixir.Trento.UsersTest::test users validate_totp/2 validates totp correctly",
+        "score": 0.05001
+      },
+      {
+        "name": "Elixir.TrentoWeb.V1.HostControllerTest::test host bulk operations should perform bulk reboot operation when the user has expected ability",
+        "score": 0.05001
+      },
+      {
+        "name": "Elixir.Trento.Infrastructure.Messaging.Adapter.AMQP.ConsumerTest::test handle_error/1 should reject unknown events and move them to the dead letter queue",
+        "score": 0.02501
+      },
+      {
+        "name": "Elixir.TrentoWeb.V1.ClusterControllerTest::test cluster bulk operations should perform bulk cluster_resource_refresh operation when the user has resource_refresh-cluster ability",
+        "score": 0.02501
       }
     ]
   }
