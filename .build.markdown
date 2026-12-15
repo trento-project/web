@@ -290,6 +290,7 @@ Trento.Hosts.Commands.UpdateSaptuneStatus.md
 Trento.Hosts.Commands.UpdateSlesSubscriptions.md
 Trento.Hosts.Enums.Architecture.md
 Trento.Hosts.Enums.PrometheusMode.md
+Trento.Hosts.Enums.SaptuneSolutionFamily.md
 Trento.Hosts.Events.HeartbeatFailed.md
 Trento.Hosts.Events.HeartbeatSucceeded.md
 Trento.Hosts.Events.HostChecksHealthChanged.md

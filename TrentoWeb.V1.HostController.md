@@ -3,6 +3,8 @@
 
 # `bulk_reboot`
 
+# `bulk_saptune_solution`
+
 # `delete`
 
 ```elixir

@@ -423,6 +423,8 @@ It contains the snapshot of the cluster aggregate that will be used to restore t
   - [Trento.Hosts.Enums.Architecture](Trento.Hosts.Enums.Architecture.md): Type that represents the supported architectures by our agent.
 
   - [Trento.Hosts.Enums.PrometheusMode](Trento.Hosts.Enums.PrometheusMode.md): Type that represents the Prometheus mode for a host.
+  - [Trento.Hosts.Enums.SaptuneSolutionFamily](Trento.Hosts.Enums.SaptuneSolutionFamily.md): Family of Saptune solutions. The solution applied in a host depends on the family
+and the SAP workload running in the host.
   - [Trento.Hosts.Host](Trento.Hosts.Host.md): The host aggregate manages all the domain logic related to individual hosts
 (agent, in other term) that compose the target infrastructure running SAP systems.
   - [Trento.Hosts.Lifespan](Trento.Hosts.Lifespan.md): Host aggregate lifespan.

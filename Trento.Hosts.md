@@ -77,6 +77,13 @@ Hosts with prometheus_mode set to :push are excluded as they push metrics direct
   {:ok, String.t()} | {:error, any()}
 ```
 
+# `saptune_solution_applied?`
+
+```elixir
+@spec saptune_solution_applied?(Trento.Hosts.Projections.HostReadModel.t()) ::
+  boolean()
+```
+
 # `select_checks`
 
 ```elixir

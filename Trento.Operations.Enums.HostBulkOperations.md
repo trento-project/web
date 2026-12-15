@@ -6,10 +6,13 @@ Host operations that can be requested on multiple hosts at once
 # `t`
 
 ```elixir
-@type t() :: :reboot
+@type t() :: :saptune_solution | :reboot
 ```
 
 # `reboot`
+*macro* 
+
+# `saptune_solution`
 *macro* 
 
 # `values`
