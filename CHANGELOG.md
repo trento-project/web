@@ -249,7 +249,9 @@
 #### Dependencies
 
 <details>
-<summary>208 changes</summary>
+<summary>210 changes</summary>
+* JSconfig and move codebase to ESM (CVE-2026-76844, bsc#1277058) (#4768) @trentobot
+* Bump fast uri (CVE-2026-86472, bsc#1280779) (#4777) @nelsonkopliku
 * Bump eventstore from 1.4.8 to 1.4.10 (#4927) [@dependabot[bot]](https://github.com/apps/dependabot)
 * Bump cypress-io/github-action from 7.4.4 to 7.4.6 (#4933) [@dependabot[bot]](https://github.com/apps/dependabot)
 * Bump the eslint group across 1 directory with 4 updates (#4934) [@dependabot[bot]](https://github.com/apps/dependabot)
@@ -316,11 +318,11 @@
 * Bump docker/setup-buildx-action from 4.3.0 to 4.4.1 (#4857) [@dependabot[bot]](https://github.com/apps/dependabot)
 * Bump prettier from 3.9.6 to 3.9.8 in /test/e2e (#4852) [@dependabot[bot]](https://github.com/apps/dependabot)
 * Bump cypress from 16.0.0 to 16.1.0 in /test/e2e in the cypress group (#4851) [@dependabot[bot]](https://github.com/apps/dependabot)
-* Bump brace-expansion in /assets (#4847) [@dependabot[bot]](https://github.com/apps/dependabot)
+* Bump brace-expansion in /assets (CVE-2026-102276, CVE-2026-102277, CVE-2026-102278, bsc#1283193, bsc#1283387, bsc#1283404) (#4847) [@dependabot[bot]](https://github.com/apps/dependabot)
 * Bump tzdata from 1.1.5 to 1.2.1 (#4838) [@dependabot[bot]](https://github.com/apps/dependabot)
 * Bump undici from 6.28.0 to 6.29.0 in /test/e2e (#4843) [@dependabot[bot]](https://github.com/apps/dependabot)
-* Bump dompurify from 3.4.13 to 3.4.16 in /assets (#4846) [@dependabot[bot]](https://github.com/apps/dependabot)
-* Bump axios from 1.19.0 to 1.20.0 in /assets (#4844) [@dependabot[bot]](https://github.com/apps/dependabot)
+* Bump dompurify from 3.4.13 to 3.4.16 in /assets (CVE-2026-109344, CVE-2026-109345, bsc#1285061, bsc#1285102) (#4846) [@dependabot[bot]](https://github.com/apps/dependabot)
+* Bump axios from 1.19.0 to 1.20.0 in /assets (CVE-2026-101906, CVE-2026-101898, CVE-2026-101901, CVE-2026-101905, CVE-2026-101909, CVE-2026-101902, CVE-2026-101903, CVE-2026-101907, CVE-2026-101904, CVE-2026-101908, CVE-2026-101900, CVE-2026-101899, bsc#1283245, bsc#1283811) (#4844) [@dependabot[bot]](https://github.com/apps/dependabot)
 * Bump endorama/asdf-parse-tool-versions from 1.6.0 to 1.7.0 (#4819) [@dependabot[bot]](https://github.com/apps/dependabot)
 * Bump brace-expansion from 5.0.9 to 5.0.12 in /test/e2e (#4845) [@dependabot[bot]](https://github.com/apps/dependabot)
 * Bump mox from 1.3.1 to 1.3.2 (#4840) [@dependabot[bot]](https://github.com/apps/dependabot)
@@ -360,14 +362,14 @@
 * Bump chromaui/action from 18.6.0 to 18.7.1 (#4770) [@dependabot[bot]](https://github.com/apps/dependabot)
 * Bump postcss-selector-parser from 6.1.2 to 6.1.4 in /assets (#4774) [@dependabot[bot]](https://github.com/apps/dependabot)
 * Bump @humanfs/node from 0.16.7 to 0.16.8 in /assets (#4724) [@dependabot[bot]](https://github.com/apps/dependabot)
-* Bump fast-uri from 3.1.5 to 3.1.7 in /test/e2e (#4722) [@dependabot[bot]](https://github.com/apps/dependabot)
+* Bump fast-uri from 3.1.5 to 3.1.7 in /test/e2e (CVE-2026-18446, CVE-2026-76172, CVE-2026-75899, CVE-2026-75975, CVE-2026-75931, CVE-2026-84292, CVE-2026-84394, bsc#1273361, bsc#1277422, bsc#1278438, bsc#1278443) (#4722) [@dependabot[bot]](https://github.com/apps/dependabot)
 * Bump joken from 2.6.2 to 2.7.0 (#4771) [@dependabot[bot]](https://github.com/apps/dependabot)
 * Bump the common-workflows group across 1 directory with 3 updates (#4673) [@dependabot[bot]](https://github.com/apps/dependabot)
-* Bump js-yaml in /assets (#4765) [@dependabot[bot]](https://github.com/apps/dependabot)
+* Bump js-yaml in /assets (CVE-2026-84375, bsc#1278389) (#4765) [@dependabot[bot]](https://github.com/apps/dependabot)
 * Bump chromaui/action from 18.1.0 to 18.6.0 (#4760) [@dependabot[bot]](https://github.com/apps/dependabot)
 * Bump telemetry_metrics from 1.1.0 to 1.2.0 (#4761) [@dependabot[bot]](https://github.com/apps/dependabot)
 * Bump cypress from 15.21.0 to 15.21.1 in /test/e2e in the cypress group (#4759) [@dependabot[bot]](https://github.com/apps/dependabot)
-* Bump fflate from 0.4.8 to 0.4.9 in /assets (#4743) [@dependabot[bot]](https://github.com/apps/dependabot)
+* Bump fflate from 0.4.8 to 0.4.9 in /assets (CVE-2026-45820, bsc#1272290) (#4743) [@dependabot[bot]](https://github.com/apps/dependabot)
 * Bump llm_db from 2026.8.2 to 2026.8.3 (#4742) [@dependabot[bot]](https://github.com/apps/dependabot)
 * Bump the cypress group across 1 directory with 2 updates (#4671) [@dependabot[bot]](https://github.com/apps/dependabot)
 * Bump @faker-js/faker from 10.4.0 to 10.6.0 in /assets (#4741) [@dependabot[bot]](https://github.com/apps/dependabot)
@@ -405,7 +407,7 @@
 * Bump the assistant-ui and AG-UI packages (#4596) @nelsonkopliku
 * Bump langchain ref (#4585) @nelsonkopliku
 * Bump postcss from 8.5.12 to 8.5.23 in /test/e2e (#4551) [@dependabot[bot]](https://github.com/apps/dependabot)
-* Bump js-yaml from 4.2.0 to 4.3.0 in /test/e2e (#4527) [@dependabot[bot]](https://github.com/apps/dependabot)
+* Bump js-yaml from 4.2.0 to 4.3.0 in /test/e2e (CVE-2026-59869, bsc#1271383) (#4527) [@dependabot[bot]](https://github.com/apps/dependabot)
 * Bump actions/cache from 5.0.5 to 6.1.0 (#4483) [@dependabot[bot]](https://github.com/apps/dependabot)
 * Bump stefanzweifel/git-auto-commit-action from 7.1.0 to 7.2.0 (#4520) [@dependabot[bot]](https://github.com/apps/dependabot)
 * Bump docker/login-action from 4.2.0 to 4.4.0 (#4519) [@dependabot[bot]](https://github.com/apps/dependabot)
@@ -424,7 +426,7 @@
 * Bump semver from 7.8.4 to 7.8.5 in /test/e2e (#4459) [@dependabot[bot]](https://github.com/apps/dependabot)
 * Bump actions/checkout from 6.0.3 to 7.0.0 (#4461) [@dependabot[bot]](https://github.com/apps/dependabot)
 * Bump chromaui/action from 17.4.1 to 17.5.0 (#4462) [@dependabot[bot]](https://github.com/apps/dependabot)
-* Update /assets npm lockfile to remediate transitive vulnerabilities (#4435) @vicenteqa
+* Update /assets npm lockfile to remediate transitive vulnerabilities (CVE-2026-45736, CVE-2026-48779, bsc#1269954, bsc#1268949) (#4435) @vicenteqa
 * Bump chromaui/action from 17.3.0 to 17.4.1 (#4432) [@dependabot[bot]](https://github.com/apps/dependabot)
 * Bump actions/checkout from 6.0.2 to 6.0.3 (#4431) [@dependabot[bot]](https://github.com/apps/dependabot)
 * Bump docker/login-action from 4.1.0 to 4.2.0 (#4430) [@dependabot[bot]](https://github.com/apps/dependabot)
@@ -440,10 +442,10 @@
 * Bump cypress-io/github-action from 7.1.10 to 7.4.0 (#4424) [@dependabot[bot]](https://github.com/apps/dependabot)
 * Bump esbuild and storybook in /assets (#4410) [@dependabot[bot]](https://github.com/apps/dependabot)
 * Bump form-data from 4.0.5 to 4.0.6 in /assets (#4408) [@dependabot[bot]](https://github.com/apps/dependabot)
-* Bump @babel/core from 7.29.0 to 7.29.6 in /assets (#4407) [@dependabot[bot]](https://github.com/apps/dependabot)
-* Bump js-yaml from 4.1.1 to 4.2.0 in /test/e2e (#4405) [@dependabot[bot]](https://github.com/apps/dependabot)
+* Bump @babel/core from 7.29.0 to 7.29.6 in /assets (CVE-2026-49356, bsc#1272333) (#4407) [@dependabot[bot]](https://github.com/apps/dependabot)
+* Bump js-yaml from 4.1.1 to 4.2.0 in /test/e2e (CVE-2026-53550, bsc#1268814) (#4405) [@dependabot[bot]](https://github.com/apps/dependabot)
 * Bump form-data from 4.0.5 to 4.0.6 in /test/e2e (#4402) [@dependabot[bot]](https://github.com/apps/dependabot)
-* Bump react-router from 7.15.0 to 7.15.1 in /assets (#4398) [@dependabot[bot]](https://github.com/apps/dependabot)
+* Bump react-router from 7.15.0 to 7.15.1 in /assets (CVE-2026-40181, CVE-2026-42342, bsc#1267527, bsc#1267540) (#4398) [@dependabot[bot]](https://github.com/apps/dependabot)
 * Bump the eslint group across 1 directory with 2 updates (#4388) [@dependabot[bot]](https://github.com/apps/dependabot)
 * Bump esbuild and tsx in /test/e2e (#4386) [@dependabot[bot]](https://github.com/apps/dependabot)
 * Bump chromaui/action from 16.6.3 to 17.2.0 (#4361) [@dependabot[bot]](https://github.com/apps/dependabot)
@@ -451,8 +453,8 @@
 * Bump date-fns from 4.1.0 to 4.4.0 in /test/e2e (#4359) [@dependabot[bot]](https://github.com/apps/dependabot)
 * Bump peaceiris/actions-gh-pages from 4.0.0 to 4.1.0 (#4349) [@dependabot[bot]](https://github.com/apps/dependabot)
 * Bump tmp from 0.2.4 to 0.2.7 in /test/e2e (#4344) [@dependabot[bot]](https://github.com/apps/dependabot)
-* Bump posthog-js from 1.369.3 to 1.379.2 in /assets (#4337) [@dependabot[bot]](https://github.com/apps/dependabot)
-* Bump dompurify from 3.4.0 to 3.4.11 in /assets (#4403) [@dependabot[bot]](https://github.com/apps/dependabot)
+* Bump posthog-js from 1.369.3 to 1.379.2 in /assets (CVE-2026-59877, bsc#1272294) (#4337) [@dependabot[bot]](https://github.com/apps/dependabot)
+* Bump dompurify from 3.4.0 to 3.4.11 in /assets (CVE-2026-65904, CVE-2026-65914, CVE-2026-66010, CVE-2026-65898, CVE-2026-65903, CVE-2026-65913, CVE-2026-65902, CVE-2026-65912, CVE-2026-65900, CVE-2026-65901, CVE-2026-65911, CVE-2026-65899, bsc#1273397) (#4403) [@dependabot[bot]](https://github.com/apps/dependabot)
 * Bump tzdata from 1.0.48 to 1.0.49 in /assets (#4332) [@dependabot[bot]](https://github.com/apps/dependabot)
 * Bump cypress from 15.13.1 to 15.15.0 in /test/e2e in the cypress group across 1 directory (#4312) [@dependabot[bot]](https://github.com/apps/dependabot)
 * Bump npm from 11.13.0 to 11.14.1 in /test/e2e (#4333) [@dependabot[bot]](https://github.com/apps/dependabot)
@@ -490,12 +492,12 @@
 <details>
 <summary>34 changes</summary>
 * Bump ex_machina from 2.8.1 to 2.8.2 (#4747) @trentobot
-* Bump browserslist from 4.28.2 to 4.28.8 in /assets (#4750) @trentobot
+* Bump browserslist from 4.28.2 to 4.28.8 in /assets (CVE-2026-73088, CVE-2026-73089, bsc#1275366, bsc#1275432) (#4750) @trentobot
 * Run npm audit (#4736) @trentobot
-* Bump axios from 1.18.1 to 1.19.0 in /assets (#4748) @trentobot
+* Bump axios from 1.18.1 to 1.19.0 in /assets (CVE-2026-67313, CVE-2026-67314, CVE-2026-67315, CVE-2026-67318, CVE-2026-67321, bsc#1273622, bsc#1273634, bsc#1273639, bsc#1273694, bsc#1273730) (#4748) @trentobot
 * Bump prettier from 3.8.5 to 3.9.6 in /assets (#4732) @trentobot
 * Bump pegasus from 0.2.6 to 1.0.0 (#4729) @trentobot
-* Bump brace-expansion in /assets (#4733) @trentobot
+* Bump brace-expansion in /assets (CVE-2026-14257, CVE-2026-69152, bsc#1272747, bsc#1276022) (#4733) @trentobot
 * Bump phoenix from 1.7.23 to 1.7.24 (#4727) @trentobot
 * Bump swoosh from 1.26.3 to 1.27.0 (#4726) @trentobot
 * Bump flop from 0.25.0 to 0.26.5 (#4728) @trentobot
@@ -510,18 +512,18 @@
 * Bump faker from 0.18.0 to 0.19.0 (#4702) @trentobot
 * Bump swoosh from 1.26.0 to 1.26.3 (#4699) @trentobot
 * Bump joken from 2.5.0 to 2.6.2 (#4698) @trentobot
-* Bump dompurify from 3.4.11 to 3.4.13 in /assets (#4697) @trentobot
+* Bump dompurify from 3.4.11 to 3.4.13 in /assets (CVE-2026-49459, CVE-2026-49978, CVE-2026-47423, CVE-2026-49458, CVE-2026-75838, bsc#1271586, bsc#1271589, bsc#1271590, bsc#1271594, bsc#1277279) (#4697) @trentobot
 * Bump floki from 0.38.3 to 0.38.4 (#4696) @trentobot
 * Bump fast-uri from 3.1.2 to 3.1.5 in /assets (#4694) @trentobot
 * Bump fast-uri from 3.1.3 to 3.1.5 in /test/e2e (#4693) @trentobot
-* Bump postcss from 8.5.12 to 8.5.26 in /assets (#4692) @trentobot
-* Bump nanoid in /assets (#4691) @trentobot
-* Bump react-router from 7.15.1 to 7.18.2 (#4687) @trentobot
+* Bump postcss from 8.5.12 to 8.5.26 in /assets (CVE-2026-73646, CVE-2026-69153, bsc#1275897, bsc#1276148) (#4692) @trentobot
+* Bump nanoid in /assets (CVE-2026-73086, bsc#1276040) (#4691) @trentobot
+* Bump react-router from 7.15.1 to 7.18.2 (CVE-2026-42211, CVE-2026-53666, CVE-2026-53667, CVE-2026-53669, CVE-2026-55685, bsc#1267536, bsc#1273235, bsc#1273237, bsc#1273245, bsc#1273352) (#4687) @trentobot
 * Bump semver from 7.7.4 to 7.8.5 in /assets (#4686) @trentobot
 * Bump tar and npm in /test/e2e (#4685) @trentobot
 * Bump dorny/paths-filter from 4.0.1 to 4.0.2 (#4684) @trentobot
-* Bump axios from 1.16.1 to 1.18.1 in /assets (#4683) @trentobot
-* Bump brace-expansion from 5.0.5 to 5.0.7 in /test/e2e (#4682) @trentobot
+* Bump axios from 1.16.1 to 1.18.1 in /assets (CVE-2026-67312, CVE-2026-67319, CVE-2026-67320, CVE-2026-67316, CVE-2026-67317, bsc#1273566, bsc#1273710, bsc#1273721, bsc#1273644, bsc#1273672) (#4683) @trentobot
+* Bump brace-expansion from 5.0.5 to 5.0.7 in /test/e2e (CVE-2026-14257, CVE-2026-13149, bsc#1272747, bsc#1269919) (#4682) @trentobot
 * Bump erlef/setup-beam from 1.24.0 to 1.24.1 (#4680) @trentobot
 </details>
 **Full Changelog**: https://github.com/trento-project/web/compare/3.1.5...3.1.6
@@ -546,7 +548,7 @@
 
 ### What's Changed
 
-* Bump `fast-uri` to 3.1.3 (#4487) @balanza
+* Bump `fast-uri` to 3.1.3 (CVE-2026-13676, bsc#1269594) (#4487) @balanza
 * Bump redux-saga from 1.4.2 to 1.5.0 in /assets (#4488) @balanza
 * Relax gcp image metadata requirement (#4489) @balanza
 * Make only SAPSYSTEM and SAPLOCALHOST properties mandatory (#4490) @balanza
@@ -590,7 +592,7 @@
 * Update reference to gen rmq (#4306) @chargio
 * Fix flaky notification box test (#4302) @balanza
 * Fix flaky patch list test (#4301) @balanza
-* Update Phoenix to 1.7.23 (#4273) @balanza
+* Update Phoenix to 1.7.23 (CVE-2026-32689, bsc#1264162) (#4273) @balanza
 * fix: use dynamic future date in SettingsPage API key expiration test (#4298) @[copilot-swe-agent[bot]](https://github.com/apps/copilot-swe-agent)
 * Stabilize hosts overview navigation tests (#4291) @vicenteqa
 * Fix flaky test on user form (#4294) @balanza
@@ -714,7 +716,7 @@
 
 #### Maintenance
 
-* Fix npm11/node24 resolution problem with optional peerDep (#4321) @skrech
+* Fix npm11/node24 resolution problem with optional peerDep (CVE-2026-33532, bsc#1260979) (#4321) @skrech
 * Set late in the day scheduled execution and specify timezone for flaky tests jobs (#4308) @vicenteqa
 * [TRNT-4376] Align DB dependencies (#4290) @antgamdia
 * Turn off AI features (#4277) @nelsonkopliku
@@ -771,7 +773,7 @@
 * Bump isbang/compose-action from 2.5.0 to 2.6.0 (#4259) @[dependabot[bot]](https://github.com/apps/dependabot)
 * Bump actions/github-script from 8.0.0 to 9.0.0 (#4227) @[dependabot[bot]](https://github.com/apps/dependabot)
 * Bump @storybook/react-webpack5 from 10.3.3 to 10.3.6 in /assets (#4230) @[dependabot[bot]](https://github.com/apps/dependabot)
-* Bump axios from 1.15.0 to 1.16.1 in /assets (#4271) @[dependabot[bot]](https://github.com/apps/dependabot)
+* Bump axios from 1.15.0 to 1.16.1 in /assets (CVE-2026-42041, CVE-2026-42264, bsc#1264158, bsc#1264800) (#4271) @[dependabot[bot]](https://github.com/apps/dependabot)
 * Bump prettier from 3.8.1 to 3.8.3 in /test/e2e (#4261) @[dependabot[bot]](https://github.com/apps/dependabot)
 * Bump npm from 11.12.1 to 11.13.0 in /test/e2e (#4282) @[dependabot[bot]](https://github.com/apps/dependabot)
 * Bump @babel/plugin-transform-modules-systemjs from 7.29.0 to 7.29.4 in /assets (#4285) @[dependabot[bot]](https://github.com/apps/dependabot)
@@ -825,7 +827,7 @@
 * Bump react-error-boundary from 6.0.0 to 6.1.1 in /assets (#4123) @[dependabot[bot]](https://github.com/apps/dependabot)
 * Bump minimatch in /test/e2e (#4125) @[dependabot[bot]](https://github.com/apps/dependabot)
 * Bump @storybook/react-webpack5 from 10.2.6 to 10.3.3 in /assets (#4122) @[dependabot[bot]](https://github.com/apps/dependabot)
-* Bump serialize-javascript and terser-webpack-plugin in /assets (#4121) @[dependabot[bot]](https://github.com/apps/dependabot)
+* Bump serialize-javascript and terser-webpack-plugin in /assets (CVE-2026-115897, CVE-2026-115754, bsc#1287863, bsc#1287873) (#4121) @[dependabot[bot]](https://github.com/apps/dependabot)
 * Bump babel-loader from 10.0.0 to 10.1.1 in /assets (#4118) @[dependabot[bot]](https://github.com/apps/dependabot)
 * Bump jest-environment-jsdom from 30.2.0 to 30.3.0 in /assets (#4116) @[dependabot[bot]](https://github.com/apps/dependabot)
 * Bump axios-auth-refresh from 3.3.6 to 5.0.2 in /assets (#4117) @[dependabot[bot]](https://github.com/apps/dependabot)
@@ -896,20 +898,20 @@
 * Bump tailwindcss from 3.4.18 to 3.4.19 in /assets (#3965) @[dependabot[bot]](https://github.com/apps/dependabot)
 * Bump docker/login-action from 3.6.0 to 3.7.0 (#3989) @[dependabot[bot]](https://github.com/apps/dependabot)
 * Bump cypress-io/github-action from 6 to 7 (#3979) @[dependabot[bot]](https://github.com/apps/dependabot)
-* Bump lodash from 4.17.21 to 4.17.23 in /assets (#3978) @[dependabot[bot]](https://github.com/apps/dependabot)
-* Bump lodash from 4.17.21 to 4.17.23 in /test/e2e (#3977) @[dependabot[bot]](https://github.com/apps/dependabot)
+* Bump lodash from 4.17.21 to 4.17.23 in /assets (CVE-2025-13465, bsc#1257326) (#3978) @[dependabot[bot]](https://github.com/apps/dependabot)
+* Bump lodash from 4.17.21 to 4.17.23 in /test/e2e (CVE-2025-13465, bsc#1257326) (#3977) @[dependabot[bot]](https://github.com/apps/dependabot)
 * Bump @eslint/js from 9.39.1 to 9.39.2 in /assets (#3946) @[dependabot[bot]](https://github.com/apps/dependabot)
 * Bump react-dom from 19.2.0 to 19.2.3 in /assets (#3944) @[dependabot[bot]](https://github.com/apps/dependabot)
 * Bump preact from 10.27.2 to 10.28.2 in /assets (#3952) @[dependabot[bot]](https://github.com/apps/dependabot)
 * Bump qs and @cypress/request in /test/e2e (#3955) @[dependabot[bot]](https://github.com/apps/dependabot)
 * Bump esbuild from 0.27.0 to 0.27.2 in /assets (#3945) @[dependabot[bot]](https://github.com/apps/dependabot)
-* Bump react-router from 7.11.0 to 7.12.0 in /assets (#3954) @[dependabot[bot]](https://github.com/apps/dependabot)
+* Bump react-router from 7.11.0 to 7.12.0 in /assets (CVE-2026-21884, CVE-2026-22029, CVE-2026-22030, bsc#1256468, bsc#1256471, bsc#1256477) (#3954) @[dependabot[bot]](https://github.com/apps/dependabot)
 * Bump isbang/compose-action from 2.4.2 to 2.4.3 (#3953) @[dependabot[bot]](https://github.com/apps/dependabot)
 * Bump @storybook/addon-docs from 10.0.8 to 10.1.10 in /assets (#3943) @[dependabot[bot]](https://github.com/apps/dependabot)
 * Bump storybook from 10.0.8 to 10.1.10 in /assets (#3941) @[dependabot[bot]](https://github.com/apps/dependabot)
 * Bump chromaui/action from 13.3.4 to 13.3.5 (#3949) @[dependabot[bot]](https://github.com/apps/dependabot)
 * Bump dawidd6/action-ansible-playbook from 5 to 6 (#3947) @[dependabot[bot]](https://github.com/apps/dependabot)
-* Bump mdast-util-to-hast from 13.2.0 to 13.2.1 in /assets (#3934) @[dependabot[bot]](https://github.com/apps/dependabot)
+* Bump mdast-util-to-hast from 13.2.0 to 13.2.1 in /assets (CVE-2025-66400, bsc#1255485) (#3934) @[dependabot[bot]](https://github.com/apps/dependabot)
 * Bump docker/metadata-action from 5.9.0 to 5.10.0 (#3933) @[dependabot[bot]](https://github.com/apps/dependabot)
 * Bump isbang/compose-action from 2.4.1 to 2.4.2 (#3935) @[dependabot[bot]](https://github.com/apps/dependabot)
 * Bump actions/cache from 4 to 5 (#3938) @[dependabot[bot]](https://github.com/apps/dependabot)
@@ -1210,7 +1212,7 @@
 * Bump @storybook/react from 9.0.16 to 9.0.17 in /assets (#3649) @[dependabot[bot]](https://github.com/apps/dependabot)
 * Bump @babel/preset-react from 7.26.3 to 7.27.1 in /assets (#3645) @[dependabot[bot]](https://github.com/apps/dependabot)
 * Bump esbuild from 0.25.0 to 0.25.6 in /assets (#3646) @[dependabot[bot]](https://github.com/apps/dependabot)
-* Bump jest-environment-jsdom from 29.7.0 to 30.0.4 in /assets (#3641) @[dependabot[bot]](https://github.com/apps/dependabot)
+* Bump jest-environment-jsdom from 29.7.0 to 30.0.4 in /assets (CVE-2026-3449, bsc#1259098) (#3641) @[dependabot[bot]](https://github.com/apps/dependabot)
 * Fix jest expectations (#3643) @nelsonkopliku
 * Bump jest from 29.7.0 to 30.0.4 in /assets (#3642) @[dependabot[bot]](https://github.com/apps/dependabot)
 * Bump react-router-dom from 6.28.0 to 7.6.3 in /assets (#3604) @[dependabot[bot]](https://github.com/apps/dependabot)
