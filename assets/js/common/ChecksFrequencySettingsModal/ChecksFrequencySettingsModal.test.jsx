@@ -272,6 +272,15 @@ describe('ChecksFrequencySettingsModal component', () => {
     expect(onCancel).toHaveBeenCalledTimes(1);
   });
 
+  it('should leave no blank line below the buttons without a generic error', async () => {
+    await renderModal({ initialFrequency: { value: 5, unit: 'minute' } });
+
+    expect(
+      screen.getByRole('button', { name: 'Close' }).parentElement
+        .nextElementSibling
+    ).toBeNull();
+  });
+
   const valueError = {
     detail: 'must be one of 1, 6, 12, 24 when the unit is hour',
     source: { pointer: '/frequency/value' },
