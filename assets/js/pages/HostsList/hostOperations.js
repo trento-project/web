@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: SUSE LLC
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-import { HOST_REBOOT } from '@lib/operations';
+import { HOST_REBOOT, SAPTUNE_SOLUTION } from '@lib/operations';
 
 export const getHostsBulkOperations = (onOperationSelected) => [
   {
@@ -10,5 +10,12 @@ export const getHostsBulkOperations = (onOperationSelected) => [
     disabled: false,
     permitted: ['reboot:host'],
     onClick: () => onOperationSelected(HOST_REBOOT, {}),
+  },
+  {
+    value: 'Apply/Change Saptune solution',
+    running: false,
+    disabled: false,
+    permitted: ['saptune_solution_apply:host', 'saptune_solution_change:host'],
+    onClick: () => onOperationSelected(SAPTUNE_SOLUTION, {}),
   },
 ];

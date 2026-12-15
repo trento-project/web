@@ -36,6 +36,7 @@ export const hostsListSelector = createSelector(
         deregisterable: host.deregisterable,
         deregistering: host.deregistering,
         staleAt: host.stale_at,
+        saptuneStatus: host.saptune_status,
       };
     })
 );

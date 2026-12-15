@@ -12,6 +12,7 @@ import semver from 'semver';
 import {
   OperationForbiddenModal,
   SimpleAcceptanceOperationModal,
+  SaptuneSolutionBulkOperationModal,
 } from '@common/OperationModals';
 import CleanUpButton from '@common/CleanUpButton';
 import HealthIcon from '@common/HealthIcon';
@@ -27,7 +28,7 @@ import Tooltip from '@common/Tooltip';
 
 import { getFromConfig } from '@lib/config';
 import { post, del } from '@lib/network';
-import { getOperationLabel } from '@lib/operations';
+import { getOperationLabel, SAPTUNE_SOLUTION } from '@lib/operations';
 import { agentVersionWarning } from '@lib/agent';
 import { STALE_ROW } from '@lib/tables';
 
@@ -97,15 +98,19 @@ function HostsList({ operationsEnabled = getFromConfig('operationsEnabled') }) {
   const clearBulkOperation = () =>
     dispatch(removeRunningOperation({ groupID: HOST_BULK_OPERATION_ID }));
 
-  const requestBulkOperation = () => {
-    const { operation, params, hosts: targetHosts } = bulkOperationModal;
+  const requestBulkOperation = (params = {}) => {
+    const {
+      operation,
+      params: modalParams,
+      hosts: targetHosts,
+    } = bulkOperationModal;
 
     dispatch(
       bulkOperationRequested({
         bulkOperationID: HOST_BULK_OPERATION_ID,
         targetGroupIDs: targetHosts.map(({ id }) => id),
         operation,
-        params,
+        params: { ...params, ...modalParams },
       })
     );
     closeBulkOperationModal();
@@ -309,6 +314,17 @@ function HostsList({ operationsEnabled = getFromConfig('operationsEnabled') }) {
           setCleanUpModalOpen(false);
         }}
       />
+      <SaptuneSolutionBulkOperationModal
+        hosts={bulkOperationModal.hosts}
+        isOpen={
+          bulkOperationModal.open &&
+          bulkOperationModal.operation === SAPTUNE_SOLUTION
+        }
+        onRequest={(solutionFamily) =>
+          requestBulkOperation({ solution_family: solutionFamily })
+        }
+        onCancel={closeBulkOperationModal}
+      />
       <SimpleAcceptanceOperationModal
         operation={bulkOperationModal.operation}
         descriptionResolverArgs={bulkOperationModal.params}
@@ -316,8 +332,11 @@ function HostsList({ operationsEnabled = getFromConfig('operationsEnabled') }) {
           id,
           label: hostname,
         }))}
-        isOpen={bulkOperationModal.open}
-        onRequest={requestBulkOperation}
+        isOpen={
+          bulkOperationModal.open &&
+          bulkOperationModal.operation !== SAPTUNE_SOLUTION
+        }
+        onRequest={() => requestBulkOperation()}
         onCancel={closeBulkOperationModal}
       />
       <OperationForbiddenModal

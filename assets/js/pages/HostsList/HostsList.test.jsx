@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import React from 'react';
+import { noop } from 'lodash';
 import { Link } from 'react-router';
 import { act, screen, waitFor, within } from '@testing-library/react';
 import { faker } from '@faker-js/faker';
@@ -24,7 +25,11 @@ import {
 
 import { filterTable, clearFilter } from '@lib/test-utils/table';
 import { readViewSetting, writeViewSetting } from '@lib/viewSettings';
-import { waiveOperationDisclaimer, HOST_REBOOT } from '@lib/operations';
+import {
+  waiveOperationDisclaimer,
+  HOST_REBOOT,
+  SAPTUNE_SOLUTION,
+} from '@lib/operations';
 import {
   HOST_BULK_OPERATION_ID,
   bulkOperationRequested,
@@ -725,10 +730,31 @@ describe('HostsLists component', () => {
         title: 'Reboot host',
         expectedOperation: HOST_REBOOT,
         expectedParams: {},
+        selectionItemFc: noop,
+      },
+      {
+        operation: 'Apply/Change Saptune solution',
+        title: 'Apply/Change Saptune solution',
+        expectedOperation: SAPTUNE_SOLUTION,
+        expectedParams: { solution_family: 'netweaver' },
+        selectionItemFc: async (user) => {
+          await user.click(
+            screen.getByText('Select a Saptune solution family')
+          );
+          await user.click(
+            screen.getByRole('option', { name: 'NetWeaver based solution' })
+          );
+        },
       },
     ])(
       'should list the selected hosts and request the $operation bulk operation',
-      async ({ operation, title, expectedOperation, expectedParams }) => {
+      async ({
+        operation,
+        title,
+        expectedOperation,
+        expectedParams,
+        selectionItemFc,
+      }) => {
         const user = userEvent.setup();
         const hosts = hostFactory.buildList(3);
         const state = {
@@ -761,11 +787,14 @@ describe('HostsLists component', () => {
 
         const modal = screen.getByRole('dialog');
         expect(within(modal).getByText(title)).toBeInTheDocument();
-        const resourceList = within(modal)
-          .getAllByRole('listitem')
-          .map(({ textContent }) => textContent);
-        expect(resourceList).toEqual([hosts[0].hostname, hosts[2].hostname]);
+        const resourceList = within(modal).getByRole('list', {
+          name: 'resources',
+        });
+        expect(resourceList).toHaveTextContent(hosts[0].hostname);
+        expect(resourceList).toHaveTextContent(hosts[2].hostname);
+        expect(resourceList).not.toHaveTextContent(hosts[1].hostname);
 
+        await selectionItemFc(user);
         await user.click(
           within(modal).getByRole('button', { name: 'Request' })
         );
@@ -794,6 +823,14 @@ describe('HostsLists component', () => {
         scenario: 'has the reboot host ability',
         abilities: [{ name: 'reboot', resource: 'host' }],
         enabled: ['Reboot host'],
+      },
+      {
+        scenario: 'has the saptune solution apply and change host abilities',
+        abilities: [
+          { name: 'saptune_solution_apply', resource: 'host' },
+          { name: 'saptune_solution_change', resource: 'host' },
+        ],
+        enabled: ['Apply/Change Saptune solution'],
       },
     ])(
       'should disable the operations the user is not authorized for when the user $scenario',
