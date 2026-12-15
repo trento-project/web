@@ -14,7 +14,7 @@ on:
         required: false
         default: "100"
       spec_pattern:
-        description: "Spec files pattern (Default: **/*.cy.js)"
+        description: "Spec files pattern (Default: all specs, in the order defined in cypress.config.js)"
         required: false
 
 concurrency:
@@ -236,7 +236,7 @@ jobs:
           cypress_db_host: postgres
           cypress_db_port: 5432
         with:
-          command: npx cypress run --browser ${{ steps.setup-chrome.outputs.chrome-path }} --reporter junit --reporter-options mochaFile=/tmp/trento-e2e-junit-[hash]-${{ env.ENV_TS }}.xml --spec ${{ github.event.inputs.spec_pattern || '**/*.cy.js' }}
+          command: npx cypress run --browser ${{ steps.setup-chrome.outputs.chrome-path }} --reporter junit --reporter-options mochaFile=/tmp/trento-e2e-junit-[hash]-${{ env.ENV_TS }}.xml ${{ github.event.inputs.spec_pattern && format('--spec {0}', github.event.inputs.spec_pattern) || '' }}
           working-directory: test/e2e
           wait-on-timeout: 30
           expose: photofinish_binary=${{ steps.photofinish-path.outputs.path }}

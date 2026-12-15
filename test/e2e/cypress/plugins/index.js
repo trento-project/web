@@ -33,11 +33,24 @@ let heartbeatsIntervals = {};
 
 const EXEC_DEFAULT_TIMEOUT = 60000;
 
+// Specs share the same stack and run sequentially, so order matters.
+// Specs that run real checks executions change the checks health of the clusters
+// for good (it cannot go back to unknown), so they always run last.
+const CHECKS_EXECUTION_SPECS = ['checks_customization.cy.js'];
+
+const isChecksExecutionSpec = (spec) =>
+  CHECKS_EXECUTION_SPECS.includes(spec.split('/').pop());
+
+export const checksExecutionLast = (specs) => [
+  ...specs.filter((spec) => !isChecksExecutionSpec(spec)),
+  ...specs.filter(isChecksExecutionSpec),
+];
+
 export default (on, config) => {
   // `on` is used to hook into various events Cypress emits
   // `config` is the resolved Cypress config
 
-  cypressSplit(on, config);
+  cypressSplit(on, config, checksExecutionLast);
   on('task', {
     async exec({ command, timeout = EXEC_DEFAULT_TIMEOUT }) {
       return await execAsync(command, { timeout });

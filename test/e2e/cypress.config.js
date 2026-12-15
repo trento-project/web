@@ -1,9 +1,10 @@
 // SPDX-FileCopyrightText: SUSE LLC
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+import { readdirSync } from 'node:fs';
 import { defineConfig } from 'cypress';
 
-import setupPlugins from './cypress/plugins/index.js';
+import setupPlugins, { checksExecutionLast } from './cypress/plugins/index.js';
 
 const DEMO = 'demo';
 const DEV = 'dev';
@@ -16,6 +17,16 @@ const calculateWandaUrl = (config) => {
     ? 'http://localhost:4001'
     : `${config.baseUrl}/wanda`;
 };
+
+const E2E_DIR = 'cypress/e2e';
+
+const orderedSpecs = () =>
+  checksExecutionLast(
+    readdirSync(E2E_DIR)
+      .filter((file) => file.endsWith('.cy.js'))
+      .sort()
+      .map((file) => `${E2E_DIR}/${file}`)
+  );
 
 export default defineConfig({
   viewportWidth: 1366,
@@ -43,6 +54,7 @@ export default defineConfig({
       config.expose.wandaUrl = calculateWandaUrl(config);
       return setupPlugins(on, config);
     },
+    specPattern: orderedSpecs(),
     testIsolation: false,
     baseUrl: 'http://localhost:4000',
   },

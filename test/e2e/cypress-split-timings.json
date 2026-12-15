@@ -2,7 +2,7 @@
   "durations": [
     {
       "spec": "cypress/e2e/about.cy.js",
-      "duration": 37000
+      "duration": 47000
     },
     {
       "spec": "cypress/e2e/activity_log.cy.js",
@@ -14,27 +14,27 @@
     },
     {
       "spec": "cypress/e2e/checks_catalog.cy.js",
-      "duration": 20000
+      "duration": 21000
     },
     {
       "spec": "cypress/e2e/checks_customization.cy.js",
-      "duration": 53000
+      "duration": 38000
     },
     {
       "spec": "cypress/e2e/clusters_overview.cy.js",
-      "duration": 35000
+      "duration": 64000
     },
     {
       "spec": "cypress/e2e/databases_overview.cy.js",
-      "duration": 63000
+      "duration": 70000
     },
     {
       "spec": "cypress/e2e/hana_cluster_details.cy.js",
-      "duration": 137000
+      "duration": 146000
     },
     {
       "spec": "cypress/e2e/hana_database_details.cy.js",
-      "duration": 42000
+      "duration": 58000
     },
     {
       "spec": "cypress/e2e/hana_scale_up_checks.cy.js",
@@ -42,31 +42,31 @@
     },
     {
       "spec": "cypress/e2e/home.cy.js",
-      "duration": 39000
+      "duration": 105000
     },
     {
       "spec": "cypress/e2e/host_details.cy.js",
-      "duration": 83000
+      "duration": 87000
     },
     {
       "spec": "cypress/e2e/hosts_overview.cy.js",
-      "duration": 219000
+      "duration": 182000
     },
     {
       "spec": "cypress/e2e/sap_system_details.cy.js",
-      "duration": 37000
+      "duration": 64000
     },
     {
       "spec": "cypress/e2e/sap_systems_overview.cy.js",
-      "duration": 137000
+      "duration": 175000
     },
     {
       "spec": "cypress/e2e/saptune_details.cy.js",
-      "duration": 39000
+      "duration": 22000
     },
     {
       "spec": "cypress/e2e/settings.cy.js",
-      "duration": 152000
+      "duration": 136000
     },
     {
       "spec": "cypress/e2e/settings_integration.cy.js",
@@ -78,11 +78,11 @@
     },
     {
       "spec": "cypress/e2e/suse_multilinux_manager_overviews.cy.js",
-      "duration": 40000
+      "duration": 34000
     },
     {
       "spec": "cypress/e2e/users.cy.js",
-      "duration": 178000
+      "duration": 214000
     }
   ]
 }
