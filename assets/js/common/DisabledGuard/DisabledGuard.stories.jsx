@@ -22,6 +22,11 @@ export default {
       control: { type: 'object' },
       description: 'Abilities that authorize the usage of the guarded element',
     },
+    isPermitted: {
+      control: false,
+      description:
+        'Function that checks if the user abilities authorize the usage of the guarded element. It receives the user abilities and the permitted abilities (all:all included). By default the user must have any of the permitted abilities',
+    },
     withTooltip: {
       control: { type: 'boolean' },
       description: 'Add tooltip saying user is not authorized for this action',

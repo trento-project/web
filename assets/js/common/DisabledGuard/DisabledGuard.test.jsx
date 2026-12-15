@@ -49,6 +49,27 @@ describe('DisabledGuard component', () => {
     expect(screen.getByRole('button')).not.toBeDisabled();
   });
 
+  it('should use the custom isPermitted function', () => {
+    const isPermitted = jest.fn().mockReturnValue(true);
+    const userAbilities = [{ name: 'foo', resource: 'bar' }];
+
+    render(
+      <DisabledGuard
+        userAbilities={userAbilities}
+        permitted={['action:resource']}
+        isPermitted={isPermitted}
+      >
+        <Button>Click me!</Button>
+      </DisabledGuard>
+    );
+
+    expect(isPermitted).toHaveBeenCalledWith(userAbilities, [
+      'all:all',
+      'action:resource',
+    ]);
+    expect(screen.getByRole('button')).not.toBeDisabled();
+  });
+
   it('should supersede the tooltip if the user is not authorized', async () => {
     const user = userEvent.setup();
 
