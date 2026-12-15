@@ -1,57 +1,5 @@
 [
   {
-    "timestamp": "2026-10-17T00:12:43Z",
-    "commit": "539f5e47e879d3d9289dfb9f7edcb21e41eed69d",
-    "run_id": "38967372712",
-    "suite": "E2E",
-    "metrics": {
-      "completed_runs": 100,
-      "failed_runs": 17
-    },
-    "top_flaky_tests": [
-      {
-        "name": "should not load the page twice::Activity Log page Navigation should not load the page twice",
-        "score": 0.1045
-      },
-      {
-        "name": "should include restored host again in the list::SAP system details Deregistration should include restored host again in the list",
-        "score": 0.05001
-      },
-      {
-        "name": "should mark cluster data as sync when the agent starts reporting data again::HANA cluster details Stale data should mark cluster data as sync when the agent starts reporting data again",
-        "score": 0.05001
-      },
-      {
-        "name": "should preserve filters in the upgradable packages view::SUSE Multi-Linux Manager overviews Persistent filters should preserve filters in the upgradable packages view",
-        "score": 0.05001
-      },
-      {
-        "name": "should preserve filters when coming back to activity log view::Activity Log page Filtering should preserve filters when coming back to activity log view",
-        "score": 0.05001
-      },
-      {
-        "name": "should preserve filters when the activity log sidebar entry is clicked from the activity log view::Activity Log page Filtering should preserve filters when the activity log sidebar entry is clicked from the activity log view",
-        "score": 0.05001
-      },
-      {
-        "name": "should fail to login if TOTP code is not given::Users TOTP authentication should fail to login if TOTP code is not given",
-        "score": 0.02501
-      },
-      {
-        "name": "should include restored host again in the list of hosts after restoring it::HANA database details Deregistration should include restored host again in the list of hosts after restoring it",
-        "score": 0.02501
-      },
-      {
-        "name": "should not display eula if analytics is enabled in the profile view::Users Analytics eula should not display eula if analytics is enabled in the profile view",
-        "score": 0.02501
-      },
-      {
-        "name": "should run a checks execution with customized check values::Checks customization Execution with customized check values should run a checks execution with customized check values",
-        "score": 0.02501
-      }
-    ]
-  },
-  {
     "timestamp": "2026-10-17T19:26:02Z",
     "commit": "d9a65e9f7043ebca8c85acd2e6be6ac544112657",
     "run_id": "39061474426",
@@ -4240,5 +4188,16 @@
         "score": 0.02501
       }
     ]
+  },
+  {
+    "timestamp": "2026-12-15T14:24:12Z",
+    "commit": "0b4cff2733adf4b6cea986e763edeaf422318f3b",
+    "run_id": "49562358570",
+    "suite": "Jest — Node 24.13.1",
+    "metrics": {
+      "completed_runs": 50,
+      "failed_runs": 0
+    },
+    "top_flaky_tests": []
   }
 ]
