@@ -27,9 +27,13 @@ const options = [
 
 const getHostLabel = ({ hostname, saptuneStatus }) => {
   const currentlyApplied = get(saptuneStatus, 'applied_solution.id');
-  return currentlyApplied
-    ? `${hostname} - Current solution ${currentlyApplied} (${SAPTUNE_SOLUTION_FAMILY_LABEL[SAPTUNE_SOLUTION_TO_FAMILY[currentlyApplied]]})`
-    : hostname;
+  if (!currentlyApplied) {
+    return hostname;
+  }
+  const family =
+    SAPTUNE_SOLUTION_FAMILY_LABEL[SAPTUNE_SOLUTION_TO_FAMILY[currentlyApplied]];
+  const familySuffix = family ? ` (${family})` : '';
+  return `${hostname} - Current solution ${currentlyApplied}${familySuffix}`;
 };
 
 function SaptuneSolutionBulkOperationModal({

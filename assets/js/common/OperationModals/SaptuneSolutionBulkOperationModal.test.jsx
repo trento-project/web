@@ -29,6 +29,11 @@ const hosts = [
     saptuneStatus: { applied_solution: { id: solution } },
   })),
   {
+    id: 'unknown-solution',
+    hostname: 'unknown-solution-host',
+    saptuneStatus: { applied_solution: { id: 'CUSTOM' } },
+  },
+  {
     id: 'no-solution',
     hostname: 'no-solution-host',
     saptuneStatus: { applied_solution: null },
@@ -66,6 +71,7 @@ describe('SaptuneSolutionBulkOperationModal', () => {
         ({ solution, family }) =>
           `host-${solution} - Current solution ${solution} (${family})`
       ),
+      'unknown-solution-host - Current solution CUSTOM',
       'no-solution-host',
       'no-status-host',
     ]);
