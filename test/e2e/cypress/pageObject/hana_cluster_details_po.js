@@ -50,6 +50,7 @@ const wandaUrl = Cypress.expose('wandaUrl');
 const catalogEndpointAlias = 'catalog';
 const lastExecutionEndpointAlias = 'lastExecution';
 const getChecksEndpointAlias = 'getChecks';
+const checksScheduleUrl = `/api/v1/clusters/${availableHanaCluster.id}/checks/schedule`;
 
 // Selectors
 
@@ -106,6 +107,21 @@ const clusterStateBadge = `${clusterStateLabel} svg`;
 
 const stalenessBannerName =
   /An agent in one of the cluster hosts is not reporting since/;
+
+const checksExecutionsCard =
+  'div:has(> div > h2:contains("Cluster Check Executions"))';
+const checksFrequency = `${checksExecutionsCard} [aria-label="checks-frequency"]`;
+const checksFrequencySource = `${checksExecutionsCard} [aria-label="checks-frequency-source"]`;
+const checksFrequencyEditButton = `${checksExecutionsCard} button:contains("Edit Settings")`;
+const checksFrequencyModal = 'div[id*="headlessui-dialog-panel"]';
+const checksFrequencyValueDropdown = basePage.getSelectControlValue(
+  '[aria-label="checks-frequency-value"]'
+);
+const checksFrequencyUnitDropdown = basePage.getSelectControlValue(
+  '[aria-label="checks-frequency-unit"]'
+);
+const checksFrequencySaveButton = `${checksFrequencyModal} button:contains("Save Settings")`;
+const checksFrequencyResetButton = `${checksFrequencyModal} button:contains("Reset to System Settings")`;
 
 // UI Interactions
 
@@ -180,6 +196,23 @@ export const clickCorosyncTokenTimeoutCheckSettings = () =>
 
 export const expandGroupedResources = () =>
   cy.get(resourcesRowCollapsibleCell).click({ multiple: true });
+
+export const visitAvailableHanaClusterSettings = () =>
+  visit(`${availableHanaCluster.id}/settings`);
+
+export const clickChecksFrequencyEditButton = () =>
+  cy.get(checksFrequencyEditButton).click();
+
+export const selectChecksFrequency = (value, unit) => {
+  basePage.selectFromDropdown(checksFrequencyUnitDropdown, unit);
+  return basePage.selectFromDropdown(checksFrequencyValueDropdown, `${value}`);
+};
+
+export const clickChecksFrequencySaveButton = () =>
+  cy.get(checksFrequencySaveButton).click();
+
+export const clickChecksFrequencyResetButton = () =>
+  cy.get(checksFrequencyResetButton).click();
 
 // UI Validations
 export const checkInputValueIsTheExpected = (value) =>
@@ -582,6 +615,20 @@ export const hanaClusterStaleBannerIsDisplayed = (timeout = 20000) =>
 export const hanaClusterStaleBannerIsNotDisplayed = () =>
   cy.findByRole('alert', { name: stalenessBannerName }).should('not.exist');
 
+export const checksFrequencyIsTheExpected = (frequency, source) => {
+  cy.get(checksFrequency).should('have.text', frequency);
+  return cy.get(checksFrequencySource).should('have.text', source);
+};
+
+export const checksFrequencySettingsModalIsNotDisplayed = () =>
+  cy.get(checksFrequencyModal).should('not.exist');
+
+export const checksFrequencyEditButtonIsEnabled = () =>
+  cy.get(checksFrequencyEditButton).should('be.enabled');
+
+export const checksFrequencyEditButtonIsDisabled = () =>
+  cy.get(checksFrequencyEditButton).should('be.disabled');
+
 // API
 
 export const interceptGetChecks = () =>
@@ -653,6 +700,20 @@ export const startHanaClusterAgentHeartbeat = () =>
 
 export const stopHanaClusterAgentHeartbeat = () =>
   basePage.stopAgentsHeartbeat([availableHanaCluster.hosts[1].id]);
+
+export const apiDeleteChecksSchedule = () =>
+  basePage.apiLogin().then(({ accessToken }) =>
+    cy.request({
+      url: checksScheduleUrl,
+      method: 'DELETE',
+      auth: { bearer: accessToken },
+    })
+  );
+
+export const apiCreateUserWithChecksFrequencyAbility = () =>
+  basePage.apiCreateUserWithAbilities([
+    { name: 'all', resource: 'cluster_checks_frequency' },
+  ]);
 
 // Helpers
 

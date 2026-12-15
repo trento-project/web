@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import * as settingsPage from '../pageObject/settings_po';
+import * as hostDetailsPage from '../pageObject/host_details_po';
 
 describe('Alerting settings from DB', () => {
   before(function () {
@@ -124,5 +125,48 @@ describe('Check executions settings enforced from env', () => {
 
   it('should have an edit button that is disabled', () => {
     settingsPage.checksFrequencyEditButtonIsDisabled();
+  });
+});
+
+describe('Check executions of a host with the system setting from env', () => {
+  const checksFrequencyFromEnv = Cypress.expose('CHECKS_FREQUENCY_FROM_ENV');
+  const systemSettingLabels = { disabled: 'Disabled', '6h': 'Every 6 hours' };
+
+  before(function () {
+    if (!checksFrequencyFromEnv) {
+      // the checks frequency is not set by the environment
+      this.skip();
+    }
+    hostDetailsPage.preloadTestData();
+  });
+
+  beforeEach(() => {
+    hostDetailsPage.apiDeleteChecksSchedule();
+    hostDetailsPage.visitHostSettings();
+  });
+
+  after(() => {
+    if (checksFrequencyFromEnv) hostDetailsPage.apiDeleteChecksSchedule();
+  });
+
+  it('should follow the system setting from env', () => {
+    hostDetailsPage.checksFrequencyIsTheExpected(
+      systemSettingLabels[checksFrequencyFromEnv],
+      '(Uses system setting)'
+    );
+  });
+
+  it('should set an own frequency', () => {
+    hostDetailsPage.clickChecksFrequencyEditButton();
+    if (checksFrequencyFromEnv === 'disabled') {
+      hostDetailsPage.toggleChecksFrequencyEnabled();
+    }
+    hostDetailsPage.selectChecksFrequency(12, 'Hours');
+    hostDetailsPage.clickChecksFrequencySaveButton();
+    hostDetailsPage.checksFrequencySettingsModalIsNotDisplayed();
+    hostDetailsPage.checksFrequencyIsTheExpected(
+      'Every 12 hours',
+      `(Overrides system setting: ${systemSettingLabels[checksFrequencyFromEnv]})`
+    );
   });
 });
