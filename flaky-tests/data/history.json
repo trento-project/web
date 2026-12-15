@@ -1,21 +1,5 @@
 [
   {
-    "timestamp": "2026-10-17T19:26:02Z",
-    "commit": "d9a65e9f7043ebca8c85acd2e6be6ac544112657",
-    "run_id": "39061474426",
-    "suite": "Backend — Elixir 1.19.5-otp-27, OTP 27.3.4.11",
-    "metrics": {
-      "completed_runs": 40,
-      "failed_runs": 2
-    },
-    "top_flaky_tests": [
-      {
-        "name": "Elixir.Trento.Infrastructure.Alerting.AlertingTest::test Alerting the configured recipient about crucial facts with email notifications Notify heartbeat failed filtering out deregistered clusters",
-        "score": 0.2323
-      }
-    ]
-  },
-  {
     "timestamp": "2026-10-17T20:12:23Z",
     "commit": "d9a65e9f7043ebca8c85acd2e6be6ac544112657",
     "run_id": "39063576704",
@@ -4194,6 +4178,17 @@
     "commit": "0b4cff2733adf4b6cea986e763edeaf422318f3b",
     "run_id": "49562358570",
     "suite": "Jest — Node 24.13.1",
+    "metrics": {
+      "completed_runs": 50,
+      "failed_runs": 0
+    },
+    "top_flaky_tests": []
+  },
+  {
+    "timestamp": "2026-12-15T14:24:12Z",
+    "commit": "0b4cff2733adf4b6cea986e763edeaf422318f3b",
+    "run_id": "49562358570",
+    "suite": "Jest — Node 20.20.0",
     "metrics": {
       "completed_runs": 50,
       "failed_runs": 0
