@@ -129,6 +129,31 @@ describe('OperationsButton', () => {
     expect(screen.getByText('Operation 2')).toBeEnabled();
   });
 
+  it('should use the custom isPermitted function of the operation', async () => {
+    const user = userEvent.setup();
+    const abilities = [
+      { name: 'foo', resource: 'resource' },
+      { name: 'bar', resource: 'resource' },
+    ];
+    const isPermitted = jest.fn().mockReturnValue(false);
+
+    render(
+      <OperationsButton
+        operations={[{ ...testOperations[0], isPermitted }, testOperations[1]]}
+        userAbilities={abilities}
+      />
+    );
+
+    await user.click(screen.getByText('Operations'));
+
+    expect(isPermitted).toHaveBeenCalledWith(abilities, [
+      'all:all',
+      'foo:resource',
+    ]);
+    expect(screen.getByText('Operation 1')).toBeDisabled();
+    expect(screen.getByText('Operation 2')).toBeEnabled();
+  });
+
   it('should show a transparent operations button', () => {
     const buttonText = 'test';
     render(
