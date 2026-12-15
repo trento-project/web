@@ -20,6 +20,7 @@ describe('operations', () => {
     ${'unknown'}                    | ${'unknown'}
     ${'saptune_solution_apply'}     | ${'Apply Saptune solution'}
     ${'saptune_solution_change'}    | ${'Change Saptune solution'}
+    ${'saptune_solution'}           | ${'Apply/Change Saptune solution'}
     ${'cluster_maintenance_change'} | ${'Cluster maintenance change'}
     ${'cluster_resource_refresh'}   | ${'Refresh cluster resources'}
     ${'sap_instance_start'}         | ${'SAP instance start'}
@@ -48,6 +49,7 @@ describe('operations', () => {
     ${'sap_instance_stop'}          | ${'Stop SAP instance'}
     ${'saptune_solution_apply'}     | ${'Apply Saptune solution'}
     ${'saptune_solution_change'}    | ${'Change Saptune solution'}
+    ${'saptune_solution'}           | ${'Apply/Change Saptune solution'}
     ${'pacemaker_enable'}           | ${'Enable Pacemaker'}
     ${'pacemaker_disable'}          | ${'Disable Pacemaker'}
     ${'cluster_maintenance_change'} | ${'Maintenance change'}
@@ -89,6 +91,7 @@ describe('operations', () => {
     ${'unknown'}                    | ${'unknown'}
     ${'saptune_solution_apply'}     | ${'host'}
     ${'saptune_solution_change'}    | ${'host'}
+    ${'saptune_solution'}           | ${'host'}
     ${'cluster_maintenance_change'} | ${'cluster'}
     ${'cluster_resource_refresh'}   | ${'cluster'}
     ${'sap_instance_start'}         | ${'application_instance'}

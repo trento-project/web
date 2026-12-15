@@ -12,6 +12,7 @@ export const DATABASE_OPERATION = 'database';
 
 export const SAPTUNE_SOLUTION_APPLY = 'saptune_solution_apply';
 export const SAPTUNE_SOLUTION_CHANGE = 'saptune_solution_change';
+export const SAPTUNE_SOLUTION = 'saptune_solution';
 export const CLUSTER_MAINTENANCE_CHANGE = 'cluster_maintenance_change';
 export const CLUSTER_HOST_START = 'cluster_host_start';
 export const CLUSTER_HOST_STOP = 'cluster_host_stop';
@@ -40,6 +41,7 @@ export const OPERATION_NOT_ALLOWED_DATABASE =
 const OPERATION_LABELS = {
   [SAPTUNE_SOLUTION_APPLY]: 'Apply Saptune solution',
   [SAPTUNE_SOLUTION_CHANGE]: 'Change Saptune solution',
+  [SAPTUNE_SOLUTION]: 'Apply/Change Saptune solution',
   [CLUSTER_HOST_START]: 'Set node online in cluster',
   [CLUSTER_HOST_STOP]: 'Set node offline in cluster',
   [CLUSTER_MAINTENANCE_CHANGE]: 'Cluster maintenance change',
@@ -71,6 +73,7 @@ const OPERATION_TITLES = {
   [SAP_SYSTEM_STOP]: 'Stop SAP system',
   [SAPTUNE_SOLUTION_APPLY]: 'Apply Saptune solution',
   [SAPTUNE_SOLUTION_CHANGE]: 'Change Saptune solution',
+  [SAPTUNE_SOLUTION]: 'Apply/Change Saptune solution',
 };
 
 const OPERATION_INTERNAL_NAMES = {
@@ -94,6 +97,7 @@ const OPERATION_INTERNAL_NAMES = {
 const OPERATION_RESOURCE_TYPES = {
   [SAPTUNE_SOLUTION_APPLY]: HOST_OPERATION,
   [SAPTUNE_SOLUTION_CHANGE]: HOST_OPERATION,
+  [SAPTUNE_SOLUTION]: HOST_OPERATION,
   [CLUSTER_HOST_START]: CLUSTER_HOST_OPERATION,
   [CLUSTER_HOST_STOP]: CLUSTER_HOST_OPERATION,
   [CLUSTER_MAINTENANCE_CHANGE]: CLUSTER_OPERATION,
