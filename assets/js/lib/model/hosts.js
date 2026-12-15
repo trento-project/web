@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: SUSE LLC
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+import { invertBy } from 'lodash';
 import { pipe, getOr, find, some } from 'lodash/fp';
 
 const getUnitFileState = (host, unit) =>
@@ -32,3 +33,24 @@ export const getDefaultHealthDetails = () => {
     software_updates_discovery_health: { value: 'unknown' },
   };
 };
+
+export const SAPTUNE_SOLUTION_FAMILY = {
+  NETWEAVER: 'netweaver',
+  S4HANA: 's4hana',
+};
+
+export const SAPTUNE_SOLUTION_FAMILY_LABEL = {
+  [SAPTUNE_SOLUTION_FAMILY.NETWEAVER]: 'NetWeaver based solution',
+  [SAPTUNE_SOLUTION_FAMILY.S4HANA]: 'S4HANA',
+};
+
+export const SAPTUNE_SOLUTION_TO_FAMILY = {
+  HANA: SAPTUNE_SOLUTION_FAMILY.NETWEAVER,
+  NETWEAVER: SAPTUNE_SOLUTION_FAMILY.NETWEAVER,
+  'NETWEAVER+HANA': SAPTUNE_SOLUTION_FAMILY.NETWEAVER,
+  'S4HANA-DBSERVER': SAPTUNE_SOLUTION_FAMILY.S4HANA,
+  'S4HANA-APPSERVER': SAPTUNE_SOLUTION_FAMILY.S4HANA,
+  'S4HANA-APP+DB': SAPTUNE_SOLUTION_FAMILY.S4HANA,
+};
+
+export const SAPTUNE_SOLUTIONS_BY_FAMILY = invertBy(SAPTUNE_SOLUTION_TO_FAMILY);
