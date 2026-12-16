@@ -77,6 +77,7 @@ jobs:
           author: ${{ steps.import-gpg.outputs.name }} <${{ steps.import-gpg.outputs.email }}>
           branch: chore/bump-chrome
           delete-branch: true
+          labels: backport
           add-paths: ${{ env.CHROME_VERSION_FILE }}
           commit-message: Bump Chrome for Testing to ${{ steps.setup-chrome.outputs.chrome-version }}
           title: Bump Chrome for Testing from ${{ steps.current.outputs.version }} to ${{ steps.setup-chrome.outputs.chrome-version }}
