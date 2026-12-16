@@ -4,34 +4,31 @@
 import React, { useState } from 'react';
 import { find, get, noop } from 'lodash';
 import Select from '@common/Select';
-import {
-  SAPTUNE_SOLUTION_FAMILY,
-  SAPTUNE_SOLUTION_TO_FAMILY,
-  SAPTUNE_SOLUTIONS_BY_FAMILY,
-  SAPTUNE_SOLUTION_FAMILY_LABEL,
-} from '@lib/model/hosts';
+import { SAPTUNE_SOLUTION_FAMILIES } from '@lib/model/hosts';
 import { SAPTUNE_SOLUTION, getOperationTitle } from '@lib/operations';
 import OperationModal from './OperationModal';
 
 const NOT_SELECTED = 'Select a Saptune solution family';
 
-const families = Object.values(SAPTUNE_SOLUTION_FAMILY);
-
 const options = [
   { value: NOT_SELECTED, label: NOT_SELECTED },
-  ...families.map((value) => ({
+  ...Object.entries(SAPTUNE_SOLUTION_FAMILIES).map(([value, { label }]) => ({
     value,
-    label: SAPTUNE_SOLUTION_FAMILY_LABEL[value],
+    label,
   })),
 ];
+
+const findFamilyLabel = (solution) =>
+  Object.values(SAPTUNE_SOLUTION_FAMILIES).find(({ solutions }) =>
+    solutions.includes(solution)
+  )?.label;
 
 const getHostLabel = ({ hostname, saptuneStatus }) => {
   const currentlyApplied = get(saptuneStatus, 'applied_solution.id');
   if (!currentlyApplied) {
     return hostname;
   }
-  const family =
-    SAPTUNE_SOLUTION_FAMILY_LABEL[SAPTUNE_SOLUTION_TO_FAMILY[currentlyApplied]];
+  const family = findFamilyLabel(currentlyApplied);
   const familySuffix = family ? ` (${family})` : '';
   return `${hostname} - Current solution ${currentlyApplied}${familySuffix}`;
 };
@@ -84,12 +81,13 @@ function SaptuneSolutionBulkOperationModal({
           in it:
         </p>
         <ul className="list-disc list-inside">
-          {families.map((family) => (
-            <li key={family}>
-              {SAPTUNE_SOLUTION_FAMILY_LABEL[family]}:{' '}
-              {SAPTUNE_SOLUTIONS_BY_FAMILY[family].join(', ')}
-            </li>
-          ))}
+          {Object.entries(SAPTUNE_SOLUTION_FAMILIES).map(
+            ([family, { label, solutions }]) => (
+              <li key={family}>
+                {label}: {solutions.join(', ')}
+              </li>
+            )
+          )}
         </ul>
       </div>
     </OperationModal>
