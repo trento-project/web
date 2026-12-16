@@ -12,9 +12,10 @@ defmodule Trento.Checks.ChecksExecutionRequest do
 
   @type t :: %__MODULE__{}
 
-  @primary_key {:target_id, :binary_id, autogenerate: false}
+  @primary_key false
   schema "checks_execution_requests" do
-    field :target_type, Ecto.Enum, values: TargetType.values()
+    field :target_id, :binary_id, primary_key: true
+    field :target_type, Ecto.Enum, values: TargetType.values(), primary_key: true
     field :last_requested_at, :utc_datetime_usec
 
     timestamps(type: :utc_datetime_usec)
