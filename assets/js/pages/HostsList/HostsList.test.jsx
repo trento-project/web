@@ -866,7 +866,7 @@ describe('HostsLists component', () => {
       }
     );
 
-    it('should show the forbidden bulk operation errors grouped by host', () => {
+    it('should show the forbidden bulk operation errors grouped by host', async () => {
       const hosts = hostFactory.buildList(2);
       const [host1, host2] = hosts;
       const state = {
@@ -902,7 +902,7 @@ describe('HostsLists component', () => {
         state
       );
 
-      renderWithRouter(StatefulHostsList);
+      await act(async () => renderWithRouter(StatefulHostsList));
 
       const modal = screen.getByRole('dialog');
       expect(
