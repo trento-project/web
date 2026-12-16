@@ -1,16 +1,5 @@
 [
   {
-    "timestamp": "2026-10-17T20:12:23Z",
-    "commit": "d9a65e9f7043ebca8c85acd2e6be6ac544112657",
-    "run_id": "39063576704",
-    "suite": "Jest — Node 24.13.1",
-    "metrics": {
-      "completed_runs": 50,
-      "failed_runs": 0
-    },
-    "top_flaky_tests": []
-  },
-  {
     "timestamp": "2026-10-17T20:13:33Z",
     "commit": "d9a65e9f7043ebca8c85acd2e6be6ac544112657",
     "run_id": "39063576704",
@@ -4194,5 +4183,33 @@
       "failed_runs": 0
     },
     "top_flaky_tests": []
+  },
+  {
+    "timestamp": "2026-12-16T08:27:33Z",
+    "commit": "4fc21a972bdd869b61da87f688c5b70f1c0a1745",
+    "run_id": "49753449036",
+    "suite": "Backend — Elixir 1.19.5-otp-27, OTP 27.3.4.11",
+    "metrics": {
+      "completed_runs": 47,
+      "failed_runs": 4
+    },
+    "top_flaky_tests": [
+      {
+        "name": "Elixir.Trento.Hosts.HostTest::test saptune should update saptune version when status data is empty",
+        "score": 1
+      },
+      {
+        "name": "Elixir.Trento.Infrastructure.Alerting.AlertingTest::test Alerting the configured recipient about crucial facts with email notifications Notify heartbeat failed filtering out deregistered clusters",
+        "score": 0.05001
+      },
+      {
+        "name": "Elixir.Trento.SettingsTest::test Alerting settings from DB successfully updated when called with correct input",
+        "score": 0.05001
+      },
+      {
+        "name": "Elixir.TrentoWeb.AIAssistantChannelTest::test handle_in send_message/3 — error paths while the agent starts emits a generic RUN_ERROR when sagents start_agent_sync fails",
+        "score": 0.02501
+      }
+    ]
   }
 ]
