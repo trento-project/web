@@ -4,7 +4,14 @@
 import * as hanaClusterDetailsPage from '../pageObject/hana_cluster_details_po';
 
 context('HANA cluster details', () => {
-  before(() => hanaClusterDetailsPage.preloadTestData());
+  before(() => {
+    hanaClusterDetailsPage.preloadTestData();
+    // checks execution is only available when wanda runs in demo mode
+    if (Cypress.expose('wanda_mode') === 'demo') {
+      hanaClusterDetailsPage.apiSelectChecks();
+      hanaClusterDetailsPage.apiRequestExecution();
+    }
+  });
 
   describe('HANA cluster details should be consistent with the state of the cluster', () => {
     beforeEach(() => {

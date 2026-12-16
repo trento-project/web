@@ -18,6 +18,9 @@ import {
   availableAngiCluster,
 } from '../fixtures/hana-cluster-details/available_hana_cluster.js';
 
+import { apiRequestChecksExecution } from './clusters_overview_po.js';
+import { firstCheck } from './checks_customization_po.js';
+
 const lastExecution = checksExecutionCompletedFactory.build({
   group_id: availableHanaCluster.id,
   passing_count: 5,
@@ -112,6 +115,12 @@ export const waitForInitialEndpoints = () => {
   basePage.waitForRequest(lastExecutionEndpointAlias);
   return basePage.waitForRequest(catalogEndpointAlias);
 };
+
+export const apiSelectChecks = () =>
+  basePage.apiSelectChecks(availableHanaCluster.id, [firstCheck.id]);
+
+export const apiRequestExecution = () =>
+  apiRequestChecksExecution(availableHanaCluster.id);
 
 export const visitAvailableHanaCluster = (wait = true) =>
   visit(availableHanaCluster.id, wait);
@@ -271,13 +280,19 @@ export const architectureTooltipIsDisplayed = (clusterType) => {
   return cy.get(architectureTypeLabel).should('be.visible');
 };
 
-export const healthTooltipIsDisplayed = () =>
-  cy
-    .get('.rc-tooltip')
+export const healthTooltipIsDisplayed = () => {
+  // checks are executed in the suite setup only when wanda runs in demo mode
+  const checksAssertion =
+    Cypress.expose('wanda_mode') === 'demo' ? 'contain' : 'not.contain';
+  const checksExecutionTimeout = 30000;
+
+  return cy
+    .get('.rc-tooltip', { timeout: checksExecutionTimeout })
     .should('be.visible')
     .and('contain', 'System Replication Status')
     .and('contain', 'Overall SBD Device Health')
-    .and('not.contain', 'Overall Checks Results');
+    .and(checksAssertion, 'Overall Checks Results');
+};
 
 export const expectedReplicationModeIsDisplayed = (clusterType) => {
   const replicationMode = getPropertyFromClusterType(
