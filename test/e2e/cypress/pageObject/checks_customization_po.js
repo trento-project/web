@@ -15,7 +15,7 @@ import { apiRequestChecksExecution } from './clusters_overview_po.js';
 const url = '/clusters';
 
 // Test data
-const firstCheck = catalogCheckFactory.build({
+export const firstCheck = catalogCheckFactory.build({
   id: '00081D',
   description:
     'Corosync is running with max_messages set to the recommended value',
