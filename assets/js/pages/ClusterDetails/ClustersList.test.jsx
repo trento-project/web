@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import React from 'react';
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import '@testing-library/jest-dom';
 import {
@@ -641,7 +641,7 @@ describe('ClustersList component', () => {
       }
     );
 
-    it('should show the forbidden bulk operation errors grouped by cluster', () => {
+    it('should show the forbidden bulk operation errors grouped by cluster', async () => {
       const clusters = clusterFactory.buildList(2);
       const [cluster1, cluster2] = clusters;
       const state = {
@@ -689,7 +689,7 @@ describe('ClustersList component', () => {
         state
       );
 
-      renderWithRouter(StatefulClustersList);
+      await act(async () => renderWithRouter(StatefulClustersList));
 
       const modal = screen.getByRole('dialog');
       expect(

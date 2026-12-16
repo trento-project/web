@@ -32,3 +32,14 @@ export const getDefaultHealthDetails = () => {
     software_updates_discovery_health: { value: 'unknown' },
   };
 };
+
+export const SAPTUNE_SOLUTION_FAMILIES = {
+  netweaver: {
+    label: 'NetWeaver based solution',
+    solutions: ['HANA', 'NETWEAVER', 'NETWEAVER+HANA'],
+  },
+  s4hana: {
+    label: 'S4HANA',
+    solutions: ['S4HANA-DBSERVER', 'S4HANA-APPSERVER', 'S4HANA-APP+DB'],
+  },
+};
