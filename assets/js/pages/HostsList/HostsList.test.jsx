@@ -730,14 +730,14 @@ describe('HostsLists component', () => {
         title: 'Reboot host',
         expectedOperation: HOST_REBOOT,
         expectedParams: {},
-        selectionItemFc: noop,
+        selectionItemFn: noop,
       },
       {
         operation: 'Apply/Change Saptune solution',
         title: 'Apply/Change Saptune solution',
         expectedOperation: SAPTUNE_SOLUTION,
         expectedParams: { solution_family: 'netweaver' },
-        selectionItemFc: async (user) => {
+        selectionItemFn: async (user) => {
           await user.click(
             screen.getByText('Select a Saptune solution family')
           );
@@ -753,7 +753,7 @@ describe('HostsLists component', () => {
         title,
         expectedOperation,
         expectedParams,
-        selectionItemFc,
+        selectionItemFn,
       }) => {
         const user = userEvent.setup();
         const hosts = hostFactory.buildList(3);
@@ -794,7 +794,7 @@ describe('HostsLists component', () => {
         expect(resourceList).toHaveTextContent(hosts[2].hostname);
         expect(resourceList).not.toHaveTextContent(hosts[1].hostname);
 
-        await selectionItemFc(user);
+        await selectionItemFn(user);
         await user.click(
           within(modal).getByRole('button', { name: 'Request' })
         );
