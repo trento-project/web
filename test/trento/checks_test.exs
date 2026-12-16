@@ -255,6 +255,41 @@ defmodule Trento.ChecksTest do
     end
   end
 
+  describe "deleting the stale target settings" do
+    test "should delete the settings of the deregistered and removed targets, keeping the others" do
+      %{id: registered_host_id} = insert(:host)
+      %{id: unchecked_host_id} = insert(:host, selected_checks: [])
+      %{id: deregistered_host_id} = insert(:host, deregistered_at: @now)
+      %{id: registered_cluster_id} = insert(:cluster)
+      %{id: deregistered_cluster_id} = insert(:cluster, deregistered_at: @now)
+
+      for {target_type, target_id} <- [
+            host: registered_host_id,
+            host: unchecked_host_id,
+            host: deregistered_host_id,
+            host: Faker.UUID.v4(),
+            cluster: registered_cluster_id,
+            cluster: deregistered_cluster_id,
+            cluster: Faker.UUID.v4()
+          ] do
+        insert(:checks_target_settings, target_type: target_type, target_id: target_id)
+      end
+
+      assert 4 == Checks.delete_stale_target_settings()
+
+      assert Enum.sort([registered_host_id, unchecked_host_id, registered_cluster_id]) ==
+               TargetSettings |> Repo.all() |> Enum.map(& &1.target_id) |> Enum.sort()
+    end
+
+    test "should keep the settings stored since the clean up started" do
+      %{id: host_id} = insert(:host, deregistered_at: @now)
+      insert(:checks_target_settings, target_type: :host, target_id: host_id, updated_at: @now)
+
+      assert 0 == Checks.delete_stale_target_settings(DateService.Mock)
+      assert [%TargetSettings{target_id: ^host_id}] = Repo.all(TargetSettings)
+    end
+  end
+
   describe "target settings" do
     test "should store, replace and delete the settings of a target" do
       target_id = Faker.UUID.v4()

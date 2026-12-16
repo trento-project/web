@@ -6,7 +6,7 @@ defmodule Trento.Checks do
   Periodic checks executions of the hosts and clusters.
   """
 
-  import Ecto.Query, only: [from: 2, select: 3, where: 3]
+  import Ecto.Query, only: [dynamic: 2, from: 2, select: 3, where: 2, where: 3]
 
   alias Trento.Checks.{ChecksExecutionRequest, Frequency, TargetSettings}
   alias Trento.Clusters
@@ -45,18 +45,30 @@ defmodule Trento.Checks do
   @spec delete_stale_execution_requests(module()) :: non_neg_integer()
   def delete_stale_execution_requests(date_service \\ DateService) do
     started_at = date_service.utc_now()
-    # get_all_hosts() and get_all_clusters() return all non deregistered entries
-    host_ids = Enum.map(Hosts.get_all_hosts(), & &1.id)
-    cluster_ids = Enum.map(Clusters.get_all_clusters(), & &1.id)
 
     {deleted, _} =
-      Repo.delete_all(
-        from r in ChecksExecutionRequest,
-          where:
-            (r.target_type == ^:host and r.target_id not in ^host_ids) or
-              (r.target_type == ^:cluster and r.target_id not in ^cluster_ids),
-          where: r.last_requested_at < ^started_at
-      )
+      ChecksExecutionRequest
+      |> where(^stale_target())
+      |> where([r], r.last_requested_at < ^started_at)
+      |> Repo.delete_all()
+
+    deleted
+  end
+
+  @doc """
+  Deletes the checks frequency settings of the hosts and clusters that are deregistered or
+  removed, and returns how many it deleted. The settings stored since it started are kept,
+  because their target was restored in the meantime.
+  """
+  @spec delete_stale_target_settings(module()) :: non_neg_integer()
+  def delete_stale_target_settings(date_service \\ DateService) do
+    started_at = date_service.utc_now()
+
+    {deleted, _} =
+      TargetSettings
+      |> where(^stale_target())
+      |> where([s], s.updated_at < ^started_at)
+      |> Repo.delete_all()
 
     deleted
   end
@@ -197,4 +209,17 @@ defmodule Trento.Checks do
 
   defp request_checks_execution(:cluster, cluster_id),
     do: Clusters.request_checks_execution(cluster_id)
+
+  # The rows of the hosts and clusters that are deregistered or removed
+  defp stale_target do
+    # get_all_hosts() and get_all_clusters() return all non deregistered entries
+    host_ids = Enum.map(Hosts.get_all_hosts(), & &1.id)
+    cluster_ids = Enum.map(Clusters.get_all_clusters(), & &1.id)
+
+    dynamic(
+      [t],
+      (t.target_type == ^:host and t.target_id not in ^host_ids) or
+        (t.target_type == ^:cluster and t.target_id not in ^cluster_ids)
+    )
+  end
 end
