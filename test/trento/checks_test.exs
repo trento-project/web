@@ -281,6 +281,30 @@ defmodule Trento.ChecksTest do
       assert nil == Checks.get_target_settings(:host, target_id)
     end
 
+    test "should delete the settings of a target only when not changed since the given time" do
+      target_id = Faker.UUID.v4()
+
+      insert(:checks_target_settings,
+        target_type: :host,
+        target_id: target_id,
+        updated_at: ~U[2026-03-02 09:00:00.000000Z]
+      )
+
+      assert :ok =
+               Checks.delete_target_settings(:host, target_id,
+                 changed_before: ~U[2026-03-02 08:00:00.000000Z]
+               )
+
+      refute nil == Checks.get_target_settings(:host, target_id)
+
+      assert :ok =
+               Checks.delete_target_settings(:host, target_id,
+                 changed_before: ~U[2026-03-02 10:00:00.000000Z]
+               )
+
+      assert nil == Checks.get_target_settings(:host, target_id)
+    end
+
     test "should keep the settings of a host and a cluster with the same id apart" do
       target_id = Faker.UUID.v4()
 

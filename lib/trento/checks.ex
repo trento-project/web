@@ -85,13 +85,27 @@ defmodule Trento.Checks do
 
   @doc """
   Deletes the checks frequency settings of a host or cluster, so that it uses the global ones.
+
+  ## Options
+
+    * `:changed_before` - deletes the settings only if they did not change since this time,
+      keeping the ones stored afterwards
   """
-  @spec delete_target_settings(:host | :cluster, String.t()) :: :ok
-  def delete_target_settings(target_type, target_id) do
-    Repo.delete_all(
-      from s in TargetSettings,
-        where: s.target_type == ^target_type and s.target_id == ^target_id
-    )
+  @spec delete_target_settings(:host | :cluster, String.t(), changed_before: DateTime.t()) ::
+          :ok
+  def delete_target_settings(target_type, target_id, opts \\ []) do
+    query =
+      where(TargetSettings, [s], s.target_type == ^target_type and s.target_id == ^target_id)
+
+    # The DELETE itself checks the time, not a read before it. With a read first, settings
+    # saved between the read and the delete would be deleted as well.
+    query =
+      case Keyword.fetch(opts, :changed_before) do
+        {:ok, changed_before} -> where(query, [s], s.updated_at < ^changed_before)
+        :error -> query
+      end
+
+    Repo.delete_all(query)
 
     :ok
   end
