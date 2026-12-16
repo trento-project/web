@@ -62,7 +62,9 @@ defmodule TrentoWeb.PageController do
     end
   end
 
-  defp format_error(%Assent.ServerUnreachableError{} = error), do: Exception.message(error)
+  defp format_error(%Assent.HTTPAdapter.ServerUnreachableError{} = error),
+    do: Exception.message(error)
+
   defp format_error(%module{}), do: inspect(module)
   defp format_error(error), do: inspect(error)
 
