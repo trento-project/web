@@ -8,11 +8,13 @@ defmodule Trento.Checks.ChecksExecutionRequest do
 
   use Ecto.Schema
 
+  require Trento.Checks.Enums.TargetType, as: TargetType
+
   @type t :: %__MODULE__{}
 
   @primary_key {:target_id, :binary_id, autogenerate: false}
   schema "checks_execution_requests" do
-    field :target_type, Ecto.Enum, values: [:host, :cluster]
+    field :target_type, Ecto.Enum, values: TargetType.values()
     field :last_requested_at, :utc_datetime_usec
 
     timestamps(type: :utc_datetime_usec)

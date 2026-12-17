@@ -10,6 +10,8 @@ defmodule Trento.Checks.TargetSettings do
 
   import Ecto.Changeset
 
+  require Trento.Checks.Enums.TargetType, as: TargetType
+
   alias Trento.Checks.Frequency
 
   @type t :: %__MODULE__{}
@@ -17,7 +19,7 @@ defmodule Trento.Checks.TargetSettings do
   @primary_key false
   schema "checks_target_settings" do
     field :target_id, :binary_id, primary_key: true
-    field :target_type, Ecto.Enum, values: [:host, :cluster], primary_key: true
+    field :target_type, Ecto.Enum, values: TargetType.values(), primary_key: true
     field :enabled, :boolean
 
     embeds_one :frequency, Frequency, on_replace: :update

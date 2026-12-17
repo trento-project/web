@@ -9,6 +9,7 @@ defmodule Trento.Checks do
   import Ecto.Query, only: [dynamic: 2, from: 2, select: 3, where: 2, where: 3]
 
   alias Trento.Checks.{ChecksExecutionRequest, Frequency, TargetSettings}
+  alias Trento.Checks.Enums.TargetType
   alias Trento.Clusters
   alias Trento.Clusters.Projections.ClusterReadModel
   alias Trento.Hosts
@@ -30,7 +31,7 @@ defmodule Trento.Checks do
   Nothing is requested while the periodic checks are disabled. A failed request is logged and
   retried at the next call.
   """
-  @spec request_due_executions(:host | :cluster, module()) :: :ok
+  @spec request_due_executions(TargetType.t(), module()) :: :ok
   def request_due_executions(target_type, date_service \\ DateService) do
     {:ok, settings} = Settings.get_checks_frequency_settings()
 
@@ -76,14 +77,14 @@ defmodule Trento.Checks do
   @doc """
   Returns the checks frequency settings of a host or cluster, or nil when it uses the global ones.
   """
-  @spec get_target_settings(:host | :cluster, String.t()) :: TargetSettings.t() | nil
+  @spec get_target_settings(TargetType.t(), String.t()) :: TargetSettings.t() | nil
   def get_target_settings(target_type, target_id),
     do: Repo.get_by(TargetSettings, target_type: target_type, target_id: target_id)
 
   @doc """
   Stores the checks frequency settings of a host or cluster, replacing the previous ones.
   """
-  @spec put_target_settings(:host | :cluster, String.t(), map()) ::
+  @spec put_target_settings(TargetType.t(), String.t(), map()) ::
           {:ok, TargetSettings.t()} | {:error, Ecto.Changeset.t()}
   def put_target_settings(target_type, target_id, attrs) do
     %TargetSettings{target_id: target_id, target_type: target_type}
@@ -103,7 +104,7 @@ defmodule Trento.Checks do
     * `:changed_before` - deletes the settings only if they did not change since this time,
       keeping the ones stored afterwards
   """
-  @spec delete_target_settings(:host | :cluster, String.t(), changed_before: DateTime.t()) ::
+  @spec delete_target_settings(TargetType.t(), String.t(), changed_before: DateTime.t()) ::
           :ok
   def delete_target_settings(target_type, target_id, opts \\ []) do
     query =
