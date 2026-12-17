@@ -14,7 +14,15 @@ const getAdminUsername = () => {
 
 export const isAdmin = (user) => user.username === getAdminUsername();
 
+const toAbilityNames = (userAbilities) =>
+  userAbilities.map(({ name, resource }) => `${name}:${resource}`);
+
 export const isPermitted = (userAbilities, permittedFor) =>
-  userAbilities
-    .map(({ name, resource }) => `${name}:${resource}`)
-    .some((ability) => permittedFor.includes(ability));
+  toAbilityNames(userAbilities).some((ability) =>
+    permittedFor.includes(ability)
+  );
+
+export const isPermittedAll = (userAbilities, permittedFor) => {
+  const abilities = toAbilityNames(userAbilities);
+  return permittedFor.every((ability) => abilities.includes(ability));
+};

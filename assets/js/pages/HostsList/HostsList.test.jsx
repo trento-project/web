@@ -820,6 +820,16 @@ describe('HostsLists component', () => {
         enabled: [],
       },
       {
+        scenario: 'has the operation:all ability',
+        abilities: [{ name: 'operation', resource: 'all' }],
+        enabled: ['Reboot host', 'Apply/Change Saptune solution'],
+      },
+      {
+        scenario: 'has the all:all ability',
+        abilities: [{ name: 'all', resource: 'all' }],
+        enabled: ['Reboot host', 'Apply/Change Saptune solution'],
+      },
+      {
         scenario: 'has the reboot host ability',
         abilities: [{ name: 'reboot', resource: 'host' }],
         enabled: ['Reboot host'],
@@ -831,6 +841,16 @@ describe('HostsLists component', () => {
           { name: 'saptune_solution_change', resource: 'host' },
         ],
         enabled: ['Apply/Change Saptune solution'],
+      },
+      {
+        scenario: 'has only the saptune solution apply host ability',
+        abilities: [{ name: 'saptune_solution_apply', resource: 'host' }],
+        enabled: [],
+      },
+      {
+        scenario: 'has only the saptune solution change host ability',
+        abilities: [{ name: 'saptune_solution_change', resource: 'host' }],
+        enabled: [],
       },
     ])(
       'should disable the operations the user is not authorized for when the user $scenario',

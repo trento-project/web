@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import React from 'react';
-import { isPermitted } from '@lib/model/users';
+import { isPermitted as defaultIsPermitted } from '@lib/model/users';
 
 import Tooltip from '@common/Tooltip';
 
@@ -14,10 +14,13 @@ const DEFAULT_TOOLTIP_MESSAGE = 'You are not authorized for this action';
 // The children element must be of one element.
 // If the coming children is wrapped with a tooltip, the authorization tooltip
 // supersedes the original tooltip in case of unauthorized access.
+// The `isPermitted` function receives the user abilities and the permitted
+// abilities (all:all included), and can be customized to change how they are checked.
 
 function DisabledGuard({
   userAbilities = [],
   permitted = [],
+  isPermitted = defaultIsPermitted,
   withTooltip = true,
   tooltipWrap = false,
   tooltipMessage = DEFAULT_TOOLTIP_MESSAGE,

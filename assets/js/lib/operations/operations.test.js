@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: SUSE LLC
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+import { abilityFactory } from '@lib/test-utils/factories/users';
+
 import {
   buildBulkOperationRequestedMessage,
   getOperationLabel,
@@ -12,6 +14,8 @@ import {
   STORAGE_OPERATION_DISCLAIMER_KEY,
   waiveOperationDisclaimer,
   resetOperationDisclaimer,
+  isOperationPermitted,
+  isOperationPermittedAll,
 } from '.';
 
 describe('operations', () => {
@@ -157,6 +161,56 @@ describe('buildBulkOperationRequestedMessage', () => {
           plural: 'hosts',
         })
       ).toBe(expected);
+    }
+  );
+});
+
+describe('operation permissions', () => {
+  it.each`
+    userAbilities                   | expected
+    ${[]}                           | ${false}
+    ${['baz:qux']}                  | ${false}
+    ${['foo:bar']}                  | ${true}
+    ${['baz:qux', 'bar:baz']}       | ${true}
+    ${['operation:all']}            | ${true}
+    ${['all:all']}                  | ${true}
+    ${['baz:qux', 'operation:all']} | ${true}
+  `(
+    'should check if user with $userAbilities abilities has permissions',
+    ({ userAbilities, expected }) => {
+      const abilities = userAbilities.map((ability) => {
+        const [name, resource] = ability.split(':');
+        return abilityFactory.build({ name, resource });
+      });
+
+      expect(isOperationPermitted(abilities, ['foo:bar', 'bar:baz'])).toBe(
+        expected
+      );
+    }
+  );
+
+  it.each`
+    userAbilities                   | expected
+    ${[]}                           | ${false}
+    ${['baz:qux']}                  | ${false}
+    ${['foo:bar']}                  | ${false}
+    ${['bar:baz']}                  | ${false}
+    ${['baz:qux', 'bar:baz']}       | ${false}
+    ${['foo:bar', 'bar:baz']}       | ${true}
+    ${['operation:all']}            | ${true}
+    ${['all:all']}                  | ${true}
+    ${['baz:qux', 'operation:all']} | ${true}
+  `(
+    'should check if user with $userAbilities abilities has all the permissions',
+    ({ userAbilities, expected }) => {
+      const abilities = userAbilities.map((ability) => {
+        const [name, resource] = ability.split(':');
+        return abilityFactory.build({ name, resource });
+      });
+
+      expect(isOperationPermittedAll(abilities, ['foo:bar', 'bar:baz'])).toBe(
+        expected
+      );
     }
   );
 });

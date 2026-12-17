@@ -7,7 +7,7 @@ import {
   abilityFactory,
 } from '@lib/test-utils/factories/users';
 
-import { isPermitted, isAdmin } from './users';
+import { isPermitted, isPermittedAll, isAdmin } from './users';
 
 describe('users', () => {
   it('should check if a user is admin', () => {
@@ -35,6 +35,29 @@ describe('users', () => {
 
       expect(isPermitted(abilities, permittedFor)).toBe(expectedIsPermitted);
       expect(isPermitted([], permittedFor)).toBe(false);
+    }
+  );
+
+  it.each`
+    permittedFor                         | expectedIsPermittedAll
+    ${['foo:bar']}                       | ${true}
+    ${['foo:bar', 'bar:baz']}            | ${true}
+    ${['bar:baz', 'foo:bar']}            | ${true}
+    ${['foo:bar', 'baz:qux']}            | ${false}
+    ${['baz:qux', 'qux:ber']}            | ${false}
+    ${['foo:bar', 'bar:baz', 'baz:qux']} | ${false}
+  `(
+    'should check if a user has all the permissions',
+    ({ permittedFor, expectedIsPermittedAll }) => {
+      const abilities = [
+        abilityFactory.build({ name: 'foo', resource: 'bar' }),
+        abilityFactory.build({ name: 'bar', resource: 'baz' }),
+      ];
+
+      expect(isPermittedAll(abilities, permittedFor)).toBe(
+        expectedIsPermittedAll
+      );
+      expect(isPermittedAll([], permittedFor)).toBe(false);
     }
   );
 });

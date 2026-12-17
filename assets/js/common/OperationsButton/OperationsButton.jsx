@@ -3,7 +3,7 @@
 
 import React, { useRef, Fragment } from 'react';
 import classNames from 'classnames';
-import { concat, some } from 'lodash';
+import { some } from 'lodash';
 import {
   Menu,
   MenuButton,
@@ -16,6 +16,7 @@ import { EOS_MORE_VERT, EOS_LOADING_ANIMATED } from 'eos-icons-react';
 import Button from '@common/Button';
 import DisabledGuard from '@common/DisabledGuard';
 import Tooltip from '@common/Tooltip';
+import { isOperationPermitted } from '@lib/operations';
 
 // The custom component is required to wrap in the DisabledGuard component
 // and pass the disabled value to the child
@@ -88,12 +89,20 @@ function OperationsButton({
         className="rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 px-3 py-3 focus:outline-none"
       >
         {operations.map(
-          ({ value, running, disabled: itemDisabled, permitted, onClick }) => (
+          ({
+            value,
+            running,
+            disabled: itemDisabled,
+            permitted,
+            isPermitted = isOperationPermitted,
+            onClick,
+          }) => (
             <Fragment key={value}>
               <MenuItem>
                 <DisabledGuard
                   userAbilities={userAbilities}
-                  permitted={concat(permitted, 'operation:all')}
+                  permitted={permitted}
+                  isPermitted={isPermitted}
                   tooltipWrap
                 >
                   <CustomMenuButton
