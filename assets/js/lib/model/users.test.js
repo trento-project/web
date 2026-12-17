@@ -39,7 +39,7 @@ describe('users', () => {
   );
 
   it.each`
-    permittedFor                         | expectedIsPermitted
+    permittedFor                         | expectedIsPermittedAll
     ${['foo:bar']}                       | ${true}
     ${['foo:bar', 'bar:baz']}            | ${true}
     ${['bar:baz', 'foo:bar']}            | ${true}
@@ -48,13 +48,15 @@ describe('users', () => {
     ${['foo:bar', 'bar:baz', 'baz:qux']} | ${false}
   `(
     'should check if a user has all the permissions',
-    ({ permittedFor, expectedIsPermitted }) => {
+    ({ permittedFor, expectedIsPermittedAll }) => {
       const abilities = [
         abilityFactory.build({ name: 'foo', resource: 'bar' }),
         abilityFactory.build({ name: 'bar', resource: 'baz' }),
       ];
 
-      expect(isPermittedAll(abilities, permittedFor)).toBe(expectedIsPermitted);
+      expect(isPermittedAll(abilities, permittedFor)).toBe(
+        expectedIsPermittedAll
+      );
       expect(isPermittedAll([], permittedFor)).toBe(false);
     }
   );

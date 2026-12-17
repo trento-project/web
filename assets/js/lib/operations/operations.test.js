@@ -2,12 +2,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import { abilityFactory } from '@lib/test-utils/factories/users';
-import { isPermittedAll } from '@lib/model/users';
 
 import {
   buildBulkOperationRequestedMessage,
-  createOperationPermission,
-  isOperationPermitted,
   getOperationLabel,
   getOperationInternalName,
   getOperationResourceType,
@@ -17,6 +14,8 @@ import {
   STORAGE_OPERATION_DISCLAIMER_KEY,
   waiveOperationDisclaimer,
   resetOperationDisclaimer,
+  isOperationPermitted,
+  isOperationPermittedAll,
 } from '.';
 
 describe('operations', () => {
@@ -166,7 +165,7 @@ describe('buildBulkOperationRequestedMessage', () => {
   );
 });
 
-describe('isOperationPermitted', () => {
+describe('operation permissions', () => {
   it.each`
     userAbilities                   | expected
     ${[]}                           | ${false}
@@ -177,7 +176,7 @@ describe('isOperationPermitted', () => {
     ${['all:all']}                  | ${true}
     ${['baz:qux', 'operation:all']} | ${true}
   `(
-    'should check the abilities $userAbilities',
+    'should check if user with $userAbilities abilities has permissions',
     ({ userAbilities, expected }) => {
       const abilities = userAbilities.map((ability) => {
         const [name, resource] = ability.split(':');
@@ -189,67 +188,29 @@ describe('isOperationPermitted', () => {
       );
     }
   );
-});
 
-describe('createOperationPermission', () => {
-  const abilities = abilityFactory.buildList(1, {
-    name: 'foo',
-    resource: 'bar',
-  });
+  it.each`
+    userAbilities                   | expected
+    ${[]}                           | ${false}
+    ${['baz:qux']}                  | ${false}
+    ${['foo:bar']}                  | ${false}
+    ${['bar:baz']}                  | ${false}
+    ${['baz:qux', 'bar:baz']}       | ${false}
+    ${['foo:bar', 'bar:baz']}       | ${true}
+    ${['operation:all']}            | ${true}
+    ${['all:all']}                  | ${true}
+    ${['baz:qux', 'operation:all']} | ${true}
+  `(
+    'should check if user with $userAbilities abilities has all the permissions',
+    ({ userAbilities, expected }) => {
+      const abilities = userAbilities.map((ability) => {
+        const [name, resource] = ability.split(':');
+        return abilityFactory.build({ name, resource });
+      });
 
-  it('should use the custom check with the permitted abilities', () => {
-    const check = jest.fn().mockReturnValue(true);
-
-    expect(
-      createOperationPermission(check)(abilities, ['foo:bar', 'bar:baz'])
-    ).toBeTruthy();
-    expect(check).toHaveBeenCalledWith(abilities, ['foo:bar', 'bar:baz']);
-  });
-
-  it('should return the custom check result', () => {
-    expect(
-      createOperationPermission(() => false)(abilities, ['foo:bar'])
-    ).toBeFalsy();
-  });
-
-  it('should not forward all:all and operation:all to the custom check', () => {
-    const check = jest.fn().mockReturnValue(false);
-
-    createOperationPermission(check)(abilities, [
-      'all:all',
-      'foo:bar',
-      'operation:all',
-    ]);
-
-    expect(check).toHaveBeenCalledWith(abilities, ['foo:bar']);
-  });
-
-  it.each(['all:all', 'operation:all'])(
-    'should permit with %s without calling the custom check',
-    (ability) => {
-      const check = jest.fn().mockReturnValue(false);
-      const [name, resource] = ability.split(':');
-
-      expect(
-        createOperationPermission(check)(
-          abilityFactory.buildList(1, { name, resource }),
-          ['foo:bar']
-        )
-      ).toBeTruthy();
-      expect(check).not.toHaveBeenCalled();
+      expect(isOperationPermittedAll(abilities, ['foo:bar', 'bar:baz'])).toBe(
+        expected
+      );
     }
   );
-
-  it('should require all the permitted abilities with isPermittedAll', () => {
-    const isPermitted = createOperationPermission(isPermittedAll);
-    const permitted = ['foo:bar', 'bar:baz'];
-
-    expect(isPermitted(abilities, permitted)).toBeFalsy();
-    expect(
-      isPermitted(
-        [...abilities, abilityFactory.build({ name: 'bar', resource: 'baz' })],
-        permitted
-      )
-    ).toBeTruthy();
-  });
 });

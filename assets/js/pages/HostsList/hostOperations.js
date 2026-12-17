@@ -1,11 +1,10 @@
 // SPDX-FileCopyrightText: SUSE LLC
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-import { isPermittedAll } from '@lib/model/users';
 import {
   HOST_REBOOT,
   SAPTUNE_SOLUTION,
-  createOperationPermission,
+  isOperationPermittedAll,
 } from '@lib/operations';
 
 export const getHostsBulkOperations = (onOperationSelected) => [
@@ -21,7 +20,7 @@ export const getHostsBulkOperations = (onOperationSelected) => [
     running: false,
     disabled: false,
     permitted: ['saptune_solution_apply:host', 'saptune_solution_change:host'],
-    isPermitted: createOperationPermission(isPermittedAll),
+    isPermitted: isOperationPermittedAll,
     onClick: () => onOperationSelected(SAPTUNE_SOLUTION, {}),
   },
 ];

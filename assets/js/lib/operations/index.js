@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import { get, without } from 'lodash';
-import { isPermitted } from '@lib/model/users';
+import { isPermitted, isPermittedAll } from '@lib/model/users';
 
 export const HOST_OPERATION = 'host';
 export const CLUSTER_OPERATION = 'cluster';
@@ -171,10 +171,12 @@ const OPERATION_ALL_PERMITTED = ['all:all', 'operation:all'];
 
 // Builds an operation permission function. all:all and operation:all always
 // permit the operation, any other permitted ability is evaluated by `check`.
-export const createOperationPermission =
+const createOperationPermission =
   (check = isPermitted) =>
   (userAbilities, permitted) =>
     isPermitted(userAbilities, OPERATION_ALL_PERMITTED) ||
     check(userAbilities, without(permitted, ...OPERATION_ALL_PERMITTED));
 
 export const isOperationPermitted = createOperationPermission();
+export const isOperationPermittedAll =
+  createOperationPermission(isPermittedAll);
