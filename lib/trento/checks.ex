@@ -167,7 +167,6 @@ defmodule Trento.Checks do
   @spec due_at(%{enabled: boolean(), frequency: Frequency.t() | nil}, DateTime.t() | nil) ::
           DateTime.t() | :now | nil
   def due_at(%{enabled: false}, _last_requested_at), do: nil
-  def due_at(%{frequency: nil}, _last_requested_at), do: nil
   def due_at(_effective, nil), do: :now
 
   def due_at(%{frequency: frequency}, last_requested_at),
