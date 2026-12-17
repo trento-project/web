@@ -21,6 +21,10 @@ defmodule Trento.Checks do
 
   require Logger
 
+  @type effective_settings ::
+          %{enabled: true, frequency: Frequency.t()}
+          | %{enabled: false, frequency: Frequency.t() | nil}
+
   @doc """
   Requests a checks execution for the registered hosts, or checkable clusters, with selected
   checks that are due by their effective settings: their own, or else the global ones. A
@@ -148,10 +152,8 @@ defmodule Trento.Checks do
   @doc """
   The settings in use for a target: its own, or else the global ones.
   """
-  @spec effective_settings(TargetSettings.t() | nil, ChecksFrequencySettings.t()) :: %{
-          enabled: boolean(),
-          frequency: Frequency.t() | nil
-        }
+  @spec effective_settings(TargetSettings.t() | nil, ChecksFrequencySettings.t()) ::
+          effective_settings()
   def effective_settings(%TargetSettings{enabled: enabled, frequency: frequency}, _global),
     do: %{enabled: enabled, frequency: frequency}
 
@@ -164,8 +166,7 @@ defmodule Trento.Checks do
   not run periodically, :now when the target was never requested. Counting from the minute
   keeps the cadence of a target requested late in that minute.
   """
-  @spec due_at(%{enabled: boolean(), frequency: Frequency.t() | nil}, DateTime.t() | nil) ::
-          DateTime.t() | :now | nil
+  @spec due_at(effective_settings(), DateTime.t() | nil) :: DateTime.t() | :now | nil
   def due_at(%{enabled: false}, _last_requested_at), do: nil
   def due_at(_effective, nil), do: :now
 
