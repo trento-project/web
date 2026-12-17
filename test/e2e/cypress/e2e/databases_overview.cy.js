@@ -5,6 +5,8 @@ import * as databasesOverviewPage from '../pageObject/databases_overview_po';
 
 context('Databases Overview', () => {
   before(() => {
+    databasesOverviewPage.stopAgentsHeartbeat();
+    databasesOverviewPage.waitForHeartbeatsExpired();
     databasesOverviewPage.preloadTestData();
     databasesOverviewPage.visit();
     databasesOverviewPage.validateUrl('/databases');
