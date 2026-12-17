@@ -32,18 +32,17 @@ defmodule Trento.Checks do
   ago. Targets whose effective settings are disabled are skipped. A failed request is logged
   and retried at the next call.
 
-  The due decision uses the later of two minutes: the minute of `scheduled_at`, the time the
-  job was scheduled for, which is when `next_execution_at/2` expects the jobs to run, and the
-  minute the job starts. Oban stamps `scheduled_at` with the database clock when it inserts a
-  cron job, but the job starts once the app clock reached the minute that Oban cron matched,
-  so the start minute keeps the decision on the app clock. So neither the database clock nor a
-  job that starts late requests the checks before the next execution shown to the users, and a
-  late job still requests the checks that became due while it waited.
+  The due decision uses the minute the job starts, on the app clock. A job starts once the app
+  clock reached the minute that Oban cron matched, so it does not request the checks before
+  the next execution shown to the users, and a job that starts late still requests the checks
+  that became due while it waited. The `scheduled_at` of the job is not used: Oban stamps it
+  with the database clock, and a database clock ahead of the app would request the checks
+  early.
   """
-  @spec request_due_executions(TargetType.t(), DateTime.t(), module()) :: :ok
-  def request_due_executions(target_type, scheduled_at, date_service \\ DateService) do
+  @spec request_due_executions(TargetType.t(), module()) :: :ok
+  def request_due_executions(target_type, date_service \\ DateService) do
     {:ok, global} = Settings.get_checks_frequency_settings()
-    tick = Enum.max([full_minute(scheduled_at), full_minute(date_service.utc_now())], DateTime)
+    tick = full_minute(date_service.utc_now())
 
     target_type
     |> candidates(global.enabled)

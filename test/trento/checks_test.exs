@@ -87,7 +87,7 @@ defmodule Trento.ChecksTest do
         expect(Messaging, :publish, fn _, _, _ -> {:error, :boom} end)
 
         capture_log(fn ->
-          assert :ok = Checks.request_due_executions(@target_type, @now, DateService.Mock)
+          assert :ok = Checks.request_due_executions(@target_type, DateService.Mock)
         end)
 
         refute_receive {:checks_execution_requested, _, ^target_id, _}
@@ -231,7 +231,7 @@ defmodule Trento.ChecksTest do
                Repo.get!(ChecksExecutionRequest, host_id)
     end
 
-    test "should decide at the minute of its job, also when the job is stamped later in it" do
+    test "should decide at the minute it starts, also late in that minute" do
       %{id: host_id} = insert(:host)
 
       insert(:checks_execution_request,
@@ -245,13 +245,15 @@ defmodule Trento.ChecksTest do
                |> Checks.due_at(~U[2026-03-02 10:00:40.000000Z])
                |> Checks.next_execution_at(~U[2026-03-02 10:03:00.000000Z])
 
-      # Due at 10:05:10: a job of 10:05 stamped 40 seconds after its minute, like one not
-      # inserted by Oban cron
-      assert_requested(:host, [], ~U[2026-03-02 10:05:40.000000Z])
-      assert_requested(:host, [host_id], ~U[2026-03-02 10:06:00.000000Z])
+      # Due at 10:05:10: the job of 10:05 starts 40 seconds after its minute
+      stub(DateService.Mock, :utc_now, fn -> ~U[2026-03-02 10:05:40.000000Z] end)
+      assert_requested(:host, [])
+
+      stub(DateService.Mock, :utc_now, fn -> ~U[2026-03-02 10:06:00.000000Z] end)
+      assert_requested(:host, [host_id])
     end
 
-    test "should decide at the minute of its job, so that a late job does not run before the next execution" do
+    test "should decide at the minute it starts, so that a late job does not run before the next execution" do
       %{id: host_id} = insert(:host)
 
       insert(:checks_execution_request,
@@ -265,12 +267,12 @@ defmodule Trento.ChecksTest do
                |> Checks.due_at(~U[2026-03-02 10:00:30.005000Z])
                |> Checks.next_execution_at(~U[2026-03-02 10:03:00.000000Z])
 
-      # Due at 10:05:00.005: the job of 10:05 is scheduled a few milliseconds later, and starts late
+      # Due at 10:05:00.005: the job of 10:05 starts late in its minute
       stub(DateService.Mock, :utc_now, fn -> ~U[2026-03-02 10:05:20.000000Z] end)
-      assert_requested(:host, [], ~U[2026-03-02 10:05:00.012000Z])
+      assert_requested(:host, [])
 
       stub(DateService.Mock, :utc_now, fn -> ~U[2026-03-02 10:06:01.000000Z] end)
-      assert_requested(:host, [host_id], ~U[2026-03-02 10:06:00.012000Z])
+      assert_requested(:host, [host_id])
     end
 
     test "should decide at the minute it starts, when its job starts after its minute" do
@@ -290,7 +292,7 @@ defmodule Trento.ChecksTest do
       # Due at 10:05:10: the job of 10:05 starts at 10:06:20, after the job of 10:06 was skipped
       # as a duplicate of it
       stub(DateService.Mock, :utc_now, fn -> ~U[2026-03-02 10:06:20.000000Z] end)
-      assert_requested(:host, [host_id], ~U[2026-03-02 10:05:00.000000Z])
+      assert_requested(:host, [host_id])
     end
 
     test "should request only the targets of the given type" do
@@ -409,7 +411,7 @@ defmodule Trento.ChecksTest do
 
       log =
         capture_log([level: :error], fn ->
-          assert :ok = Checks.request_due_executions(:host, @now, DateService.Mock)
+          assert :ok = Checks.request_due_executions(:host, DateService.Mock)
         end)
 
       for host_id <- [never_requested_id, requested_id] do
@@ -655,9 +657,9 @@ defmodule Trento.ChecksTest do
     cluster
   end
 
-  # Requests the due executions of the given type, for a job scheduled at the given time,
-  # expecting one request for each of the given targets only
-  defp assert_requested(target_type, expected_target_ids, scheduled_at \\ @now) do
+  # Requests the due executions of the given type, for a job that starts at the time of the
+  # DateService stub, expecting one request for each of the given targets only
+  defp assert_requested(target_type, expected_target_ids) do
     test_pid = self()
 
     expect(Messaging, :publish, length(expected_target_ids), fn Publisher,
@@ -670,7 +672,7 @@ defmodule Trento.ChecksTest do
       :ok
     end)
 
-    assert :ok = Checks.request_due_executions(target_type, scheduled_at, DateService.Mock)
+    assert :ok = Checks.request_due_executions(target_type, DateService.Mock)
 
     assert Enum.sort(expected_target_ids) == Enum.sort(requested_target_ids([]))
   end

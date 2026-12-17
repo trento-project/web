@@ -9,8 +9,8 @@ defmodule Trento.Infrastructure.Jobs.ClustersChecksExecutionJob do
   use Oban.Worker, max_attempts: 1, unique: [period: :infinity, states: :incomplete]
 
   @impl Oban.Worker
-  def perform(%Oban.Job{scheduled_at: scheduled_at}) do
-    Trento.Checks.request_due_executions(:cluster, scheduled_at)
+  def perform(%Oban.Job{}) do
+    Trento.Checks.request_due_executions(:cluster)
 
     :ok
   end
