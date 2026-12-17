@@ -1,25 +1,5 @@
 [
   {
-    "timestamp": "2026-10-19T21:34:15Z",
-    "commit": "d48baf6dfd20e151242971c76990cd795102fa91",
-    "run_id": "39327302393",
-    "suite": "Backend — Elixir 1.19.5-otp-27, OTP 27.3.4.11",
-    "metrics": {
-      "completed_runs": 43,
-      "failed_runs": 1
-    },
-    "top_flaky_tests": [
-      {
-        "name": "Elixir.Trento.ClustersTest::test checks execution with wanda adapter should request checks execution for all relevant registered clusters",
-        "score": 0.02501
-      },
-      {
-        "name": "Elixir.TrentoWeb.V1.ProfileControllerTest::test should confirm a totp enrollment if totp is valid for the enrollment",
-        "score": 0.02501
-      }
-    ]
-  },
-  {
     "timestamp": "2026-10-19T22:14:07Z",
     "commit": "d48baf6dfd20e151242971c76990cd795102fa91",
     "run_id": "39329766177",
@@ -4156,6 +4136,26 @@
       {
         "name": "should not display eula if analytics is enabled in the profile view::Users Analytics eula should not display eula if analytics is enabled in the profile view",
         "score": 0.05001
+      }
+    ]
+  },
+  {
+    "timestamp": "2026-12-17T21:57:16Z",
+    "commit": "3f395dcf49ff5598ee83e94974a3fd58693b8f7f",
+    "run_id": "50167332674",
+    "suite": "Backend — Elixir 1.19.5-otp-27, OTP 27.3.4.11",
+    "metrics": {
+      "completed_runs": 39,
+      "failed_runs": 2
+    },
+    "top_flaky_tests": [
+      {
+        "name": "Elixir.Trento.SettingsTest::test Alerting settings from DB successfully updated when called with correct input",
+        "score": 0.02501
+      },
+      {
+        "name": "Elixir.Trento.SoftwareUpdates.SettingsTest::test getting related patches for some packages should return an aggregated list of packages and related patches",
+        "score": 0.02501
       }
     ]
   }
