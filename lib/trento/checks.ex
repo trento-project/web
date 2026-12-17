@@ -21,16 +21,12 @@ defmodule Trento.Checks do
 
   require Logger
 
-  # A request is stored some seconds after the minute of its job. Without a tolerance,
-  # every 5 minutes could turn into every 6 minutes.
-  @due_tolerance_seconds 30
-
   @doc """
   Requests a checks execution for the registered hosts, or checkable clusters, with selected
   checks that are due by their effective settings: their own, or else the global ones. A
-  target is due when it was never requested or was last requested at least one frequency
-  ago. Targets whose effective settings are disabled are skipped. A failed request is logged
-  and retried at the next call.
+  target is due when it was never requested or one frequency passed since the minute of its
+  last request. Targets whose effective settings are disabled are skipped. A failed request
+  is logged and retried at the next call.
 
   The due decision uses the minute the job starts, on the app clock. A job starts once the app
   clock reached the minute that Oban cron matched, so it does not request the checks before
@@ -164,8 +160,9 @@ defmodule Trento.Checks do
 
   @doc """
   When the checks of a target are due, given its effective settings and the time of its
-  last periodic request: nil when they do not run periodically, :now when the target was
-  never requested.
+  last periodic request: one frequency after the minute of that request, nil when they do
+  not run periodically, :now when the target was never requested. Counting from the minute
+  keeps the cadence of a target requested late in that minute.
   """
   @spec due_at(%{enabled: boolean(), frequency: Frequency.t() | nil}, DateTime.t() | nil) ::
           DateTime.t() | :now | nil
@@ -174,11 +171,7 @@ defmodule Trento.Checks do
   def due_at(_effective, nil), do: :now
 
   def due_at(%{frequency: frequency}, last_requested_at),
-    do:
-      DateTime.add(
-        last_requested_at,
-        Frequency.to_minutes(frequency) * 60 - @due_tolerance_seconds
-      )
+    do: DateTime.add(full_minute(last_requested_at), Frequency.to_minutes(frequency), :minute)
 
   @doc """
   Whether the checks are due at the given time.

@@ -231,7 +231,7 @@ defmodule Trento.ChecksTest do
                Repo.get!(ChecksExecutionRequest, host_id)
     end
 
-    test "should decide at the minute it starts, also late in that minute" do
+    test "should keep the cadence when a job starts late in its minute" do
       %{id: host_id} = insert(:host)
 
       insert(:checks_execution_request,
@@ -240,38 +240,36 @@ defmodule Trento.ChecksTest do
         last_requested_at: ~U[2026-03-02 10:00:40.000000Z]
       )
 
-      assert ~U[2026-03-02 10:06:00.000000Z] ==
+      assert ~U[2026-03-02 10:05:00.000000Z] ==
                %{enabled: true, frequency: %Frequency{value: 5, unit: :minute}}
                |> Checks.due_at(~U[2026-03-02 10:00:40.000000Z])
                |> Checks.next_execution_at(~U[2026-03-02 10:03:00.000000Z])
 
-      # Due at 10:05:10: the job of 10:05 starts 40 seconds after its minute
+      # Requested by the job of 10:00, 40 seconds after its minute: the job of 10:05 starts
+      # 40 seconds after its minute too
       stub(DateService.Mock, :utc_now, fn -> ~U[2026-03-02 10:05:40.000000Z] end)
-      assert_requested(:host, [])
-
-      stub(DateService.Mock, :utc_now, fn -> ~U[2026-03-02 10:06:00.000000Z] end)
       assert_requested(:host, [host_id])
     end
 
-    test "should decide at the minute it starts, so that a late job does not run before the next execution" do
+    test "should not request the checks before the next execution shown" do
       %{id: host_id} = insert(:host)
 
       insert(:checks_execution_request,
         target_type: :host,
         target_id: host_id,
-        last_requested_at: ~U[2026-03-02 10:00:30.005000Z]
+        last_requested_at: ~U[2026-03-02 10:00:59.995000Z]
       )
 
-      assert ~U[2026-03-02 10:06:00.000000Z] ==
+      assert ~U[2026-03-02 10:05:00.000000Z] ==
                %{enabled: true, frequency: %Frequency{value: 5, unit: :minute}}
-               |> Checks.due_at(~U[2026-03-02 10:00:30.005000Z])
+               |> Checks.due_at(~U[2026-03-02 10:00:59.995000Z])
                |> Checks.next_execution_at(~U[2026-03-02 10:03:00.000000Z])
 
-      # Due at 10:05:00.005: the job of 10:05 starts late in its minute
-      stub(DateService.Mock, :utc_now, fn -> ~U[2026-03-02 10:05:20.000000Z] end)
+      # The job of 10:04 starts late in its minute
+      stub(DateService.Mock, :utc_now, fn -> ~U[2026-03-02 10:04:59.000000Z] end)
       assert_requested(:host, [])
 
-      stub(DateService.Mock, :utc_now, fn -> ~U[2026-03-02 10:06:01.000000Z] end)
+      stub(DateService.Mock, :utc_now, fn -> ~U[2026-03-02 10:05:00.010000Z] end)
       assert_requested(:host, [host_id])
     end
 
@@ -284,12 +282,12 @@ defmodule Trento.ChecksTest do
         last_requested_at: ~U[2026-03-02 10:00:40.000000Z]
       )
 
-      assert ~U[2026-03-02 10:06:00.000000Z] ==
+      assert ~U[2026-03-02 10:05:00.000000Z] ==
                %{enabled: true, frequency: %Frequency{value: 5, unit: :minute}}
                |> Checks.due_at(~U[2026-03-02 10:00:40.000000Z])
                |> Checks.next_execution_at(~U[2026-03-02 10:03:00.000000Z])
 
-      # Due at 10:05:10: the job of 10:05 starts at 10:06:20, after the job of 10:06 was skipped
+      # Due at 10:05: the job of 10:05 starts at 10:06:20, after the job of 10:06 was skipped
       # as a duplicate of it
       stub(DateService.Mock, :utc_now, fn -> ~U[2026-03-02 10:06:20.000000Z] end)
       assert_requested(:host, [host_id])
@@ -327,16 +325,15 @@ defmodule Trento.ChecksTest do
       assert_requested(:cluster, cluster_ids)
     end
 
-    for {frequency, due_after_seconds} <- [
-          # 5 minutes less 30 seconds
-          {%Frequency{value: 5, unit: :minute}, 270},
-          # 6 hours less 30 seconds
-          {%Frequency{value: 6, unit: :hour}, 21_570}
+    for {frequency, frequency_seconds} <- [
+          {%Frequency{value: 5, unit: :minute}, 300},
+          {%Frequency{value: 6, unit: :hour}, 21_600}
         ] do
       @frequency frequency
-      @due_after_seconds due_after_seconds
+      # The end of the minute one frequency ago
+      @due_after_seconds frequency_seconds - 59
 
-      test "should request the targets due at #{frequency.value} #{frequency.unit}s, up to 30 seconds early" do
+      test "should request the targets last requested in the minute #{frequency.value} #{frequency.unit}s ago" do
         insert(:checks_frequency_settings, frequency: @frequency)
 
         %{id: due_id} = insert(:host)
@@ -512,7 +509,7 @@ defmodule Trento.ChecksTest do
            nil, ~U[2026-03-02 10:00:00.000000Z], false, nil},
           {"never requested", @five_minutes, nil, ~U[2026-03-02 10:00:20.000000Z], true,
            ~U[2026-03-02 10:01:00.000000Z]},
-          {"299.993 seconds elapsed, due thanks to the tolerance", @five_minutes,
+          {"one frequency after the minute of the last request", @five_minutes,
            ~U[2026-03-02 10:00:00.312000Z], ~U[2026-03-02 10:05:00.305000Z], true,
            ~U[2026-03-02 10:06:00.000000Z]},
           {"not yet due", @five_minutes, ~U[2026-03-02 10:00:00.312000Z],
@@ -520,6 +517,9 @@ defmodule Trento.ChecksTest do
           {"a run late in the minute, due earlier in that minute", @five_minutes,
            ~U[2026-03-02 10:00:40.000000Z], ~U[2026-03-02 10:05:40.000000Z], true,
            ~U[2026-03-02 10:06:00.000000Z]},
+          {"a request late in its minute, planned one frequency after that minute", @five_minutes,
+           ~U[2026-03-02 10:00:40.000000Z], ~U[2026-03-02 10:03:00.000000Z], false,
+           ~U[2026-03-02 10:05:00.000000Z]},
           {"never requested, now on a full minute", @five_minutes, nil,
            ~U[2026-03-02 10:00:00.000000Z], true, ~U[2026-03-02 10:00:00.000000Z]},
           {"hours", %{enabled: true, frequency: %Frequency{value: 6, unit: :hour}},
