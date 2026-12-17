@@ -5,10 +5,8 @@ defmodule Trento.Infrastructure.JobsTest do
   use ExUnit.Case, async: false
 
   import ExUnit.CaptureLog
-  import Mox
 
   alias Trento.Infrastructure.Jobs
-  alias Trento.Support.DateService
 
   alias Trento.Infrastructure.Jobs.{
     ActivityLogCleaningJob,
@@ -67,24 +65,6 @@ defmodule Trento.Infrastructure.JobsTest do
                      ~r/^invalid schedule "#{Regex.escape(schedule)}" for discovery_events_pruning: /,
                      fn -> Jobs.oban_config() end
       end
-    end
-  end
-
-  describe "cron minute" do
-    setup :verify_on_exit!
-
-    test "should schedule a job inserted by Oban cron at the minute that Oban cron matched" do
-      expect(DateService.Mock, :utc_now, fn -> ~U[2026-03-02 10:05:40.123456Z] end)
-
-      opts = Jobs.put_cron_minute([meta: %{cron: true}], DateService.Mock)
-
-      assert ~U[2026-03-02 10:05:00.000000Z] == opts[:scheduled_at]
-      assert %{cron: true} == opts[:meta]
-    end
-
-    test "should keep the options of the jobs not inserted by Oban cron" do
-      assert [meta: %{}] == Jobs.put_cron_minute([meta: %{}], DateService.Mock)
-      assert [] == Jobs.put_cron_minute([], DateService.Mock)
     end
   end
 

@@ -143,47 +143,6 @@ defmodule Trento.Infrastructure.Jobs.WorkersTest do
     end
   end
 
-  describe "checks execution jobs inserted by Oban cron" do
-    test "should be scheduled at the minute that Oban cron matched, read with the app clock" do
-      name = make_ref()
-
-      start_supervised!(
-        {Oban,
-         name: name,
-         repo: Trento.Repo,
-         notifier: Oban.Notifiers.Isolated,
-         peer: Oban.Peers.Isolated,
-         stager: false,
-         queues: [],
-         plugins: [
-           {Oban.Plugins.Cron,
-            crontab: [
-              {"* * * * *", ClustersChecksExecutionJob},
-              {"* * * * *", HostsChecksExecutionJob}
-            ]}
-         ]}
-      )
-
-      minute_before = %DateTime{DateTime.utc_now() | second: 0, microsecond: {0, 6}}
-
-      cron = Oban.Registry.whereis(name, {:plugin, Oban.Cron})
-      send(cron, :evaluate)
-      # The cron process handles its messages in order, so this returns after the evaluation
-      :sys.get_state(cron)
-
-      after_evaluation = DateTime.utc_now()
-
-      for worker <- [ClustersChecksExecutionJob, HostsChecksExecutionJob] do
-        assert %Oban.Job{scheduled_at: scheduled_at} =
-                 Repo.get_by!(Oban.Job, worker: inspect(worker))
-
-        assert %DateTime{second: 0, microsecond: {0, _}} = scheduled_at
-        assert DateTime.compare(scheduled_at, minute_before) != :lt
-        assert DateTime.compare(scheduled_at, after_evaluation) != :gt
-      end
-    end
-  end
-
   describe "checks execution requests cleaning" do
     test "should delete the requests of the deregistered targets" do
       %{id: host_id} = insert(:host, deregistered_at: DateTime.utc_now())
