@@ -1359,7 +1359,7 @@ jobs:
       needs.test-integration.result == 'success' &&
       github.event.pull_request.user.login == 'trentobot' &&
       github.event.pull_request.head.repo.full_name == github.repository &&
-      github.head_ref == 'chore/bump-chrome'
+      contains(fromJSON('["chore/bump-chrome", "chore/bump-chrome-release"]'), github.head_ref)
     needs:
       - codespell
       - license-headers
