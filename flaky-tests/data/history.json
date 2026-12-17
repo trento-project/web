@@ -1,21 +1,5 @@
 [
   {
-    "timestamp": "2026-10-18T19:30:54Z",
-    "commit": "d9a65e9f7043ebca8c85acd2e6be6ac544112657",
-    "run_id": "39158431527",
-    "suite": "Backend — Elixir 1.19.5-otp-27, OTP 27.3.4.11",
-    "metrics": {
-      "completed_runs": 45,
-      "failed_runs": 1
-    },
-    "top_flaky_tests": [
-      {
-        "name": "Elixir.Trento.Infrastructure.Alerting.AlertingTest::test Alerting the configured recipient about crucial facts with email notifications Notify heartbeat failed filtering out deregistered clusters",
-        "score": 0.05001
-      }
-    ]
-  },
-  {
     "timestamp": "2026-10-18T20:10:27Z",
     "commit": "d9a65e9f7043ebca8c85acd2e6be6ac544112657",
     "run_id": "39159735645",
@@ -4174,5 +4158,21 @@
       "failed_runs": 0
     },
     "top_flaky_tests": []
+  },
+  {
+    "timestamp": "2026-12-16T23:56:28Z",
+    "commit": "9ad4ad2e96083c8fa61df4d590d9aa83f1425243",
+    "run_id": "49936449024",
+    "suite": "Backend — Elixir 1.19.5-otp-27, OTP 27.3.4.11",
+    "metrics": {
+      "completed_runs": 43,
+      "failed_runs": 1
+    },
+    "top_flaky_tests": [
+      {
+        "name": "Elixir.Trento.SoftwareUpdates.SettingsTest::test getting related patches for some packages should return an aggregated list of packages and related patches",
+        "score": 0.05001
+      }
+    ]
   }
 ]
