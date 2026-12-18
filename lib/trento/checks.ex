@@ -181,7 +181,9 @@ defmodule Trento.Checks do
           {:ok, checks_schedule()} | {:error, :not_found}
   def get_checks_schedule(target_type, target_id, date_service \\ DateService) do
     if registered?(target_type, target_id) do
-      {:ok, checks_schedule(target_type, target_id, date_service)}
+      override = get_target_settings(target_type, target_id)
+
+      {:ok, checks_schedule(target_type, target_id, override, date_service)}
     else
       {:error, :not_found}
     end
@@ -195,8 +197,8 @@ defmodule Trento.Checks do
           {:ok, checks_schedule()} | {:error, :not_found} | {:error, Ecto.Changeset.t()}
   def put_checks_schedule(target_type, target_id, attrs, date_service \\ DateService) do
     if registered?(target_type, target_id) do
-      with {:ok, _} <- put_target_settings(target_type, target_id, attrs),
-           do: {:ok, checks_schedule(target_type, target_id, date_service)}
+      with {:ok, settings} <- put_target_settings(target_type, target_id, attrs),
+           do: {:ok, checks_schedule(target_type, target_id, settings, date_service)}
     else
       {:error, :not_found}
     end
@@ -212,7 +214,7 @@ defmodule Trento.Checks do
     if registered?(target_type, target_id) do
       :ok = delete_target_settings(target_type, target_id)
 
-      {:ok, checks_schedule(target_type, target_id, date_service)}
+      {:ok, checks_schedule(target_type, target_id, nil, date_service)}
     else
       {:error, :not_found}
     end
@@ -340,9 +342,8 @@ defmodule Trento.Checks do
 
   defp registered?(:cluster, target_id), do: Clusters.registered?(target_id)
 
-  defp checks_schedule(target_type, target_id, date_service) do
+  defp checks_schedule(target_type, target_id, override, date_service) do
     {:ok, global} = Settings.get_checks_frequency_settings()
-    override = get_target_settings(target_type, target_id)
     effective = effective_settings(override, global)
     now = date_service.utc_now()
 
