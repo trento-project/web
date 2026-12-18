@@ -613,6 +613,7 @@ TrentoWeb.V1.ActivityLogController.html
 TrentoWeb.V1.ActivityLogJSON.html
 TrentoWeb.V1.ChartController.html
 TrentoWeb.V1.ChartJSON.html
+TrentoWeb.V1.ChecksScheduleJSON.html
 TrentoWeb.V1.ClusterController.html
 TrentoWeb.V1.ClusterJSON.html
 TrentoWeb.V1.DatabaseController.html
@@ -650,7 +651,7 @@ dist/lato-latin-700-normal-2XVSBPG4.woff2
 dist/lato-latin-ext-400-normal-N27NCBWW.woff2
 dist/lato-latin-ext-700-normal-Q2L5DVMW.woff2
 dist/remixicon-ZWU5GQ4X.woff2
-dist/search_data-1D4E29C1.js
-dist/sidebar_items-9ECD45A6.js
+dist/search_data-97D6475D.js
+dist/sidebar_items-E051F11E.js
 index.html
 search.html

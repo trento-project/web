@@ -12,7 +12,7 @@
 
     <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
 
-    <script defer src="dist/sidebar_items-9ECD45A6.js"></script>
+    <script defer src="dist/sidebar_items-E051F11E.js"></script>
     <script defer src="docs_config.js"></script>
     <script defer src="dist/html-LBCGAQQV.js"></script>
 
@@ -137,6 +137,14 @@ Trento Web
 
     <div class="summary-row">
       <div class="summary-signature">
+        <a href="#t:checks_schedule/0" data-no-tooltip="" translate="no">checks_schedule()</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
         <a href="#t:effective_settings/0" data-no-tooltip="" translate="no">effective_settings()</a>
 
       </div>
@@ -218,6 +226,18 @@ keeps the cadence of a target requested late in that minute.</p></div>
 
     <div class="summary-row">
       <div class="summary-signature">
+        <a href="#get_checks_schedule/3" data-no-tooltip="" translate="no">get_checks_schedule(target_type, target_id, date_service \\ DateService)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>The checks schedule of a registered host or cluster: the settings in use, whether they
+are the global ones, its next execution, and whether its checks are due. The next
+execution is nil when the target is not checked periodically.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
         <a href="#get_target_settings/2" data-no-tooltip="" translate="no">get_target_settings(target_type, target_id)</a>
 
       </div>
@@ -286,6 +306,40 @@ is logged and retried at the next call.</p></div>
     </h2>
 
     <div class="types-list">
+<section class="detail" id="t:checks_schedule/0">
+
+  <div class="detail-header">
+    <a href="#t:checks_schedule/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">checks_schedule()</h1>
+
+
+        <a href="https://github.com/trento-project/web/blob/main/lib/trento/checks.ex#L163" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@type</span> checks_schedule() :: %{
+  enabled: <a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">boolean</a>(),
+  frequency: <a href="Trento.Checks.Frequency.html#t:t/0">Trento.Checks.Frequency.t</a>() | nil,
+  global: <a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">boolean</a>(),
+  next_execution_at: <a href="https://elixir.hexdocs.pm/DateTime.html#t:t/0">DateTime.t</a>() | nil,
+  due: <a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">boolean</a>()
+}</pre>
+
+      </div>
+
+
+  </section>
+</section>
 <section class="detail" id="t:effective_settings/0">
 
   <div class="detail-header">
@@ -436,7 +490,7 @@ keeping the ones stored afterwards</li></ul>
       <h1 class="signature" translate="no">due?(due_at, now)</h1>
 
 
-        <a href="https://github.com/trento-project/web/blob/main/lib/trento/checks.ex#L180" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/trento-project/web/blob/main/lib/trento/checks.ex#L207" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -464,7 +518,7 @@ keeping the ones stored afterwards</li></ul>
       <h1 class="signature" translate="no">due_at(arg1, last_requested_at)</h1>
 
 
-        <a href="https://github.com/trento-project/web/blob/main/lib/trento/checks.ex#L170" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/trento-project/web/blob/main/lib/trento/checks.ex#L197" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -516,6 +570,41 @@ keeps the cadence of a target requested late in that minute.</p>
 <p>The settings in use for a target: its own, or else the global ones.</p>
   </section>
 </section>
+<section class="detail" id="get_checks_schedule/3">
+
+    <span id="get_checks_schedule/2"></span>
+
+  <div class="detail-header">
+    <a href="#get_checks_schedule/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">get_checks_schedule(target_type, target_id, date_service \\ DateService)</h1>
+
+
+        <a href="https://github.com/trento-project/web/blob/main/lib/trento/checks.ex#L182" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> get_checks_schedule(<a href="Trento.Checks.Enums.TargetType.html#t:t/0">Trento.Checks.Enums.TargetType.t</a>(), <a href="https://elixir.hexdocs.pm/String.html#t:t/0">String.t</a>(), <a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">module</a>()) ::
+  {:ok, <a href="#t:checks_schedule/0">checks_schedule</a>()} | {:error, :not_found}</pre>
+
+      </div>
+
+<p>The checks schedule of a registered host or cluster: the settings in use, whether they
+are the global ones, its next execution, and whether its checks are due. The next
+execution is nil when the target is not checked periodically.</p><p>The checks are due when the run of the current minute requests them, but they are not
+requested yet: that run starts late, or its request failed. They then run at the next
+execution, or earlier when a late run starts.</p>
+  </section>
+</section>
 <section class="detail" id="get_target_settings/2">
 
   <div class="detail-header">
@@ -555,7 +644,7 @@ keeps the cadence of a target requested late in that minute.</p>
       <h1 class="signature" translate="no">next_execution_at(due_at, now)</h1>
 
 
-        <a href="https://github.com/trento-project/web/blob/main/lib/trento/checks.ex#L189" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/trento-project/web/blob/main/lib/trento/checks.ex#L216" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 

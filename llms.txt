@@ -1067,6 +1067,7 @@ to receive personal broadcasts
   - [TrentoWeb.V1.ActivityLogJSON](TrentoWeb.V1.ActivityLogJSON.md)
   - [TrentoWeb.V1.ChartController](TrentoWeb.V1.ChartController.md)
   - [TrentoWeb.V1.ChartJSON](TrentoWeb.V1.ChartJSON.md)
+  - [TrentoWeb.V1.ChecksScheduleJSON](TrentoWeb.V1.ChecksScheduleJSON.md)
   - [TrentoWeb.V1.ClusterController](TrentoWeb.V1.ClusterController.md)
   - [TrentoWeb.V1.ClusterJSON](TrentoWeb.V1.ClusterJSON.md)
   - [TrentoWeb.V1.DatabaseController](TrentoWeb.V1.DatabaseController.md)

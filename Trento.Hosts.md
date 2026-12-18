@@ -55,6 +55,15 @@ Provides a set of functions to interact with hosts.
 Returns all hosts that are configured for Prometheus pull mode.
 Hosts with prometheus_mode set to :push are excluded as they push metrics directly.
 
+# `registered?`
+
+```elixir
+@spec registered?(Ecto.UUID.t()) :: boolean()
+```
+
+Whether a host is registered: listed by `get_all_hosts/1`. A host added to a cluster before
+its own registration was projected is not registered yet.
+
 # `request_bulk_operation`
 
 ```elixir

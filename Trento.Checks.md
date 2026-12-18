@@ -3,6 +3,18 @@
 
 Periodic checks executions of the hosts and clusters.
 
+# `checks_schedule`
+
+```elixir
+@type checks_schedule() :: %{
+  enabled: boolean(),
+  frequency: Trento.Checks.Frequency.t() | nil,
+  global: boolean(),
+  next_execution_at: DateTime.t() | nil,
+  due: boolean()
+}
+```
+
 # `effective_settings`
 
 ```elixir
@@ -75,6 +87,21 @@ keeps the cadence of a target requested late in that minute.
 ```
 
 The settings in use for a target: its own, or else the global ones.
+
+# `get_checks_schedule`
+
+```elixir
+@spec get_checks_schedule(Trento.Checks.Enums.TargetType.t(), String.t(), module()) ::
+  {:ok, checks_schedule()} | {:error, :not_found}
+```
+
+The checks schedule of a registered host or cluster: the settings in use, whether they
+are the global ones, its next execution, and whether its checks are due. The next
+execution is nil when the target is not checked periodically.
+
+The checks are due when the run of the current minute requests them, but they are not
+requested yet: that run starts late, or its request failed. They then run at the next
+execution, or earlier when a late run starts.
 
 # `get_target_settings`
 

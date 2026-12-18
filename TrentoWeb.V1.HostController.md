@@ -13,6 +13,8 @@
 
 # `get_action`
 
+# `get_checks_schedule`
+
 # `get_operation_host`
 
 # `get_policy_resource`

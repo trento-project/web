@@ -72,6 +72,12 @@ The cluster types whose checks can be executed.
 @spec maintenance?(Trento.Clusters.Projections.ClusterReadModel.t()) :: boolean()
 ```
 
+# `registered?`
+
+```elixir
+@spec registered?(String.t()) :: boolean()
+```
+
 # `request_bulk_operation`
 
 ```elixir

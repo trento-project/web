@@ -15,6 +15,8 @@
 
 # `get_action`
 
+# `get_checks_schedule`
+
 # `get_operation_cluster`
 
 # `get_operation_params`

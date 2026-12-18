@@ -612,6 +612,7 @@ TrentoWeb.V1.ActivityLogController.md
 TrentoWeb.V1.ActivityLogJSON.md
 TrentoWeb.V1.ChartController.md
 TrentoWeb.V1.ChartJSON.md
+TrentoWeb.V1.ChecksScheduleJSON.md
 TrentoWeb.V1.ClusterController.md
 TrentoWeb.V1.ClusterJSON.md
 TrentoWeb.V1.DatabaseController.md
