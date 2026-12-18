@@ -94,8 +94,8 @@ defmodule Trento.Checks do
   end
 
   @doc """
-  Subscribes the calling process to the events of the periodic checks executions, see
-  `Trento.Checks.Events`.
+  Subscribes the calling process to the events of the periodic checks executions and of
+  the checks frequency of the targets, see `Trento.Checks.Events`.
   """
   @spec subscribe_to_events() :: :ok | {:error, term()}
   defdelegate subscribe_to_events, to: Events, as: :subscribe
@@ -189,25 +189,29 @@ defmodule Trento.Checks do
 
   @doc """
   Stores the own checks schedule of a registered host or cluster, replacing the previous
-  one, and returns its checks schedule.
+  one, publishes the change and returns its checks schedule.
   """
   @spec put_checks_schedule(TargetType.t(), String.t(), map(), module()) ::
           {:ok, checks_schedule()} | {:error, :not_found} | {:error, Ecto.Changeset.t()}
   def put_checks_schedule(target_type, target_id, attrs, date_service \\ DateService) do
     with :ok <- ensure_registered(target_type, target_id),
          {:ok, settings} <- put_target_settings(target_type, target_id, attrs) do
+      Events.broadcast_checks_frequency_updated(target_type, target_id)
+
       {:ok, checks_schedule(target_type, target_id, settings, date_service)}
     end
   end
 
   @doc """
   Deletes the own checks schedule of a registered host or cluster, so that it follows the
-  global settings.
+  global settings, and publishes the change.
   """
   @spec delete_checks_schedule(TargetType.t(), String.t()) :: :ok | {:error, :not_found}
   def delete_checks_schedule(target_type, target_id) do
     with :ok <- ensure_registered(target_type, target_id),
-         do: delete_target_settings(target_type, target_id)
+         :ok <- delete_target_settings(target_type, target_id) do
+      Events.broadcast_checks_frequency_updated(target_type, target_id)
+    end
   end
 
   @doc """
