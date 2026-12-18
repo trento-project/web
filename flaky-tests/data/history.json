@@ -1,25 +1,5 @@
 [
   {
-    "timestamp": "2026-10-20T20:26:35Z",
-    "commit": "ee4669d42432274fb1c8fc0435a6b2db6f30157f",
-    "run_id": "39491999134",
-    "suite": "Backend — Elixir 1.19.5-otp-27, OTP 27.3.4.11",
-    "metrics": {
-      "completed_runs": 43,
-      "failed_runs": 2
-    },
-    "top_flaky_tests": [
-      {
-        "name": "Elixir.Trento.Infrastructure.Alerting.AlertingTest::test Alerting the configured recipient about crucial facts with email notifications Notify heartbeat failed filtering out deregistered clusters",
-        "score": 0.02501
-      },
-      {
-        "name": "Elixir.TrentoWeb.AIAssistantChannelTest::test handle_in send_message/3 — access_token validation replies {-error, -unauthorized} when token sub does not match the socket user",
-        "score": 0.02501
-      }
-    ]
-  },
-  {
     "timestamp": "2026-10-20T20:51:18Z",
     "commit": "ee4669d42432274fb1c8fc0435a6b2db6f30157f",
     "run_id": "39495521007",
@@ -4154,6 +4134,17 @@
     "commit": "7794fade7785c751f2fd34a4cbbc15f1834ceb95",
     "run_id": "50401264665",
     "suite": "Jest — Node 24.13.1",
+    "metrics": {
+      "completed_runs": 50,
+      "failed_runs": 0
+    },
+    "top_flaky_tests": []
+  },
+  {
+    "timestamp": "2026-12-18T22:25:10Z",
+    "commit": "7794fade7785c751f2fd34a4cbbc15f1834ceb95",
+    "run_id": "50401264665",
+    "suite": "Jest — Node 20.20.0",
     "metrics": {
       "completed_runs": 50,
       "failed_runs": 0
