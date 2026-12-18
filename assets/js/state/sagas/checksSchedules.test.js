@@ -335,5 +335,103 @@ describe('Checks schedules saga', () => {
         })
       );
     });
+
+    const deferredReply = () => {
+      let answer;
+      const reply = new Promise((resolve) => {
+        answer = resolve;
+      });
+
+      return { reply: () => reply, answer };
+    };
+
+    const flushResponses = () =>
+      new Promise((resolve) => {
+        setTimeout(resolve, 0);
+      });
+
+    const scheduleOf = (store, { targetType, targetID }) =>
+      store.getState().checksSchedules[targetType][targetID].data;
+
+    const hostPath = '/hosts/host-1/checks/schedule';
+
+    it.each([
+      [
+        'a newer refresh of the target',
+        'onGet',
+        refreshChecksSchedulesAction(host),
+      ],
+      [
+        'a change of the global settings',
+        'onGet',
+        checksFrequencySettingsUpdated(checksFrequencySettingsFactory.build()),
+      ],
+      ['a fetch of the target', 'onGet', fetchChecksScheduleAction(host)],
+      [
+        'an update of the target',
+        'onPut',
+        updateChecksScheduleAction({
+          ...host,
+          schedule: { enabled: false, frequency: { value: 1, unit: 'hour' } },
+        }),
+      ],
+    ])(
+      'should drop a running refresh of a target after %s',
+      async (_, method, action) => {
+        const [older, latest] = checksScheduleFactory.buildList(2);
+        const store = createStore(undefined, loadedState([host]));
+        const refresh = deferredReply();
+
+        axiosMock.onGet(hostPath).replyOnce(refresh.reply);
+        axiosMock[method](hostPath).replyOnce(200, latest);
+
+        store.dispatch(refreshChecksSchedulesAction(host));
+        store.dispatch(action);
+
+        await waitFor(() => expect(scheduleOf(store, host)).toEqual(latest));
+
+        refresh.answer([200, older]);
+        await flushResponses();
+
+        expect(scheduleOf(store, host)).toEqual(latest);
+      }
+    );
+
+    it.each([
+      [
+        'another host',
+        { targetType: 'host', targetID: 'host-2' },
+        '/hosts/host-2/checks/schedule',
+      ],
+      [
+        'a cluster with the same id',
+        { targetType: 'cluster', targetID: 'host-1' },
+        '/clusters/host-1/checks/schedule',
+      ],
+    ])(
+      'should keep a running refresh of a target after a refresh of %s',
+      async (_, other, otherPath) => {
+        const [hostSchedule, otherSchedule] =
+          checksScheduleFactory.buildList(2);
+        const store = createStore(undefined, loadedState([host, other]));
+        const refresh = deferredReply();
+
+        axiosMock.onGet(hostPath).replyOnce(refresh.reply);
+        axiosMock.onGet(otherPath).replyOnce(200, otherSchedule);
+
+        store.dispatch(refreshChecksSchedulesAction(host));
+        store.dispatch(refreshChecksSchedulesAction(other));
+
+        await waitFor(() =>
+          expect(scheduleOf(store, other)).toEqual(otherSchedule)
+        );
+
+        refresh.answer([200, hostSchedule]);
+
+        await waitFor(() =>
+          expect(scheduleOf(store, host)).toEqual(hostSchedule)
+        );
+      }
+    );
   });
 });

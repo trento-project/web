@@ -2,7 +2,15 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import { get } from 'lodash';
-import { all, call, put, select, takeEvery } from 'redux-saga/effects';
+import {
+  all,
+  call,
+  put,
+  race,
+  select,
+  take,
+  takeEvery,
+} from 'redux-saga/effects';
 
 import {
   deleteSchedule,
@@ -93,12 +101,32 @@ const loadedTargets = (state) =>
     )
   );
 
-function* refreshChecksSchedule({ targetType, targetID }) {
+const newerRequestFor =
+  ({ targetType, targetID }) =>
+  ({ type, payload }) =>
+    type === checksFrequencySettingsUpdated.type ||
+    ([
+      FETCH_CHECKS_SCHEDULE,
+      UPDATE_CHECKS_SCHEDULE,
+      REFRESH_CHECKS_SCHEDULES,
+    ].includes(type) &&
+      payload.targetType === targetType &&
+      payload.targetID === targetID);
+
+function* refreshChecksSchedule(target) {
+  const { targetType, targetID } = target;
+
   try {
-    const { data } = yield call(getSchedule, targetType, targetID);
-    yield put(
-      checksScheduleRefreshed({ targetType, targetID, schedule: data })
-    );
+    const { response } = yield race({
+      response: call(getSchedule, targetType, targetID),
+      superseded: take(newerRequestFor(target)),
+    });
+
+    if (response) {
+      yield put(
+        checksScheduleRefreshed({ ...target, schedule: response.data })
+      );
+    }
   } catch (error) {
     // The schedule on display stays until the next refresh
   }
