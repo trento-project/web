@@ -180,12 +180,10 @@ defmodule Trento.Checks do
   @spec get_checks_schedule(TargetType.t(), String.t(), module()) ::
           {:ok, checks_schedule()} | {:error, :not_found}
   def get_checks_schedule(target_type, target_id, date_service \\ DateService) do
-    if registered?(target_type, target_id) do
+    with :ok <- ensure_registered(target_type, target_id) do
       override = get_target_settings(target_type, target_id)
 
       {:ok, checks_schedule(target_type, target_id, override, date_service)}
-    else
-      {:error, :not_found}
     end
   end
 
@@ -196,11 +194,9 @@ defmodule Trento.Checks do
   @spec put_checks_schedule(TargetType.t(), String.t(), map(), module()) ::
           {:ok, checks_schedule()} | {:error, :not_found} | {:error, Ecto.Changeset.t()}
   def put_checks_schedule(target_type, target_id, attrs, date_service \\ DateService) do
-    if registered?(target_type, target_id) do
-      with {:ok, settings} <- put_target_settings(target_type, target_id, attrs),
-           do: {:ok, checks_schedule(target_type, target_id, settings, date_service)}
-    else
-      {:error, :not_found}
+    with :ok <- ensure_registered(target_type, target_id),
+         {:ok, settings} <- put_target_settings(target_type, target_id, attrs) do
+      {:ok, checks_schedule(target_type, target_id, settings, date_service)}
     end
   end
 
@@ -210,11 +206,8 @@ defmodule Trento.Checks do
   """
   @spec delete_checks_schedule(TargetType.t(), String.t()) :: :ok | {:error, :not_found}
   def delete_checks_schedule(target_type, target_id) do
-    if registered?(target_type, target_id) do
-      delete_target_settings(target_type, target_id)
-    else
-      {:error, :not_found}
-    end
+    with :ok <- ensure_registered(target_type, target_id),
+         do: delete_target_settings(target_type, target_id)
   end
 
   @doc """
@@ -333,6 +326,10 @@ defmodule Trento.Checks do
       (t.target_type == ^:host and t.target_id not in ^host_ids) or
         (t.target_type == ^:cluster and t.target_id not in ^cluster_ids)
     )
+  end
+
+  defp ensure_registered(target_type, target_id) do
+    if registered?(target_type, target_id), do: :ok, else: {:error, :not_found}
   end
 
   defp registered?(:host, target_id), do: Hosts.registered?(target_id)
