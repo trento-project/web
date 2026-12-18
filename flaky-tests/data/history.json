@@ -1,16 +1,5 @@
 [
   {
-    "timestamp": "2026-10-19T22:15:15Z",
-    "commit": "d48baf6dfd20e151242971c76990cd795102fa91",
-    "run_id": "39329766177",
-    "suite": "Jest — Node 20.20.0",
-    "metrics": {
-      "completed_runs": 50,
-      "failed_runs": 0
-    },
-    "top_flaky_tests": []
-  },
-  {
     "timestamp": "2026-10-20T01:30:52Z",
     "commit": "d48baf6dfd20e151242971c76990cd795102fa91",
     "run_id": "39334362580",
@@ -4181,6 +4170,22 @@
       {
         "name": "should not display eula if analytics is enabled in the profile view::Users Analytics eula should not display eula if analytics is enabled in the profile view",
         "score": 0.02501
+      }
+    ]
+  },
+  {
+    "timestamp": "2026-12-18T21:50:32Z",
+    "commit": "7794fade7785c751f2fd34a4cbbc15f1834ceb95",
+    "run_id": "50395684397",
+    "suite": "Backend — Elixir 1.19.5-otp-27, OTP 27.3.4.11",
+    "metrics": {
+      "completed_runs": 43,
+      "failed_runs": 1
+    },
+    "top_flaky_tests": [
+      {
+        "name": "Elixir.Trento.SettingsTest::test Alerting settings from DB successfully updated when called with correct input",
+        "score": 0.05001
       }
     ]
   }
