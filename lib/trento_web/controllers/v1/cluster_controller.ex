@@ -217,7 +217,7 @@ defmodule TrentoWeb.V1.ClusterController do
     ]
 
   def delete_checks_schedule(conn, %{cluster_id: target_id}) do
-    with {:ok, _} <- Trento.Checks.delete_checks_schedule(:cluster, target_id) do
+    with :ok <- Trento.Checks.delete_checks_schedule(:cluster, target_id) do
       send_resp(conn, :no_content, "")
     end
   end

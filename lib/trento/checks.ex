@@ -206,15 +206,12 @@ defmodule Trento.Checks do
 
   @doc """
   Deletes the own checks schedule of a registered host or cluster, so that it follows the
-  global settings, and returns its checks schedule.
+  global settings.
   """
-  @spec delete_checks_schedule(TargetType.t(), String.t(), module()) ::
-          {:ok, checks_schedule()} | {:error, :not_found}
-  def delete_checks_schedule(target_type, target_id, date_service \\ DateService) do
+  @spec delete_checks_schedule(TargetType.t(), String.t()) :: :ok | {:error, :not_found}
+  def delete_checks_schedule(target_type, target_id) do
     if registered?(target_type, target_id) do
-      :ok = delete_target_settings(target_type, target_id)
-
-      {:ok, checks_schedule(target_type, target_id, nil, date_service)}
+      delete_target_settings(target_type, target_id)
     else
       {:error, :not_found}
     end

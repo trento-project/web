@@ -320,7 +320,7 @@ defmodule TrentoWeb.V1.HostController do
     ]
 
   def delete_checks_schedule(conn, %{id: target_id}) do
-    with {:ok, _} <- Trento.Checks.delete_checks_schedule(:host, target_id) do
+    with :ok <- Trento.Checks.delete_checks_schedule(:host, target_id) do
       send_resp(conn, :no_content, "")
     end
   end

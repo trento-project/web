@@ -672,8 +672,7 @@ defmodule Trento.ChecksTest do
                    DateService.Mock
                  )
 
-        assert {:error, :not_found} =
-                 Checks.delete_checks_schedule(:host, target_id, DateService.Mock)
+        assert {:error, :not_found} = Checks.delete_checks_schedule(:host, target_id)
       end
     end
 
@@ -689,10 +688,11 @@ defmodule Trento.ChecksTest do
                )
 
       for _ <- 1..2 do
-        assert {:ok,
-                %{enabled: true, frequency: %Frequency{value: 5, unit: :minute}, global: true}} =
-                 Checks.delete_checks_schedule(:host, host_id, DateService.Mock)
+        assert :ok = Checks.delete_checks_schedule(:host, host_id)
       end
+
+      assert {:ok, %{enabled: true, frequency: %Frequency{value: 5, unit: :minute}, global: true}} =
+               Checks.get_checks_schedule(:host, host_id, DateService.Mock)
     end
 
     test "should refuse an own schedule with a frequency that is not allowed" do
