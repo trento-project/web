@@ -29,8 +29,8 @@ defmodule Trento.Infrastructure.Checks do
   alias Trento.Support.Protobuf
 
   require Logger
+  require Trento.Checks.Enums.TargetType, as: TargetType
   require Trento.Clusters.Enums.ClusterType, as: ClusterType
-  require Trento.Infrastructure.Checks.TargetType, as: TargetType
 
   @type target_type :: TargetType.t()
   @type target_env :: HostExecutionEnv.t() | ClusterExecutionEnv.t()

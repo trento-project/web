@@ -15,8 +15,8 @@ defmodule Trento.Infrastructure.Checks.AMQP.Processor do
     ExecutionStarted
   }
 
+  alias Trento.Checks.Enums.TargetType
   alias Trento.Infrastructure.Checks
-  alias Trento.Infrastructure.Checks.TargetType
 
   require Logger
   require Trento.Enums.Health, as: Health

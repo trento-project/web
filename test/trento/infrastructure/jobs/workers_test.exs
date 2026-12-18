@@ -17,6 +17,7 @@ defmodule Trento.Infrastructure.Jobs.WorkersTest do
   alias Trento.ActivityLog.ActivityLog, as: ActivityLogEntry
   alias Trento.ActivityLog.RetentionTime
   alias Trento.Checks.ChecksExecutionRequest
+  alias Trento.Checks.TargetSettings
   alias Trento.Checks.V1.ExecutionRequested
   alias Trento.Discovery.{DiscardedDiscoveryEvent, DiscoveryEvent}
   alias Trento.Hosts.Commands.CompleteSoftwareUpdatesDiscovery
@@ -26,6 +27,7 @@ defmodule Trento.Infrastructure.Jobs.WorkersTest do
     ActivityLogCleaningJob,
     ApiKeyExpirationAlertJob,
     ChecksExecutionRequestsCleaningJob,
+    ChecksTargetSettingsCleaningJob,
     ClustersChecksExecutionJob,
     DiscoveryEventsPruningJob,
     HostsChecksExecutionJob,
@@ -38,6 +40,7 @@ defmodule Trento.Infrastructure.Jobs.WorkersTest do
     ActivityLogCleaningJob,
     ApiKeyExpirationAlertJob,
     ChecksExecutionRequestsCleaningJob,
+    ChecksTargetSettingsCleaningJob,
     ClustersChecksExecutionJob,
     DiscoveryEventsPruningJob,
     HostsChecksExecutionJob,
@@ -104,6 +107,17 @@ defmodule Trento.Infrastructure.Jobs.WorkersTest do
       assert :ok = perform_job(ChecksExecutionRequestsCleaningJob, %{})
 
       assert nil == Repo.get(ChecksExecutionRequest, host_id)
+    end
+  end
+
+  describe "checks target settings cleaning" do
+    test "should delete the settings of the deregistered targets" do
+      %{id: host_id} = insert(:host, deregistered_at: DateTime.utc_now())
+      insert(:checks_target_settings, target_type: :host, target_id: host_id)
+
+      assert :ok = perform_job(ChecksTargetSettingsCleaningJob, %{})
+
+      assert [] == Repo.all(TargetSettings)
     end
   end
 

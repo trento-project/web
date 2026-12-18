@@ -1,9 +1,9 @@
 # SPDX-FileCopyrightText: SUSE LLC
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-defmodule Trento.Infrastructure.Checks.TargetType do
+defmodule Trento.Checks.Enums.TargetType do
   @moduledoc """
-  Type that represents the possible target types for a check execution.
+  Type that represents the targets of the checks: hosts and clusters.
   """
 
   use Trento.Support.Enum, values: [:cluster, :host]

@@ -14,9 +14,11 @@ defmodule Trento.ChecksTest do
   alias Trento.Checks
   alias Trento.Checks.ChecksExecutionRequest
   alias Trento.Checks.Frequency
+  alias Trento.Checks.TargetSettings
   alias Trento.Checks.V1.ExecutionRequested
   alias Trento.Infrastructure.Checks.AMQP.Publisher
   alias Trento.Infrastructure.Messaging.Adapter.Mock, as: Messaging
+  alias Trento.Settings.ChecksFrequencySettings
   alias Trento.Support.DateService
 
   @now ~U[2026-03-02 10:00:00.000000Z]
@@ -250,6 +252,142 @@ defmodule Trento.ChecksTest do
 
       assert 0 == Checks.delete_stale_execution_requests(DateService.Mock)
       assert [%ChecksExecutionRequest{target_id: ^host_id}] = Repo.all(ChecksExecutionRequest)
+    end
+  end
+
+  describe "deleting the stale target settings" do
+    test "should delete the settings of the deregistered and removed targets, keeping the others" do
+      %{id: registered_host_id} = insert(:host)
+      %{id: unchecked_host_id} = insert(:host, selected_checks: [])
+      %{id: deregistered_host_id} = insert(:host, deregistered_at: @now)
+      %{id: registered_cluster_id} = insert(:cluster)
+      %{id: deregistered_cluster_id} = insert(:cluster, deregistered_at: @now)
+
+      for {target_type, target_id} <- [
+            host: registered_host_id,
+            host: unchecked_host_id,
+            host: deregistered_host_id,
+            host: Faker.UUID.v4(),
+            cluster: registered_cluster_id,
+            cluster: deregistered_cluster_id,
+            cluster: Faker.UUID.v4()
+          ] do
+        insert(:checks_target_settings, target_type: target_type, target_id: target_id)
+      end
+
+      assert 4 == Checks.delete_stale_target_settings()
+
+      assert Enum.sort([registered_host_id, unchecked_host_id, registered_cluster_id]) ==
+               TargetSettings |> Repo.all() |> Enum.map(& &1.target_id) |> Enum.sort()
+    end
+
+    test "should keep the settings stored since the clean up started" do
+      %{id: host_id} = insert(:host, deregistered_at: @now)
+      insert(:checks_target_settings, target_type: :host, target_id: host_id, updated_at: @now)
+
+      assert 0 == Checks.delete_stale_target_settings(DateService.Mock)
+      assert [%TargetSettings{target_id: ^host_id}] = Repo.all(TargetSettings)
+    end
+  end
+
+  describe "target settings" do
+    test "should store, replace and delete the settings of a target" do
+      target_id = Faker.UUID.v4()
+
+      assert {:ok, %TargetSettings{enabled: true, frequency: %Frequency{value: 1, unit: :hour}}} =
+               Checks.put_target_settings(:host, target_id, %{
+                 enabled: true,
+                 frequency: %{value: 1, unit: :hour}
+               })
+
+      assert {:ok, %TargetSettings{enabled: false, frequency: %Frequency{value: 6, unit: :hour}}} =
+               Checks.put_target_settings(:host, target_id, %{
+                 enabled: false,
+                 frequency: %{value: 6, unit: :hour}
+               })
+
+      assert %TargetSettings{
+               target_type: :host,
+               enabled: false,
+               frequency: %Frequency{value: 6, unit: :hour}
+             } = Checks.get_target_settings(:host, target_id)
+
+      assert :ok = Checks.delete_target_settings(:host, target_id)
+      assert nil == Checks.get_target_settings(:host, target_id)
+    end
+
+    test "should delete the settings of a target only when not changed since the given time" do
+      target_id = Faker.UUID.v4()
+
+      insert(:checks_target_settings,
+        target_type: :host,
+        target_id: target_id,
+        updated_at: ~U[2026-03-02 09:00:00.000000Z]
+      )
+
+      assert :ok =
+               Checks.delete_target_settings(:host, target_id,
+                 changed_before: ~U[2026-03-02 08:00:00.000000Z]
+               )
+
+      refute nil == Checks.get_target_settings(:host, target_id)
+
+      assert :ok =
+               Checks.delete_target_settings(:host, target_id,
+                 changed_before: ~U[2026-03-02 10:00:00.000000Z]
+               )
+
+      assert nil == Checks.get_target_settings(:host, target_id)
+    end
+
+    test "should keep the settings of a host and a cluster with the same id apart" do
+      target_id = Faker.UUID.v4()
+
+      {:ok, _} =
+        Checks.put_target_settings(:host, target_id, %{
+          enabled: true,
+          frequency: %{value: 1, unit: :hour}
+        })
+
+      {:ok, _} =
+        Checks.put_target_settings(:cluster, target_id, %{
+          enabled: false,
+          frequency: %{value: 6, unit: :hour}
+        })
+
+      assert %TargetSettings{target_type: :host, enabled: true} =
+               Checks.get_target_settings(:host, target_id)
+
+      assert %TargetSettings{target_type: :cluster, enabled: false} =
+               Checks.get_target_settings(:cluster, target_id)
+
+      assert :ok = Checks.delete_target_settings(:cluster, target_id)
+
+      assert nil == Checks.get_target_settings(:cluster, target_id)
+      assert %TargetSettings{target_type: :host} = Checks.get_target_settings(:host, target_id)
+    end
+
+    test "should refuse a frequency that is not allowed" do
+      assert {:error, %Ecto.Changeset{}} =
+               Checks.put_target_settings(:host, Faker.UUID.v4(), %{
+                 enabled: true,
+                 frequency: %{value: 2, unit: :hour}
+               })
+    end
+
+    test "should use the settings of the target, or else the global ones" do
+      global = %ChecksFrequencySettings{enabled: false, frequency: nil, enforced_from_env: true}
+
+      own =
+        build(:checks_target_settings,
+          enabled: true,
+          frequency: %Frequency{value: 6, unit: :hour}
+        )
+
+      assert %{enabled: true, frequency: %Frequency{value: 6, unit: :hour}} =
+               Checks.effective_settings(own, global)
+
+      assert %{enabled: false, frequency: nil} = Checks.effective_settings(nil, global)
     end
   end
 

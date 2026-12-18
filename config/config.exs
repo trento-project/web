@@ -150,6 +150,8 @@ config :trento, Oban,
       activity_log_cleaning: {"@daily", Trento.Infrastructure.Jobs.ActivityLogCleaningJob},
       checks_execution_requests_cleaning:
         {"@daily", Trento.Infrastructure.Jobs.ChecksExecutionRequestsCleaningJob},
+      checks_target_settings_cleaning:
+        {"@daily", Trento.Infrastructure.Jobs.ChecksTargetSettingsCleaningJob},
       # Runs every day at 00:00, deleting the events older than 10 days
       discovery_events_pruning:
         {"0 0 * * *", Trento.Infrastructure.Jobs.DiscoveryEventsPruningJob,

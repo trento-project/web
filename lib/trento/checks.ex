@@ -6,9 +6,10 @@ defmodule Trento.Checks do
   Periodic checks executions of the hosts and clusters.
   """
 
-  import Ecto.Query, only: [from: 2, select: 3, where: 3]
+  import Ecto.Query, only: [dynamic: 2, from: 2, select: 3, where: 2, where: 3]
 
-  alias Trento.Checks.{ChecksExecutionRequest, Frequency}
+  alias Trento.Checks.{ChecksExecutionRequest, Frequency, TargetSettings}
+  alias Trento.Checks.Enums.TargetType
   alias Trento.Clusters
   alias Trento.Clusters.Projections.ClusterReadModel
   alias Trento.Hosts
@@ -30,7 +31,7 @@ defmodule Trento.Checks do
   Nothing is requested while the periodic checks are disabled. A failed request is logged and
   retried at the next call.
   """
-  @spec request_due_executions(:host | :cluster, module()) :: :ok
+  @spec request_due_executions(TargetType.t(), module()) :: :ok
   def request_due_executions(target_type, date_service \\ DateService) do
     {:ok, settings} = Settings.get_checks_frequency_settings()
 
@@ -45,21 +46,95 @@ defmodule Trento.Checks do
   @spec delete_stale_execution_requests(module()) :: non_neg_integer()
   def delete_stale_execution_requests(date_service \\ DateService) do
     started_at = date_service.utc_now()
-    # get_all_hosts() and get_all_clusters() return all non deregistered entries
-    host_ids = Enum.map(Hosts.get_all_hosts(), & &1.id)
-    cluster_ids = Enum.map(Clusters.get_all_clusters(), & &1.id)
 
     {deleted, _} =
-      Repo.delete_all(
-        from r in ChecksExecutionRequest,
-          where:
-            (r.target_type == ^:host and r.target_id not in ^host_ids) or
-              (r.target_type == ^:cluster and r.target_id not in ^cluster_ids),
-          where: r.last_requested_at < ^started_at
-      )
+      ChecksExecutionRequest
+      |> where(^stale_target())
+      |> where([r], r.last_requested_at < ^started_at)
+      |> Repo.delete_all()
 
     deleted
   end
+
+  @doc """
+  Deletes the checks frequency settings of the hosts and clusters that are deregistered or
+  removed, and returns how many it deleted. The settings stored since it started are kept,
+  because their target was restored in the meantime.
+  """
+  @spec delete_stale_target_settings(module()) :: non_neg_integer()
+  def delete_stale_target_settings(date_service \\ DateService) do
+    started_at = date_service.utc_now()
+
+    {deleted, _} =
+      TargetSettings
+      |> where(^stale_target())
+      |> where([s], s.updated_at < ^started_at)
+      |> Repo.delete_all()
+
+    deleted
+  end
+
+  @doc """
+  Returns the checks frequency settings of a host or cluster, or nil when it uses the global ones.
+  """
+  @spec get_target_settings(TargetType.t(), String.t()) :: TargetSettings.t() | nil
+  def get_target_settings(target_type, target_id),
+    do: Repo.get_by(TargetSettings, target_type: target_type, target_id: target_id)
+
+  @doc """
+  Stores the checks frequency settings of a host or cluster, replacing the previous ones.
+  """
+  @spec put_target_settings(TargetType.t(), String.t(), map()) ::
+          {:ok, TargetSettings.t()} | {:error, Ecto.Changeset.t()}
+  def put_target_settings(target_type, target_id, attrs) do
+    %TargetSettings{target_id: target_id, target_type: target_type}
+    |> TargetSettings.changeset(attrs)
+    |> Repo.insert(
+      on_conflict: {:replace, [:enabled, :frequency, :updated_at]},
+      conflict_target: [:target_id, :target_type],
+      returning: true
+    )
+  end
+
+  @doc """
+  Deletes the checks frequency settings of a host or cluster, so that it uses the global ones.
+
+  ## Options
+
+    * `:changed_before` - deletes the settings only if they did not change since this time,
+      keeping the ones stored afterwards
+  """
+  @spec delete_target_settings(TargetType.t(), String.t(), changed_before: DateTime.t()) ::
+          :ok
+  def delete_target_settings(target_type, target_id, opts \\ []) do
+    query =
+      where(TargetSettings, [s], s.target_type == ^target_type and s.target_id == ^target_id)
+
+    # The DELETE itself checks the time, not a read before it. With a read first, settings
+    # saved between the read and the delete would be deleted as well.
+    query =
+      case Keyword.fetch(opts, :changed_before) do
+        {:ok, changed_before} -> where(query, [s], s.updated_at < ^changed_before)
+        :error -> query
+      end
+
+    Repo.delete_all(query)
+
+    :ok
+  end
+
+  @doc """
+  The settings in use for a target: its own, or else the global ones.
+  """
+  @spec effective_settings(TargetSettings.t() | nil, ChecksFrequencySettings.t()) :: %{
+          enabled: boolean(),
+          frequency: Frequency.t() | nil
+        }
+  def effective_settings(%TargetSettings{enabled: enabled, frequency: frequency}, _global),
+    do: %{enabled: enabled, frequency: frequency}
+
+  def effective_settings(nil, %ChecksFrequencySettings{enabled: enabled, frequency: frequency}),
+    do: %{enabled: enabled, frequency: frequency}
 
   defp request_due_executions(_target_type, %ChecksFrequencySettings{enabled: false}, _),
     do: :ok
@@ -135,4 +210,17 @@ defmodule Trento.Checks do
 
   defp request_checks_execution(:cluster, cluster_id),
     do: Clusters.request_checks_execution(cluster_id)
+
+  # The rows of the hosts and clusters that are deregistered or removed
+  defp stale_target do
+    # get_all_hosts() and get_all_clusters() return all non deregistered entries
+    host_ids = Enum.map(Hosts.get_all_hosts(), & &1.id)
+    cluster_ids = Enum.map(Clusters.get_all_clusters(), & &1.id)
+
+    dynamic(
+      [t],
+      (t.target_type == ^:host and t.target_id not in ^host_ids) or
+        (t.target_type == ^:cluster and t.target_id not in ^cluster_ids)
+    )
+  end
 end
