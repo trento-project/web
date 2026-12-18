@@ -335,6 +335,35 @@ defmodule Trento.ActivityLog.ActivityLoggerTest do
              ] = Trento.Repo.all(ActivityLog)
     end
 
+    test "should log a disabled schedule of a cluster",
+         %{conn: conn, user: %{id: user_id}} do
+      %{id: cluster_id, name: name} = insert(:cluster)
+
+      conn
+      |> with_token(user_id)
+      |> put_req_header("content-type", "application/json")
+      |> put("/api/v1/clusters/#{cluster_id}/checks/schedule", %{
+        enabled: false,
+        frequency: %{value: 12, unit: "hour"}
+      })
+      |> json_response(200)
+
+      wait_for_tasks_completion()
+
+      assert [
+               %ActivityLog{
+                 type: "cluster_checks_frequency_changed",
+                 metadata: %{
+                   "cluster_id" => ^cluster_id,
+                   "name" => ^name,
+                   "enabled" => false,
+                   "frequency" => %{"value" => 12, "unit" => "hour"},
+                   "global" => false
+                 }
+               }
+             ] = Trento.Repo.all(ActivityLog)
+    end
+
     test "should log the deletion of the schedule of a cluster",
          %{conn: conn, user: %{id: user_id}} do
       %{id: cluster_id, name: name} = insert(:cluster)
