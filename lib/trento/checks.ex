@@ -6,9 +6,9 @@ defmodule Trento.Checks do
   Periodic checks executions of the hosts and clusters.
   """
 
-  import Ecto.Query, only: [dynamic: 2, from: 2, select: 3, where: 2, where: 3]
+  import Ecto.Query, only: [dynamic: 2, join: 5, select: 3, where: 2, where: 3]
 
-  alias Trento.Checks.{ChecksExecutionRequest, Frequency, TargetSettings}
+  alias Trento.Checks.{ChecksExecutionRequest, Events, Frequency, TargetSettings}
   alias Trento.Checks.Enums.TargetType
   alias Trento.Clusters
   alias Trento.Clusters.Projections.ClusterReadModel
@@ -21,21 +21,40 @@ defmodule Trento.Checks do
 
   require Logger
 
-  # The jobs run every minute, a little earlier or later each time. Without a tolerance,
-  # every 5 minutes could turn into every 6 minutes.
-  @due_tolerance_seconds 30
+  @type effective_settings ::
+          %{enabled: true, frequency: Frequency.t()}
+          | %{enabled: false, frequency: Frequency.t() | nil}
 
   @doc """
   Requests a checks execution for the registered hosts, or checkable clusters, with selected
-  checks that were never requested or were last requested at least one checks frequency ago.
-  Nothing is requested while the periodic checks are disabled. A failed request is logged and
-  retried at the next call.
+  checks that are due by their effective settings: their own, or else the global ones. A
+  target is due when it was never requested or one frequency passed since the minute of its
+  last request. Targets whose effective settings are disabled are skipped. A failed request
+  is logged and retried at the next call.
+
+  The due decision uses the minute the job starts, on the app clock. A job starts once the app
+  clock reached the minute that Oban cron matched, so it does not request the checks before
+  the next execution shown to the users, and a job that starts late still requests the checks
+  that became due while it waited. The `scheduled_at` of the job is not used: Oban stamps it
+  with the database clock, and a database clock ahead of the app would request the checks
+  early.
   """
   @spec request_due_executions(TargetType.t(), module()) :: :ok
   def request_due_executions(target_type, date_service \\ DateService) do
-    {:ok, settings} = Settings.get_checks_frequency_settings()
+    {:ok, global} = Settings.get_checks_frequency_settings()
+    tick = full_minute(date_service.utc_now())
 
-    request_due_executions(target_type, settings, date_service)
+    target_type
+    |> candidates(global.enabled)
+    |> Enum.filter(fn {_target_id, target_settings, last_requested_at} ->
+      target_settings
+      |> effective_settings(global)
+      |> due_at(last_requested_at)
+      |> due?(tick)
+    end)
+    |> Enum.each(fn {target_id, _, _} ->
+      request_execution(target_type, target_id, date_service)
+    end)
   end
 
   @doc """
@@ -73,6 +92,13 @@ defmodule Trento.Checks do
 
     deleted
   end
+
+  @doc """
+  Subscribes the calling process to the events of the periodic checks executions, see
+  `Trento.Checks.Events`.
+  """
+  @spec subscribe_to_events() :: :ok | {:error, term()}
+  defdelegate subscribe_to_events, to: Events, as: :subscribe
 
   @doc """
   Returns the checks frequency settings of a host or cluster, or nil when it uses the global ones.
@@ -126,77 +152,105 @@ defmodule Trento.Checks do
   @doc """
   The settings in use for a target: its own, or else the global ones.
   """
-  @spec effective_settings(TargetSettings.t() | nil, ChecksFrequencySettings.t()) :: %{
-          enabled: boolean(),
-          frequency: Frequency.t() | nil
-        }
+  @spec effective_settings(TargetSettings.t() | nil, ChecksFrequencySettings.t()) ::
+          effective_settings()
   def effective_settings(%TargetSettings{enabled: enabled, frequency: frequency}, _global),
     do: %{enabled: enabled, frequency: frequency}
 
   def effective_settings(nil, %ChecksFrequencySettings{enabled: enabled, frequency: frequency}),
     do: %{enabled: enabled, frequency: frequency}
 
-  defp request_due_executions(_target_type, %ChecksFrequencySettings{enabled: false}, _),
-    do: :ok
+  @doc """
+  When the checks of a target are due, given its effective settings and the time of its
+  last periodic request: one frequency after the minute of that request, nil when they do
+  not run periodically, :now when the target was never requested. Counting from the minute
+  keeps the cadence of a target requested late in that minute.
+  """
+  @spec due_at(effective_settings(), DateTime.t() | nil) :: DateTime.t() | :now | nil
+  def due_at(%{enabled: false}, _last_requested_at), do: nil
+  def due_at(_effective, nil), do: :now
 
-  defp request_due_executions(
-         target_type,
-         %ChecksFrequencySettings{enabled: true, frequency: frequency},
-         date_service
-       ) do
-    requested_before =
-      DateTime.add(
-        date_service.utc_now(),
-        @due_tolerance_seconds - Frequency.to_minutes(frequency) * 60
-      )
+  def due_at(%{frequency: frequency}, last_requested_at),
+    do: DateTime.add(full_minute(last_requested_at), Frequency.to_minutes(frequency), :minute)
 
-    target_type
-    |> due_targets(requested_before)
-    |> Enum.each(&request_execution(target_type, &1, date_service))
+  @doc """
+  Whether the checks are due at the given time.
+  """
+  @spec due?(DateTime.t() | :now | nil, DateTime.t()) :: boolean()
+  def due?(nil, _now), do: false
+  def due?(:now, _now), do: true
+  def due?(due_at, now), do: DateTime.compare(due_at, now) != :gt
+
+  @doc """
+  The next periodic execution: the first full minute, when the jobs run, at or after the
+  due time, or nil when the checks do not run periodically.
+  """
+  @spec next_execution_at(DateTime.t() | :now | nil, DateTime.t()) :: DateTime.t() | nil
+  def next_execution_at(nil, _now), do: nil
+  def next_execution_at(:now, now), do: next_full_minute(now)
+
+  def next_execution_at(due_at, now) do
+    case DateTime.compare(due_at, now) do
+      :gt -> next_full_minute(due_at)
+      _ -> next_full_minute(now)
+    end
   end
 
-  defp due_targets(:host, requested_before) do
-    HostReadModel
-    |> due(requested_before)
-    |> select([h], h.id)
+  defp full_minute(%DateTime{microsecond: {_, precision}} = time),
+    do: %DateTime{time | second: 0, microsecond: {0, precision}}
+
+  # The targets whose checks can run, each with its own settings and the time of its last
+  # periodic request. The targets with disabled settings, their own or else the global ones,
+  # are not loaded.
+  defp candidates(target_type, global_enabled) do
+    target_type
+    |> eligible_targets()
+    |> join(:left, [t], s in TargetSettings,
+      as: :settings,
+      on: s.target_type == ^target_type and s.target_id == t.id
+    )
+    |> join(:left, [t], r in ChecksExecutionRequest, as: :request, on: r.target_id == t.id)
+    |> where([settings: s], s.enabled or (is_nil(s.target_id) and ^global_enabled))
+    |> select([t, settings: s, request: r], {t.id, s, r.last_requested_at})
     |> Repo.all()
   end
 
-  defp due_targets(:cluster, requested_before) do
+  # Registered targets with selected checks. A cluster also has a checkable type and a
+  # registered host
+  defp eligible_targets(:host), do: registered_with_selected_checks(HostReadModel)
+
+  defp eligible_targets(:cluster) do
     ClusterReadModel
-    |> due(requested_before)
+    |> registered_with_selected_checks()
     |> where([c], c.type in ^Clusters.checkable_cluster_types())
     |> where([c], c.id in subquery(clusters_with_registered_hosts()))
-    |> select([c], c.id)
-    |> Repo.all()
   end
 
-  defp clusters_with_registered_hosts,
-    do: from(h in HostReadModel, where: is_nil(h.deregistered_at), select: h.cluster_id)
+  defp registered_with_selected_checks(read_model),
+    do: where(read_model, [t], is_nil(t.deregistered_at) and t.selected_checks != ^[])
 
-  # Registered targets with selected checks, never requested or last requested before the
-  # given time
-  defp due(read_model, requested_before) do
-    from t in read_model,
-      left_join: r in ChecksExecutionRequest,
-      on: r.target_id == t.id,
-      where:
-        is_nil(t.deregistered_at) and t.selected_checks != ^[] and
-          (is_nil(r.last_requested_at) or r.last_requested_at <= ^requested_before)
+  defp clusters_with_registered_hosts do
+    HostReadModel
+    |> where([h], is_nil(h.deregistered_at))
+    |> select([h], h.cluster_id)
   end
 
   defp request_execution(target_type, target_id, date_service) do
     case request_checks_execution(target_type, target_id) do
       :ok ->
+        requested_at = date_service.utc_now()
+
         Repo.insert!(
           %ChecksExecutionRequest{
             target_id: target_id,
             target_type: target_type,
-            last_requested_at: date_service.utc_now()
+            last_requested_at: requested_at
           },
           on_conflict: {:replace, [:last_requested_at, :updated_at]},
           conflict_target: :target_id
         )
+
+        Events.broadcast_execution_requested(target_type, target_id, requested_at)
 
       {:error, reason} ->
         Logger.error(
@@ -223,4 +277,9 @@ defmodule Trento.Checks do
         (t.target_type == ^:cluster and t.target_id not in ^cluster_ids)
     )
   end
+
+  defp next_full_minute(%DateTime{second: 0, microsecond: {0, _}} = time), do: time
+
+  defp next_full_minute(%DateTime{microsecond: {_, precision}} = time),
+    do: DateTime.add(%DateTime{time | second: 0, microsecond: {0, precision}}, 60)
 end
