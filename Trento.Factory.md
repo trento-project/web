@@ -65,7 +65,11 @@ A simple Factory helper module to be used within tests to generate test data
 
 # `checks_execution_request_factory`
 
+# `checks_frequency_factory`
+
 # `checks_frequency_settings_factory`
+
+# `checks_target_settings_factory`
 
 # `cib_resource_factory`
 

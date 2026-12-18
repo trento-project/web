@@ -94,8 +94,13 @@ Derived from Commanded.AggregateCase
 
 - [Trento.Checks.Enums.FrequencyUnit](Trento.Checks.Enums.FrequencyUnit.md): Type that represents the units of the checks frequency.
 
+- [Trento.Checks.Enums.TargetType](Trento.Checks.Enums.TargetType.md): Type that represents the targets of the checks: hosts and clusters.
+
+- [Trento.Checks.Events](Trento.Checks.Events.md): Behaviour and dispatcher for the events of the periodic checks executions.
 - [Trento.Checks.Frequency](Trento.Checks.Frequency.md): How often the checks run periodically on every target, such as hosts and clusters:
 every 5, 15 or 30 minutes, every 1, 6, 12 or 24 hours, or every 1, 2 or 4 weeks.
+
+- [Trento.Checks.TargetSettings](Trento.Checks.TargetSettings.md): The checks frequency settings of a host or cluster, used instead of the global ones.
 
 - [Trento.Commanded](Trento.Commanded.md): Trento Commanded Application
 
@@ -744,6 +749,8 @@ No changeset is defined here, since the schema is used to store append-only data
 
   - [Trento.Infrastructure.Commanded.EventHandlers.AlertsEventHandler](Trento.Infrastructure.Commanded.EventHandlers.AlertsEventHandler.md): This event handler is responsible to forward checks execution request to the agent.
 
+  - [Trento.Infrastructure.Commanded.EventHandlers.ChecksTargetSettingsCleanupEventHandler](Trento.Infrastructure.Commanded.EventHandlers.ChecksTargetSettingsCleanupEventHandler.md): Deletes the checks frequency settings of the deregistered hosts and clusters,
+so that a restored target uses the global ones.
   - [Trento.Infrastructure.Commanded.EventHandlers.DatabaseDeregistrationEventHandler](Trento.Infrastructure.Commanded.EventHandlers.DatabaseDeregistrationEventHandler.md): This event handler is responsible to forward deregistration commands to the SAP systems
 related to a deregistered database
 
@@ -803,6 +810,9 @@ delegates to `Sagents.AgentsDynamicSupervisor`.
   - [Trento.Infrastructure.Jobs.ApiKeyExpirationAlertJob](Trento.Infrastructure.Jobs.ApiKeyExpirationAlertJob.md): Sends an alert when the API key is about to expire or expired.
 
   - [Trento.Infrastructure.Jobs.ChecksExecutionRequestsCleaningJob](Trento.Infrastructure.Jobs.ChecksExecutionRequestsCleaningJob.md): Deletes the checks execution requests of the deregistered and removed hosts and clusters.
+
+  - [Trento.Infrastructure.Jobs.ChecksTargetSettingsCleaningJob](Trento.Infrastructure.Jobs.ChecksTargetSettingsCleaningJob.md): Deletes the checks frequency settings of the deregistered and removed hosts and clusters,
+the ones that the cleanup at deregistration missed.
 
   - [Trento.Infrastructure.Jobs.ClustersChecksExecutionJob](Trento.Infrastructure.Jobs.ClustersChecksExecutionJob.md): Requests the due checks executions of the clusters, see `Trento.Checks`.
 
@@ -871,7 +881,8 @@ Chart time series objects
 
   - [Trento.Infrastructure.Checks.HostExecutionEnv](Trento.Infrastructure.Checks.HostExecutionEnv.md): Host checks execution env map
 
-  - [Trento.Infrastructure.Checks.TargetType](Trento.Infrastructure.Checks.TargetType.md): Type that represents the possible target types for a check execution.
+  - [Trento.Infrastructure.Checks.PubSubEvents](Trento.Infrastructure.Checks.PubSubEvents.md): Default `Trento.Checks.Events` implementation: the events of the periodic checks
+executions carried over `Phoenix.PubSub`.
 
 - Support
   - [Trento.Support.AbilitiesHelper](Trento.Support.AbilitiesHelper.md): Helper functions for bodyguard policies

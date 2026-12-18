@@ -12,7 +12,7 @@
 
     <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
 
-    <script defer src="dist/sidebar_items-F066CBB1.js"></script>
+    <script defer src="dist/sidebar_items-9ECD45A6.js"></script>
     <script defer src="docs_config.js"></script>
     <script defer src="dist/html-LBCGAQQV.js"></script>
 
@@ -130,6 +130,20 @@ Trento Web
       </a>
       <span class="text">Summary</span>
     </h2>
+<div class="summary-types summary">
+  <h3>
+    <a href="#types">Types</a>
+  </h3>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:effective_settings/0" data-no-tooltip="" translate="no">effective_settings()</a>
+
+      </div>
+
+    </div>
+
+</div>
 <div class="summary-functions summary">
   <h3>
     <a href="#functions">Functions</a>
@@ -149,14 +163,112 @@ target was restored in the meantime.</p></div>
 
     <div class="summary-row">
       <div class="summary-signature">
+        <a href="#delete_stale_target_settings/1" data-no-tooltip="" translate="no">delete_stale_target_settings(date_service \\ DateService)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Deletes the checks frequency settings of the hosts and clusters that are deregistered or
+removed, and returns how many it deleted. The settings stored since it started are kept,
+because their target was restored in the meantime.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#delete_target_settings/3" data-no-tooltip="" translate="no">delete_target_settings(target_type, target_id, opts \\ [])</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Deletes the checks frequency settings of a host or cluster, so that it uses the global ones.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#due?/2" data-no-tooltip="" translate="no">due?(due_at, now)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Whether the checks are due at the given time.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#due_at/2" data-no-tooltip="" translate="no">due_at(arg1, last_requested_at)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>When the checks of a target are due, given its effective settings and the time of its
+last periodic request: one frequency after the minute of that request, nil when they do
+not run periodically, :now when the target was never requested. Counting from the minute
+keeps the cadence of a target requested late in that minute.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#effective_settings/2" data-no-tooltip="" translate="no">effective_settings(arg1, arg2)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>The settings in use for a target: its own, or else the global ones.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#get_target_settings/2" data-no-tooltip="" translate="no">get_target_settings(target_type, target_id)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Returns the checks frequency settings of a host or cluster, or nil when it uses the global ones.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#next_execution_at/2" data-no-tooltip="" translate="no">next_execution_at(due_at, now)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>The next periodic execution: the first full minute, when the jobs run, at or after the
+due time, or nil when the checks do not run periodically.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#put_target_settings/3" data-no-tooltip="" translate="no">put_target_settings(target_type, target_id, attrs)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Stores the checks frequency settings of a host or cluster, replacing the previous ones.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
         <a href="#request_due_executions/2" data-no-tooltip="" translate="no">request_due_executions(target_type, date_service \\ DateService)</a>
 
       </div>
 
         <div class="summary-synopsis"><p>Requests a checks execution for the registered hosts, or checkable clusters, with selected
-checks that were never requested or were last requested at least one checks frequency ago.
-Nothing is requested while the periodic checks are disabled. A failed request is logged and
-retried at the next call.</p></div>
+checks that are due by their effective settings: their own, or else the global ones. A
+target is due when it was never requested or one frequency passed since the minute of its
+last request. Targets whose effective settings are disabled are skipped. A failed request
+is logged and retried at the next call.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#subscribe_to_events/0" data-no-tooltip="" translate="no">subscribe_to_events()</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Subscribes the calling process to the events of the periodic checks executions, see
+<a href="Trento.Checks.Events.html"><code class="inline">Trento.Checks.Events</code></a>.</p></div>
 
     </div>
 
@@ -164,6 +276,49 @@ retried at the next call.</p></div>
 
   </section>
 
+
+  <section id="types" class="details-list">
+    <h2 class="section-heading">
+      <a class="hover-link" href="#types">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Types</span>
+    </h2>
+
+    <div class="types-list">
+<section class="detail" id="t:effective_settings/0">
+
+  <div class="detail-header">
+    <a href="#t:effective_settings/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">effective_settings()</h1>
+
+
+        <a href="https://github.com/trento-project/web/blob/main/lib/trento/checks.ex#L24" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@type</span> effective_settings() ::
+  %{enabled: true, frequency: <a href="Trento.Checks.Frequency.html#t:t/0">Trento.Checks.Frequency.t</a>()}
+  | %{enabled: false, frequency: <a href="Trento.Checks.Frequency.html#t:t/0">Trento.Checks.Frequency.t</a>() | nil}</pre>
+
+      </div>
+
+
+  </section>
+</section>
+
+    </div>
+  </section>
 
   <section id="functions" class="details-list">
     <h2 class="section-heading">
@@ -186,7 +341,7 @@ retried at the next call.</p></div>
       <h1 class="signature" translate="no">delete_stale_execution_requests(date_service \\ DateService)</h1>
 
 
-        <a href="https://github.com/trento-project/web/blob/main/lib/trento/checks.ex#L46" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/trento-project/web/blob/main/lib/trento/checks.ex#L66" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -206,6 +361,248 @@ returns how many it deleted. The requests made since it started are kept, becaus
 target was restored in the meantime.</p>
   </section>
 </section>
+<section class="detail" id="delete_stale_target_settings/1">
+
+    <span id="delete_stale_target_settings/0"></span>
+
+  <div class="detail-header">
+    <a href="#delete_stale_target_settings/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">delete_stale_target_settings(date_service \\ DateService)</h1>
+
+
+        <a href="https://github.com/trento-project/web/blob/main/lib/trento/checks.ex#L84" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> delete_stale_target_settings(<a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">module</a>()) :: <a href="https://elixir.hexdocs.pm/typespecs.html#basic-types">non_neg_integer</a>()</pre>
+
+      </div>
+
+<p>Deletes the checks frequency settings of the hosts and clusters that are deregistered or
+removed, and returns how many it deleted. The settings stored since it started are kept,
+because their target was restored in the meantime.</p>
+  </section>
+</section>
+<section class="detail" id="delete_target_settings/3">
+
+    <span id="delete_target_settings/2"></span>
+
+  <div class="detail-header">
+    <a href="#delete_target_settings/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">delete_target_settings(target_type, target_id, opts \\ [])</h1>
+
+
+        <a href="https://github.com/trento-project/web/blob/main/lib/trento/checks.ex#L135" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> delete_target_settings(<a href="Trento.Checks.Enums.TargetType.html#t:t/0">Trento.Checks.Enums.TargetType.t</a>(), <a href="https://elixir.hexdocs.pm/String.html#t:t/0">String.t</a>(), [
+  {:changed_before, <a href="https://elixir.hexdocs.pm/DateTime.html#t:t/0">DateTime.t</a>()}
+]) :: :ok</pre>
+
+      </div>
+
+<p>Deletes the checks frequency settings of a host or cluster, so that it uses the global ones.</p><h2 id="delete_target_settings/3-options" class="section-heading"><a href="#delete_target_settings/3-options" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Options</span></h2><ul><li><code class="inline">:changed_before</code> - deletes the settings only if they did not change since this time,
+keeping the ones stored afterwards</li></ul>
+  </section>
+</section>
+<section class="detail" id="due?/2">
+
+  <div class="detail-header">
+    <a href="#due?/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">due?(due_at, now)</h1>
+
+
+        <a href="https://github.com/trento-project/web/blob/main/lib/trento/checks.ex#L180" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> due?(<a href="https://elixir.hexdocs.pm/DateTime.html#t:t/0">DateTime.t</a>() | :now | nil, <a href="https://elixir.hexdocs.pm/DateTime.html#t:t/0">DateTime.t</a>()) :: <a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">boolean</a>()</pre>
+
+      </div>
+
+<p>Whether the checks are due at the given time.</p>
+  </section>
+</section>
+<section class="detail" id="due_at/2">
+
+  <div class="detail-header">
+    <a href="#due_at/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">due_at(arg1, last_requested_at)</h1>
+
+
+        <a href="https://github.com/trento-project/web/blob/main/lib/trento/checks.ex#L170" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> due_at(<a href="#t:effective_settings/0">effective_settings</a>(), <a href="https://elixir.hexdocs.pm/DateTime.html#t:t/0">DateTime.t</a>() | nil) :: <a href="https://elixir.hexdocs.pm/DateTime.html#t:t/0">DateTime.t</a>() | :now | nil</pre>
+
+      </div>
+
+<p>When the checks of a target are due, given its effective settings and the time of its
+last periodic request: one frequency after the minute of that request, nil when they do
+not run periodically, :now when the target was never requested. Counting from the minute
+keeps the cadence of a target requested late in that minute.</p>
+  </section>
+</section>
+<section class="detail" id="effective_settings/2">
+
+  <div class="detail-header">
+    <a href="#effective_settings/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">effective_settings(arg1, arg2)</h1>
+
+
+        <a href="https://github.com/trento-project/web/blob/main/lib/trento/checks.ex#L157" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> effective_settings(
+  <a href="Trento.Checks.TargetSettings.html#t:t/0">Trento.Checks.TargetSettings.t</a>() | nil,
+  <a href="Trento.Settings.ChecksFrequencySettings.html#t:t/0">Trento.Settings.ChecksFrequencySettings.t</a>()
+) :: <a href="#t:effective_settings/0">effective_settings</a>()</pre>
+
+      </div>
+
+<p>The settings in use for a target: its own, or else the global ones.</p>
+  </section>
+</section>
+<section class="detail" id="get_target_settings/2">
+
+  <div class="detail-header">
+    <a href="#get_target_settings/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">get_target_settings(target_type, target_id)</h1>
+
+
+        <a href="https://github.com/trento-project/web/blob/main/lib/trento/checks.ex#L107" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> get_target_settings(<a href="Trento.Checks.Enums.TargetType.html#t:t/0">Trento.Checks.Enums.TargetType.t</a>(), <a href="https://elixir.hexdocs.pm/String.html#t:t/0">String.t</a>()) ::
+  <a href="Trento.Checks.TargetSettings.html#t:t/0">Trento.Checks.TargetSettings.t</a>() | nil</pre>
+
+      </div>
+
+<p>Returns the checks frequency settings of a host or cluster, or nil when it uses the global ones.</p>
+  </section>
+</section>
+<section class="detail" id="next_execution_at/2">
+
+  <div class="detail-header">
+    <a href="#next_execution_at/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">next_execution_at(due_at, now)</h1>
+
+
+        <a href="https://github.com/trento-project/web/blob/main/lib/trento/checks.ex#L189" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> next_execution_at(<a href="https://elixir.hexdocs.pm/DateTime.html#t:t/0">DateTime.t</a>() | :now | nil, <a href="https://elixir.hexdocs.pm/DateTime.html#t:t/0">DateTime.t</a>()) :: <a href="https://elixir.hexdocs.pm/DateTime.html#t:t/0">DateTime.t</a>() | nil</pre>
+
+      </div>
+
+<p>The next periodic execution: the first full minute, when the jobs run, at or after the
+due time, or nil when the checks do not run periodically.</p>
+  </section>
+</section>
+<section class="detail" id="put_target_settings/3">
+
+  <div class="detail-header">
+    <a href="#put_target_settings/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">put_target_settings(target_type, target_id, attrs)</h1>
+
+
+        <a href="https://github.com/trento-project/web/blob/main/lib/trento/checks.ex#L115" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> put_target_settings(<a href="Trento.Checks.Enums.TargetType.html#t:t/0">Trento.Checks.Enums.TargetType.t</a>(), <a href="https://elixir.hexdocs.pm/String.html#t:t/0">String.t</a>(), <a href="https://elixir.hexdocs.pm/typespecs.html#basic-types">map</a>()) ::
+  {:ok, <a href="Trento.Checks.TargetSettings.html#t:t/0">Trento.Checks.TargetSettings.t</a>()} | {:error, <a href="https://ecto.hexdocs.pm/3.14.3/Ecto.Changeset.html#t:t/0">Ecto.Changeset.t</a>()}</pre>
+
+      </div>
+
+<p>Stores the checks frequency settings of a host or cluster, replacing the previous ones.</p>
+  </section>
+</section>
 <section class="detail" id="request_due_executions/2">
 
     <span id="request_due_executions/1"></span>
@@ -218,7 +615,7 @@ target was restored in the meantime.</p>
       <h1 class="signature" translate="no">request_due_executions(target_type, date_service \\ DateService)</h1>
 
 
-        <a href="https://github.com/trento-project/web/blob/main/lib/trento/checks.ex#L34" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/trento-project/web/blob/main/lib/trento/checks.ex#L43" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -229,14 +626,49 @@ target was restored in the meantime.</p>
 
       <div class="specs">
 
-          <pre translate="no"><span class="attribute">@spec</span> request_due_executions(:host | :cluster, <a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">module</a>()) :: :ok</pre>
+          <pre translate="no"><span class="attribute">@spec</span> request_due_executions(<a href="Trento.Checks.Enums.TargetType.html#t:t/0">Trento.Checks.Enums.TargetType.t</a>(), <a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">module</a>()) :: :ok</pre>
 
       </div>
 
 <p>Requests a checks execution for the registered hosts, or checkable clusters, with selected
-checks that were never requested or were last requested at least one checks frequency ago.
-Nothing is requested while the periodic checks are disabled. A failed request is logged and
-retried at the next call.</p>
+checks that are due by their effective settings: their own, or else the global ones. A
+target is due when it was never requested or one frequency passed since the minute of its
+last request. Targets whose effective settings are disabled are skipped. A failed request
+is logged and retried at the next call.</p><p>The due decision uses the minute the job starts, on the app clock. A job starts once the app
+clock reached the minute that Oban cron matched, so it does not request the checks before
+the next execution shown to the users, and a job that starts late still requests the checks
+that became due while it waited. The <code class="inline">scheduled_at</code> of the job is not used: Oban stamps it
+with the database clock, and a database clock ahead of the app would request the checks
+early.</p>
+  </section>
+</section>
+<section class="detail" id="subscribe_to_events/0">
+
+  <div class="detail-header">
+    <a href="#subscribe_to_events/0" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">subscribe_to_events()</h1>
+
+
+        <a href="https://github.com/trento-project/web/blob/main/lib/trento/checks.ex#L101" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> subscribe_to_events() :: :ok | {:error, <a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">term</a>()}</pre>
+
+      </div>
+
+<p>Subscribes the calling process to the events of the periodic checks executions, see
+<a href="Trento.Checks.Events.html"><code class="inline">Trento.Checks.Events</code></a>.</p>
   </section>
 </section>
 

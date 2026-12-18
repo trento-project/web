@@ -49,7 +49,10 @@ Trento.Charts.SampledMetric.md
 Trento.Charts.md
 Trento.Checks.ChecksExecutionRequest.md
 Trento.Checks.Enums.FrequencyUnit.md
+Trento.Checks.Enums.TargetType.md
+Trento.Checks.Events.md
 Trento.Checks.Frequency.md
+Trento.Checks.TargetSettings.md
 Trento.Checks.md
 Trento.Clusters.Cluster.md
 Trento.Clusters.ClusterEnrichmentData.md
@@ -344,10 +347,11 @@ Trento.Infrastructure.Checks.AMQP.Processor.md
 Trento.Infrastructure.Checks.AMQP.Publisher.md
 Trento.Infrastructure.Checks.ClusterExecutionEnv.md
 Trento.Infrastructure.Checks.HostExecutionEnv.md
-Trento.Infrastructure.Checks.TargetType.md
+Trento.Infrastructure.Checks.PubSubEvents.md
 Trento.Infrastructure.Checks.md
 Trento.Infrastructure.Commanded.EventHandlers.ActivityLogEventHandler.md
 Trento.Infrastructure.Commanded.EventHandlers.AlertsEventHandler.md
+Trento.Infrastructure.Commanded.EventHandlers.ChecksTargetSettingsCleanupEventHandler.md
 Trento.Infrastructure.Commanded.EventHandlers.DatabaseDeregistrationEventHandler.md
 Trento.Infrastructure.Commanded.EventHandlers.DatabaseRestoreEventHandler.md
 Trento.Infrastructure.Commanded.EventHandlers.RollUpEventHandler.md
@@ -368,6 +372,7 @@ Trento.Infrastructure.Discovery.AMQP.Publisher.md
 Trento.Infrastructure.Jobs.ActivityLogCleaningJob.md
 Trento.Infrastructure.Jobs.ApiKeyExpirationAlertJob.md
 Trento.Infrastructure.Jobs.ChecksExecutionRequestsCleaningJob.md
+Trento.Infrastructure.Jobs.ChecksTargetSettingsCleaningJob.md
 Trento.Infrastructure.Jobs.ClustersChecksExecutionJob.md
 Trento.Infrastructure.Jobs.DiscoveryEventsPruningJob.md
 Trento.Infrastructure.Jobs.HostsChecksExecutionJob.md

@@ -14,7 +14,7 @@ Checks Engine service integration
 # `target_type`
 
 ```elixir
-@type target_type() :: Trento.Infrastructure.Checks.TargetType.t()
+@type target_type() :: Trento.Checks.Enums.TargetType.t()
 ```
 
 # `targets`
