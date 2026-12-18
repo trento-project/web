@@ -181,6 +181,20 @@ defmodule Trento.HostsTest do
     end
   end
 
+  describe "registered?/1" do
+    test "should tell whether a host is registered" do
+      %{id: registered_host_id} = insert(:host)
+      %{id: deregistered_host_id} = insert(:host, deregistered_at: DateTime.utc_now())
+      # Added to a cluster before its own registration was projected
+      %{id: not_registered_host_id} = insert(:host, hostname: nil)
+
+      assert Hosts.registered?(registered_host_id)
+      refute Hosts.registered?(deregistered_host_id)
+      refute Hosts.registered?(not_registered_host_id)
+      refute Hosts.registered?(UUID.uuid4())
+    end
+  end
+
   describe "retrieving a host by identifier" do
     test "should not return a non existent host" do
       assert {:error, :not_found} == Hosts.by_id(Faker.UUID.v4())
