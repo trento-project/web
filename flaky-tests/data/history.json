@@ -1,21 +1,5 @@
 [
   {
-    "timestamp": "2026-10-21T20:31:30Z",
-    "commit": "567eb39394675447e768319314e26a23cb9ba88d",
-    "run_id": "39671049597",
-    "suite": "Backend — Elixir 1.19.5-otp-27, OTP 27.3.4.11",
-    "metrics": {
-      "completed_runs": 41,
-      "failed_runs": 1
-    },
-    "top_flaky_tests": [
-      {
-        "name": "Elixir.Trento.UsersTest::test users validate_totp/2 validates totp correctly",
-        "score": 0.05001
-      }
-    ]
-  },
-  {
     "timestamp": "2026-10-21T20:52:17Z",
     "commit": "567eb39394675447e768319314e26a23cb9ba88d",
     "run_id": "39674033605",
@@ -4130,6 +4114,17 @@
     "commit": "a6abc1a32ad49d9cfdc0057c8e34d60c638567fb",
     "run_id": "50543095851",
     "suite": "Jest — Node 24.13.1",
+    "metrics": {
+      "completed_runs": 50,
+      "failed_runs": 0
+    },
+    "top_flaky_tests": []
+  },
+  {
+    "timestamp": "2026-12-19T21:39:55Z",
+    "commit": "a6abc1a32ad49d9cfdc0057c8e34d60c638567fb",
+    "run_id": "50543095851",
+    "suite": "Jest — Node 20.20.0",
     "metrics": {
       "completed_runs": 50,
       "failed_runs": 0
