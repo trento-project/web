@@ -4,7 +4,7 @@
 defmodule Trento.Infrastructure.Checks.PubSubEvents do
   @moduledoc """
   Default `Trento.Checks.Events` implementation: the events of the periodic checks
-  executions carried over `Phoenix.PubSub`.
+  executions and of the checks frequency of the targets, carried over `Phoenix.PubSub`.
   """
 
   @behaviour Trento.Checks.Events
@@ -21,5 +21,14 @@ defmodule Trento.Infrastructure.Checks.PubSubEvents do
         Trento.PubSub,
         @topic,
         {:checks_execution_requested, target_type, target_id, requested_at}
+      )
+
+  @impl true
+  def broadcast_checks_frequency_updated(target_type, target_id),
+    do:
+      Phoenix.PubSub.broadcast(
+        Trento.PubSub,
+        @topic,
+        {:checks_frequency_updated, target_type, target_id}
       )
 end

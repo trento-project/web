@@ -707,6 +707,56 @@ defmodule Trento.ChecksTest do
                )
     end
 
+    for target_type <- [:host, :cluster] do
+      @target_type target_type
+
+      test "should publish the changes of the own checks frequency of a #{target_type}" do
+        :ok = Checks.subscribe_to_events()
+        %{id: target_id} = insert_target(@target_type)
+
+        assert {:ok, _} =
+                 Checks.put_checks_schedule(
+                   @target_type,
+                   target_id,
+                   %{enabled: true, frequency: %{value: 6, unit: :hour}},
+                   DateService.Mock
+                 )
+
+        assert_receive {:checks_frequency_updated, @target_type, ^target_id}
+
+        assert :ok = Checks.delete_checks_schedule(@target_type, target_id)
+
+        assert_receive {:checks_frequency_updated, @target_type, ^target_id}
+      end
+
+      test "should not publish a refused change of the checks frequency of a #{target_type}" do
+        :ok = Checks.subscribe_to_events()
+        %{id: target_id} = insert_target(@target_type)
+        unknown_id = Faker.UUID.v4()
+
+        assert {:error, %Ecto.Changeset{}} =
+                 Checks.put_checks_schedule(
+                   @target_type,
+                   target_id,
+                   %{enabled: true, frequency: %{value: 2, unit: :hour}},
+                   DateService.Mock
+                 )
+
+        assert {:error, :not_found} =
+                 Checks.put_checks_schedule(
+                   @target_type,
+                   unknown_id,
+                   %{enabled: true, frequency: %{value: 1, unit: :hour}},
+                   DateService.Mock
+                 )
+
+        assert {:error, :not_found} = Checks.delete_checks_schedule(@target_type, unknown_id)
+
+        refute_receive {:checks_frequency_updated, _, ^target_id}
+        refute_receive {:checks_frequency_updated, _, ^unknown_id}
+      end
+    end
+
     test "should store the own schedule of a cluster of a type that is not checkable" do
       %{id: cluster_id} = insert_target(:cluster, type: ClusterType.unknown())
 
