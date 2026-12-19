@@ -3,17 +3,6 @@
     "timestamp": "2026-10-20T20:51:18Z",
     "commit": "ee4669d42432274fb1c8fc0435a6b2db6f30157f",
     "run_id": "39495521007",
-    "suite": "Jest — Node 24.13.1",
-    "metrics": {
-      "completed_runs": 50,
-      "failed_runs": 0
-    },
-    "top_flaky_tests": []
-  },
-  {
-    "timestamp": "2026-10-20T20:51:18Z",
-    "commit": "ee4669d42432274fb1c8fc0435a6b2db6f30157f",
-    "run_id": "39495521007",
     "suite": "Jest — Node 20.20.0",
     "metrics": {
       "completed_runs": 50,
@@ -4150,5 +4139,37 @@
       "failed_runs": 0
     },
     "top_flaky_tests": []
+  },
+  {
+    "timestamp": "2026-12-18T22:48:14Z",
+    "commit": "7794fade7785c751f2fd34a4cbbc15f1834ceb95",
+    "run_id": "50404750561",
+    "suite": "E2E",
+    "metrics": {
+      "completed_runs": 99,
+      "failed_runs": 4
+    },
+    "top_flaky_tests": [
+      {
+        "name": "should mark SAP system data as sync when the agent starts reporting data again::SAP Systems Overview Stale data should mark SAP system data as sync when the agent starts reporting data again",
+        "score": 0.05001
+      },
+      {
+        "name": "should mark SAP system data as sync when the agent with a database instance starts reporting data again::SAP Systems Overview Stale data should mark SAP system data as sync when the agent with a database instance starts reporting data again",
+        "score": 0.05001
+      },
+      {
+        "name": "should mark cluster data as sync when the agent starts reporting data again::HANA cluster details Stale data should mark cluster data as sync when the agent starts reporting data again",
+        "score": 0.05001
+      },
+      {
+        "name": "should mark database data as sync when the agent starts reporting data again::HANA database details Stale data should mark database data as sync when the agent starts reporting data again",
+        "score": 0.02501
+      },
+      {
+        "name": "should start autorefresh ticker::Activity Log page Autorefresh should start autorefresh ticker",
+        "score": 0.02501
+      }
+    ]
   }
 ]
