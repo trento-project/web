@@ -1,16 +1,5 @@
 [
   {
-    "timestamp": "2026-10-20T20:51:18Z",
-    "commit": "ee4669d42432274fb1c8fc0435a6b2db6f30157f",
-    "run_id": "39495521007",
-    "suite": "Jest — Node 20.20.0",
-    "metrics": {
-      "completed_runs": 50,
-      "failed_runs": 0
-    },
-    "top_flaky_tests": []
-  },
-  {
     "timestamp": "2026-10-20T21:37:34Z",
     "commit": "ee4669d42432274fb1c8fc0435a6b2db6f30157f",
     "run_id": "39501871293",
@@ -4168,6 +4157,22 @@
       },
       {
         "name": "should start autorefresh ticker::Activity Log page Autorefresh should start autorefresh ticker",
+        "score": 0.02501
+      }
+    ]
+  },
+  {
+    "timestamp": "2026-12-19T21:08:51Z",
+    "commit": "a6abc1a32ad49d9cfdc0057c8e34d60c638567fb",
+    "run_id": "50539971507",
+    "suite": "Backend — Elixir 1.19.5-otp-27, OTP 27.3.4.11",
+    "metrics": {
+      "completed_runs": 40,
+      "failed_runs": 1
+    },
+    "top_flaky_tests": [
+      {
+        "name": "Elixir.Trento.DiscoveryTest::test request discovery should request cluster hosts discovery",
         "score": 0.02501
       }
     ]
