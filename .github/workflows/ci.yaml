@@ -185,7 +185,7 @@ jobs:
           fetch-depth: 0
       - name: Setup Node
         id: setup-node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v6
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v6
         with:
           node-version: ${{ matrix.nodejs }}
       - name: Retrieve NPM Cached Dependencies
@@ -277,7 +277,7 @@ jobs:
           fetch-depth: 0
       - name: Setup Node
         id: setup-node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v6
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v6
         with:
           node-version: ${{ matrix.nodejs }}
       - name: Retrieve NPM Cached Dependencies
@@ -338,7 +338,7 @@ jobs:
           fetch-depth: 0
       - name: Setup Node
         id: setup-node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v6
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v6
         with:
           node-version: ${{ matrix.nodejs }}
       - name: Retrieve NPM Cached Dependencies
@@ -549,7 +549,7 @@ jobs:
           elixir-version: ${{ needs.elixir-toolchain.outputs.ELIXIR_DEV }}
       - name: Setup Node
         id: setup-node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v6
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v6
         with:
           node-version: ${{ needs.setup-matrix-env.outputs.NODEJS_DEV }}
       - name: Retrieve NPM Cached Dependencies
@@ -584,7 +584,7 @@ jobs:
           fetch-depth: 0
       - name: Setup Node
         id: setup-node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v6
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v6
         with:
           node-version: ${{ needs.setup-matrix-env.outputs.NODEJS_DEV }}
       - name: Retrieve E2E NPM Cached Dependencies
@@ -629,7 +629,7 @@ jobs:
           elixir-version: ${{ needs.elixir-toolchain.outputs.ELIXIR_DEV }}
       - name: Setup Node
         id: setup-node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v6
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v6
         with:
           node-version: ${{ needs.setup-matrix-env.outputs.NODEJS_DEV }}
       - name: Retrieve NPM Cached Dependencies
@@ -746,7 +746,7 @@ jobs:
           elixir-version: ${{ needs.elixir-toolchain.outputs.ELIXIR_DEV }}
       - name: Setup Node
         id: setup-node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v6
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v6
         with:
           node-version: ${{ needs.setup-matrix-env.outputs.NODEJS_DEV }}
       - name: Retrieve NPM Cached Dependencies
@@ -944,7 +944,7 @@ jobs:
           elixir-version: ${{ needs.elixir-toolchain.outputs.ELIXIR_DEV }}
       - name: Setup Node
         id: setup-node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v6
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v6
         with:
           node-version: ${{ env.NODEJS_VERSION }}
       - name: Retrieve NPM Cached Dependencies
@@ -1070,7 +1070,7 @@ jobs:
           elixir-version: ${{ matrix.toolchain.elixir }}
       - name: Setup Node.js
         id: setup-node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v6
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v6
         with:
           node-version: ${{ needs.setup-matrix-env.outputs.NODEJS_DEV }}
       - name: Install API linting tools
