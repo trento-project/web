@@ -45,6 +45,24 @@ describe('ActivityLogsSettingsModal component', () => {
     });
   });
 
+  it('should leave no blank line below the buttons without a generic error', async () => {
+    await act(async () =>
+      render(
+        <ActivityLogsSettingsModal
+          open
+          onSave={() => {}}
+          onCancel={() => {}}
+          initialRetentionTime={{ value: 1, unit: 'day' }}
+        />
+      )
+    );
+
+    expect(
+      screen.getByRole('button', { name: 'Cancel' }).parentElement
+        .nextElementSibling
+    ).toBeNull();
+  });
+
   it('should throw when required props are not provided', async () => {
     const errorSpy = jest.fn();
 
