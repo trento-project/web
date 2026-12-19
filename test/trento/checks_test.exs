@@ -41,7 +41,7 @@ defmodule Trento.ChecksTest do
         assert_requested(@target_type, [target_id])
 
         assert %ChecksExecutionRequest{target_type: @target_type, last_requested_at: @now} =
-                 Repo.get!(ChecksExecutionRequest, target_id)
+                 get_execution_request(@target_type, target_id)
       end
 
       test "should request again the #{target_type}s last requested 5 minutes ago, by default" do
@@ -64,10 +64,10 @@ defmodule Trento.ChecksTest do
         assert_requested(@target_type, [due_id])
 
         assert %ChecksExecutionRequest{last_requested_at: @now} =
-                 Repo.get!(ChecksExecutionRequest, due_id)
+                 get_execution_request(@target_type, due_id)
 
         assert %ChecksExecutionRequest{last_requested_at: ~U[2026-03-02 09:58:00.000000Z]} =
-                 Repo.get!(ChecksExecutionRequest, recent_id)
+                 get_execution_request(@target_type, recent_id)
       end
 
       test "should publish the periodic request of a #{target_type}" do
@@ -218,6 +218,38 @@ defmodule Trento.ChecksTest do
 
         assert_requested(@target_type, [target_id])
       end
+
+      test "should request a #{target_type} requested recently as another target type with the same id" do
+        [other_target_type] = [:host, :cluster] -- [@target_type]
+        %{id: target_id} = insert_target(@target_type)
+
+        insert(:checks_execution_request,
+          target_type: other_target_type,
+          target_id: target_id,
+          last_requested_at: ~U[2026-03-02 09:58:00.000000Z]
+        )
+
+        assert_requested(@target_type, [target_id])
+      end
+
+      test "should store the request of a #{target_type} apart from another target type with the same id" do
+        [other_target_type] = [:host, :cluster] -- [@target_type]
+        %{id: target_id} = insert_target(@target_type)
+
+        insert(:checks_execution_request,
+          target_type: other_target_type,
+          target_id: target_id,
+          last_requested_at: ~U[2026-03-02 09:00:00.000000Z]
+        )
+
+        assert_requested(@target_type, [target_id])
+
+        assert %ChecksExecutionRequest{last_requested_at: @now} =
+                 get_execution_request(@target_type, target_id)
+
+        assert %ChecksExecutionRequest{last_requested_at: ~U[2026-03-02 09:00:00.000000Z]} =
+                 get_execution_request(other_target_type, target_id)
+      end
     end
 
     test "should store the time of each request, not the time of its job" do
@@ -228,7 +260,7 @@ defmodule Trento.ChecksTest do
       assert_requested(:host, [host_id])
 
       assert %ChecksExecutionRequest{last_requested_at: ~U[2026-03-02 10:00:40.000000Z]} =
-               Repo.get!(ChecksExecutionRequest, host_id)
+               get_execution_request(:host, host_id)
     end
 
     test "should keep the cadence when a job starts late in its minute" do
@@ -416,10 +448,10 @@ defmodule Trento.ChecksTest do
                  "Failed to request checks execution, host: #{host_id}, reason: :amqp_error"
       end
 
-      assert nil == Repo.get(ChecksExecutionRequest, never_requested_id)
+      assert nil == get_execution_request(:host, never_requested_id)
 
       assert %ChecksExecutionRequest{last_requested_at: ~U[2026-03-02 09:50:00.000000Z]} =
-               Repo.get!(ChecksExecutionRequest, requested_id)
+               get_execution_request(:host, requested_id)
 
       assert_requested(:host, [never_requested_id, requested_id])
     end
@@ -556,6 +588,19 @@ defmodule Trento.ChecksTest do
                 next_execution_at: @now,
                 due: true
               }} == Checks.get_checks_schedule(:host, host_id, DateService.Mock)
+    end
+
+    test "should not use the request of a cluster with the same id as a host" do
+      %{id: host_id} = insert(:host)
+
+      insert(:checks_execution_request,
+        target_type: :cluster,
+        target_id: host_id,
+        last_requested_at: ~U[2026-03-02 09:58:00.000000Z]
+      )
+
+      assert {:ok, %{next_execution_at: @now}} =
+               Checks.get_checks_schedule(:host, host_id, DateService.Mock)
     end
 
     test "should return the own schedule of a cluster" do
@@ -870,6 +915,9 @@ defmodule Trento.ChecksTest do
       assert %{enabled: false, frequency: nil} = Checks.effective_settings(nil, global)
     end
   end
+
+  defp get_execution_request(target_type, target_id),
+    do: Repo.get_by(ChecksExecutionRequest, target_type: target_type, target_id: target_id)
 
   # A cluster gets a registered host, without selected checks so that it is not a due host
   defp insert_target(target_type, attrs \\ [])
