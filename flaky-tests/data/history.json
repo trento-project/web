@@ -1,29 +1,5 @@
 [
   {
-    "timestamp": "2026-10-22T20:28:57Z",
-    "commit": "567eb39394675447e768319314e26a23cb9ba88d",
-    "run_id": "39849224437",
-    "suite": "Backend — Elixir 1.19.5-otp-27, OTP 27.3.4.11",
-    "metrics": {
-      "completed_runs": 45,
-      "failed_runs": 3
-    },
-    "top_flaky_tests": [
-      {
-        "name": "Elixir.TrentoWeb.AIAssistantChannelTest::test handle_in send_message/3 — access_token validation replies {-error, -unauthorized} when token sub does not match the socket user",
-        "score": 0.5
-      },
-      {
-        "name": "Elixir.Trento.Infrastructure.Alerting.AlertingTest::test Alerting the configured recipient about crucial facts with email notifications Notify heartbeat failed filtering out deregistered clusters",
-        "score": 0.05001
-      },
-      {
-        "name": "Elixir.Trento.Infrastructure.Messaging.Adapter.AMQP.ConsumerTest::test handle_message/1 should consume any incoming message",
-        "score": 0.02501
-      }
-    ]
-  },
-  {
     "timestamp": "2026-10-22T20:46:15Z",
     "commit": "567eb39394675447e768319314e26a23cb9ba88d",
     "run_id": "39851703638",
@@ -4110,6 +4086,17 @@
     "commit": "a6abc1a32ad49d9cfdc0057c8e34d60c638567fb",
     "run_id": "50685046955",
     "suite": "Jest — Node 24.13.1",
+    "metrics": {
+      "completed_runs": 50,
+      "failed_runs": 0
+    },
+    "top_flaky_tests": []
+  },
+  {
+    "timestamp": "2026-12-20T21:54:35Z",
+    "commit": "a6abc1a32ad49d9cfdc0057c8e34d60c638567fb",
+    "run_id": "50685046955",
+    "suite": "Jest — Node 20.20.0",
     "metrics": {
       "completed_runs": 50,
       "failed_runs": 0
