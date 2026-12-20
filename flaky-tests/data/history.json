@@ -1,53 +1,5 @@
 [
   {
-    "timestamp": "2026-10-21T21:43:10Z",
-    "commit": "567eb39394675447e768319314e26a23cb9ba88d",
-    "run_id": "39681038891",
-    "suite": "E2E",
-    "metrics": {
-      "completed_runs": 100,
-      "failed_runs": 17
-    },
-    "top_flaky_tests": [
-      {
-        "name": "should include restored host again in the list::SAP system details Deregistration should include restored host again in the list",
-        "score": 0.25
-      },
-      {
-        "name": "should not load the page twice::Activity Log page Navigation should not load the page twice",
-        "score": 0.08683
-      },
-      {
-        "name": "should fail to login if TOTP code is not given::Users TOTP authentication should fail to login if TOTP code is not given",
-        "score": 0.08281
-      },
-      {
-        "name": "should disable TOTP authentication and check login works without TOTP::Users TOTP authentication should disable TOTP authentication and check login works without TOTP",
-        "score": 0.05001
-      },
-      {
-        "name": "should mark SAP system data as sync when the agent starts reporting data again::SAP system details Stale data should mark SAP system data as sync when the agent starts reporting data again",
-        "score": 0.05001
-      },
-      {
-        "name": "should mark SAP system data as sync when the agent with a database instance starts reporting data again::SAP system details Stale data should mark SAP system data as sync when the agent with a database instance starts reporting data again",
-        "score": 0.05001
-      },
-      {
-        "name": "should preserve filters when coming back to activity log view::Activity Log page Filtering should preserve filters when coming back to activity log view",
-        "score": 0.05001
-      },
-      {
-        "name": "should preserve the selected items per page when reloading clusters view::Clusters Overview Persistent filters should preserve the selected items per page when reloading clusters view",
-        "score": 0.05001
-      },
-      {
-        "name": "should mark the application instances and hosts health as stale when a non clustered application instance agent stops reporting::Homepage Stale data should mark the application instances and hosts health as stale when a non clustered application instance agent stops reporting",
-        "score": 0.02501
-      }
-    ]
-  },
-  {
     "timestamp": "2026-10-22T20:28:57Z",
     "commit": "567eb39394675447e768319314e26a23cb9ba88d",
     "run_id": "39849224437",
@@ -4152,5 +4104,16 @@
         "score": 0.05001
       }
     ]
+  },
+  {
+    "timestamp": "2026-12-20T21:54:35Z",
+    "commit": "a6abc1a32ad49d9cfdc0057c8e34d60c638567fb",
+    "run_id": "50685046955",
+    "suite": "Jest — Node 24.13.1",
+    "metrics": {
+      "completed_runs": 50,
+      "failed_runs": 0
+    },
+    "top_flaky_tests": []
   }
 ]
