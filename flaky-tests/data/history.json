@@ -1,21 +1,5 @@
 [
   {
-    "timestamp": "2026-10-23T20:18:36Z",
-    "commit": "567eb39394675447e768319314e26a23cb9ba88d",
-    "run_id": "40018210223",
-    "suite": "Backend — Elixir 1.19.5-otp-27, OTP 27.3.4.11",
-    "metrics": {
-      "completed_runs": 43,
-      "failed_runs": 1
-    },
-    "top_flaky_tests": [
-      {
-        "name": "Elixir.Trento.Infrastructure.Alerting.AlertingTest::test Alerting the configured recipient about crucial facts with email notifications Notify heartbeat failed filtering out deregistered clusters",
-        "score": 0.02501
-      }
-    ]
-  },
-  {
     "timestamp": "2026-10-23T20:37:11Z",
     "commit": "567eb39394675447e768319314e26a23cb9ba88d",
     "run_id": "40020619326",
@@ -4101,6 +4085,46 @@
       {
         "name": "Elixir.TrentoWeb.SessionControllerTest::test login endpoint should validate totp correctly",
         "score": 0.05001
+      }
+    ]
+  },
+  {
+    "timestamp": "2026-12-22T01:26:24Z",
+    "commit": "76f12402622636a77b849a36a1b185e01e8d5e22",
+    "run_id": "50944606335",
+    "suite": "E2E",
+    "metrics": {
+      "completed_runs": 100,
+      "failed_runs": 6
+    },
+    "top_flaky_tests": [
+      {
+        "name": "should not load the page twice::Activity Log page Navigation should not load the page twice",
+        "score": 0.07026
+      },
+      {
+        "name": "should include restored host again in the list of hosts after restoring it::HANA database details Deregistration should include restored host again in the list of hosts after restoring it",
+        "score": 0.05001
+      },
+      {
+        "name": "should include restored host again in the list::SAP system details Deregistration should include restored host again in the list",
+        "score": 0.05001
+      },
+      {
+        "name": "should mark SAP system data as sync when the agent starts reporting data again::SAP system details Stale data should mark SAP system data as sync when the agent starts reporting data again",
+        "score": 0.05001
+      },
+      {
+        "name": "should mark SAP system data as sync when the agent with a database instance starts reporting data again::SAP system details Stale data should mark SAP system data as sync when the agent with a database instance starts reporting data again",
+        "score": 0.05001
+      },
+      {
+        "name": "should mark the application instances and hosts health as stale when a non clustered application instance agent stops reporting::Homepage Stale data should mark the application instances and hosts health as stale when a non clustered application instance agent stops reporting",
+        "score": 0.05001
+      },
+      {
+        "name": "should update number of SLES subscriptions when a host is deregistered::About page should update number of SLES subscriptions when a host is deregistered",
+        "score": 0.02501
       }
     ]
   }
