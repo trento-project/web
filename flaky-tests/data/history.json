@@ -3,17 +3,6 @@
     "timestamp": "2026-10-23T20:37:11Z",
     "commit": "567eb39394675447e768319314e26a23cb9ba88d",
     "run_id": "40020619326",
-    "suite": "Jest — Node 24.13.1",
-    "metrics": {
-      "completed_runs": 50,
-      "failed_runs": 0
-    },
-    "top_flaky_tests": []
-  },
-  {
-    "timestamp": "2026-10-23T20:37:11Z",
-    "commit": "567eb39394675447e768319314e26a23cb9ba88d",
-    "run_id": "40020619326",
     "suite": "Jest — Node 20.20.0",
     "metrics": {
       "completed_runs": 50,
@@ -4124,6 +4113,22 @@
       },
       {
         "name": "should update number of SLES subscriptions when a host is deregistered::About page should update number of SLES subscriptions when a host is deregistered",
+        "score": 0.02501
+      }
+    ]
+  },
+  {
+    "timestamp": "2026-12-22T22:55:31Z",
+    "commit": "23108a5018a130141dc97fd8e832c8a8af95b26a",
+    "run_id": "51191717426",
+    "suite": "Backend — Elixir 1.19.5-otp-27, OTP 27.3.4.11",
+    "metrics": {
+      "completed_runs": 43,
+      "failed_runs": 1
+    },
+    "top_flaky_tests": [
+      {
+        "name": "Elixir.TrentoWeb.V1.HostControllerTest::test host bulk operations should perform bulk reboot operation when the user has expected ability",
         "score": 0.02501
       }
     ]
