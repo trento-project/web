@@ -1,37 +1,5 @@
 [
   {
-    "timestamp": "2026-10-22T21:36:25Z",
-    "commit": "567eb39394675447e768319314e26a23cb9ba88d",
-    "run_id": "39858622200",
-    "suite": "E2E",
-    "metrics": {
-      "completed_runs": 100,
-      "failed_runs": 22
-    },
-    "top_flaky_tests": [
-      {
-        "name": "should preserve filters when coming back to activity log view::Activity Log page Filtering should preserve filters when coming back to activity log view",
-        "score": 0.09621
-      },
-      {
-        "name": "should preserve filters when the activity log sidebar entry is clicked from the activity log view::Activity Log page Filtering should preserve filters when the activity log sidebar entry is clicked from the activity log view",
-        "score": 0.07997
-      },
-      {
-        "name": "should not load the page twice::Activity Log page Navigation should not load the page twice",
-        "score": 0.05063
-      },
-      {
-        "name": "should include restored host again in the list of hosts after restoring it::HANA database details Deregistration should include restored host again in the list of hosts after restoring it",
-        "score": 0.05001
-      },
-      {
-        "name": "should keep configuration when clear modal is dismissed::Users AI Configuration Clearing AI Configuration should keep configuration when clear modal is dismissed",
-        "score": 0.05001
-      }
-    ]
-  },
-  {
     "timestamp": "2026-10-23T20:18:36Z",
     "commit": "567eb39394675447e768319314e26a23cb9ba88d",
     "run_id": "40018210223",
@@ -4117,6 +4085,22 @@
       {
         "name": "should not load the page twice::Activity Log page Navigation should not load the page twice",
         "score": 0.02501
+      }
+    ]
+  },
+  {
+    "timestamp": "2026-12-22T00:22:34Z",
+    "commit": "76f12402622636a77b849a36a1b185e01e8d5e22",
+    "run_id": "50934340804",
+    "suite": "Backend — Elixir 1.19.5-otp-27, OTP 27.3.4.11",
+    "metrics": {
+      "completed_runs": 44,
+      "failed_runs": 1
+    },
+    "top_flaky_tests": [
+      {
+        "name": "Elixir.TrentoWeb.SessionControllerTest::test login endpoint should validate totp correctly",
+        "score": 0.05001
       }
     ]
   }
