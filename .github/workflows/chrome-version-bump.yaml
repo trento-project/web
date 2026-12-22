@@ -4,8 +4,9 @@
 name: Chrome version bump
 
 # Pins test/e2e/.chrome-version to the current Chrome for Testing Stable release
-# and opens (or updates) a PR as trentobot when it changes.
-# The PR is approved and merged by the `chrome-bump-auto-merge` job in ci.yaml
+# and opens (or updates) a PR as trentobot on main and another one on the release
+# branch when it changes.
+# The PRs are approved and merged by the `chrome-bump-auto-merge` job in ci.yaml
 # once all CI jobs succeed.
 
 on:
@@ -21,6 +22,7 @@ permissions:
 
 env:
   CHROME_VERSION_FILE: test/e2e/.chrome-version
+  RELEASE_BRANCH: release
 
 jobs:
   bump-chrome:
@@ -40,10 +42,33 @@ jobs:
         with:
           chrome-version: stable
 
+      - name: Checkout release branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.RELEASE_BRANCH }}
+          path: release
+
+      - name: Read pinned Chrome version on release
+        id: current-release
+        run: echo "version=$(tr -d '[:space:]' < "release/$CHROME_VERSION_FILE")" >> "$GITHUB_OUTPUT"
+
       - name: Check if stable is newer than pinned
         id: compare
         env:
           PINNED: ${{ steps.current.outputs.version }}
+          STABLE: ${{ steps.setup-chrome.outputs.chrome-version }}
+        run: |
+          newest="$(printf '%s\n%s\n' "$PINNED" "$STABLE" | sort -V | tail -n1)"
+          if [[ "$STABLE" != "$PINNED" && "$newest" == "$STABLE" ]]; then
+            echo "newer=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "newer=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Check if stable is newer than pinned on release
+        id: compare-release
+        env:
+          PINNED: ${{ steps.current-release.outputs.version }}
           STABLE: ${{ steps.setup-chrome.outputs.chrome-version }}
         run: |
           newest="$(printf '%s\n%s\n' "$PINNED" "$STABLE" | sort -V | tail -n1)"
@@ -59,9 +84,15 @@ jobs:
           STABLE: ${{ steps.setup-chrome.outputs.chrome-version }}
         run: echo "$STABLE" > "$CHROME_VERSION_FILE"
 
+      - name: Update pinned Chrome version on release
+        if: steps.compare-release.outputs.newer == 'true'
+        env:
+          STABLE: ${{ steps.setup-chrome.outputs.chrome-version }}
+        run: echo "$STABLE" > "release/$CHROME_VERSION_FILE"
+
       - name: Import GPG key
         id: import-gpg
-        if: steps.compare.outputs.newer == 'true'
+        if: steps.compare.outputs.newer == 'true' || steps.compare-release.outputs.newer == 'true'
         uses: crazy-max/ghaction-import-gpg@2dc316deee8e90f13e1a351ab510b4d5bc0c82cd # v7.0.0
         with:
           gpg_private_key: ${{ secrets.TRENTOBOT_GPG_KEY }}
@@ -86,6 +117,32 @@ jobs:
             | | Version |
             |---|---|
             | Current | `${{ steps.current.outputs.version }}` |
+            | Stable | `${{ steps.setup-chrome.outputs.chrome-version }}` |
+
+            This PR is approved and merged automatically if all CI checks pass.
+
+            _Created by the `${{ github.workflow }}` workflow._
+
+      - name: Create or update release pull request
+        if: steps.compare-release.outputs.newer == 'true'
+        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
+        with:
+          path: release
+          token: ${{ secrets.TRENTOBOT_GH_PAT }}
+          committer: ${{ steps.import-gpg.outputs.name }} <${{ steps.import-gpg.outputs.email }}>
+          author: ${{ steps.import-gpg.outputs.name }} <${{ steps.import-gpg.outputs.email }}>
+          base: ${{ env.RELEASE_BRANCH }}
+          branch: chore/bump-chrome-release
+          delete-branch: true
+          add-paths: ${{ env.CHROME_VERSION_FILE }}
+          commit-message: Bump Chrome for Testing to ${{ steps.setup-chrome.outputs.chrome-version }}
+          title: Bump Chrome for Testing from ${{ steps.current-release.outputs.version }} to ${{ steps.setup-chrome.outputs.chrome-version }} on ${{ env.RELEASE_BRANCH }}
+          body: |
+            Updates the Chrome version used by the E2E tests on the `${{ env.RELEASE_BRANCH }}` branch to the current [Chrome for Testing](https://googlechromelabs.github.io/chrome-for-testing) Stable release, so it matches `main`.
+
+            | | Version |
+            |---|---|
+            | Current | `${{ steps.current-release.outputs.version }}` |
             | Stable | `${{ steps.setup-chrome.outputs.chrome-version }}` |
 
             This PR is approved and merged automatically if all CI checks pass.
