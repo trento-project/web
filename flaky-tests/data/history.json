@@ -3,17 +3,6 @@
     "timestamp": "2026-10-24T19:45:36Z",
     "commit": "c658fbeda8c8b9264ed2a264e18512eb266f75fa",
     "run_id": "40126749771",
-    "suite": "Jest — Node 24.13.1",
-    "metrics": {
-      "completed_runs": 50,
-      "failed_runs": 0
-    },
-    "top_flaky_tests": []
-  },
-  {
-    "timestamp": "2026-10-24T19:45:36Z",
-    "commit": "c658fbeda8c8b9264ed2a264e18512eb266f75fa",
-    "run_id": "40126749771",
     "suite": "Jest — Node 20.20.0",
     "metrics": {
       "completed_runs": 50,
@@ -4117,6 +4106,26 @@
       {
         "name": "should run a checks execution with customized check values::Checks customization Execution with customized check values should run a checks execution with customized check values",
         "score": 0.02501
+      }
+    ]
+  },
+  {
+    "timestamp": "2026-12-23T22:47:49Z",
+    "commit": "42c842f7905cbac8d31da5a7fea89dabe38fd2cb",
+    "run_id": "51456785839",
+    "suite": "Backend — Elixir 1.19.5-otp-27, OTP 27.3.4.11",
+    "metrics": {
+      "completed_runs": 39,
+      "failed_runs": 2
+    },
+    "top_flaky_tests": [
+      {
+        "name": "Elixir.Trento.Infrastructure.Messaging.Adapter.AMQP.ConsumerTest::test handle_error/1 should reject unknown events and move them to the dead letter queue",
+        "score": 0.05001
+      },
+      {
+        "name": "Elixir.TrentoWeb.V1.HostControllerTest::test host bulk operations should perform bulk saptune_solution operation when the user has expected ability",
+        "score": 0.05001
       }
     ]
   }
