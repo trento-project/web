@@ -1,25 +1,5 @@
 [
   {
-    "timestamp": "2026-10-25T20:43:32Z",
-    "commit": "c658fbeda8c8b9264ed2a264e18512eb266f75fa",
-    "run_id": "40232109139",
-    "suite": "Backend — Elixir 1.19.5-otp-27, OTP 27.3.4.11",
-    "metrics": {
-      "completed_runs": 43,
-      "failed_runs": 2
-    },
-    "top_flaky_tests": [
-      {
-        "name": "Elixir.Trento.Infrastructure.Messaging.Adapter.AMQP.ConsumerTest::test handle_error/1 should reject unknown events and move them to the dead letter queue",
-        "score": 0.05001
-      },
-      {
-        "name": "Elixir.Trento.UsersTest::test users by_id/1 returns not found for unknown users",
-        "score": 0.05001
-      }
-    ]
-  },
-  {
     "timestamp": "2026-10-25T21:12:43Z",
     "commit": "c658fbeda8c8b9264ed2a264e18512eb266f75fa",
     "run_id": "40234411430",
@@ -4113,6 +4093,26 @@
       },
       {
         "name": "should not display eula if analytics is enabled in the profile view::Users Analytics eula should not display eula if analytics is enabled in the profile view",
+        "score": 0.02501
+      }
+    ]
+  },
+  {
+    "timestamp": "2026-12-24T22:43:53Z",
+    "commit": "42c842f7905cbac8d31da5a7fea89dabe38fd2cb",
+    "run_id": "51680476253",
+    "suite": "Backend — Elixir 1.19.5-otp-27, OTP 27.3.4.11",
+    "metrics": {
+      "completed_runs": 45,
+      "failed_runs": 3
+    },
+    "top_flaky_tests": [
+      {
+        "name": "Elixir.TrentoWeb.V1.HostControllerTest::test host bulk operations should perform bulk saptune_solution operation when the user has expected ability",
+        "score": 0.03696
+      },
+      {
+        "name": "Elixir.Trento.Infrastructure.Alerting.AlertingTest::test Alerting the configured recipient about crucial facts with email notifications Notify heartbeat failed filtering out deregistered clusters",
         "score": 0.02501
       }
     ]
