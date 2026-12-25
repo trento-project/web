@@ -1,25 +1,5 @@
 [
   {
-    "timestamp": "2026-10-26T22:34:42Z",
-    "commit": "68c837d629744e19a1da0c34f76ab67def00d0a1",
-    "run_id": "40413500023",
-    "suite": "Backend — Elixir 1.19.5-otp-27, OTP 27.3.4.11",
-    "metrics": {
-      "completed_runs": 42,
-      "failed_runs": 2
-    },
-    "top_flaky_tests": [
-      {
-        "name": "Elixir.Trento.Infrastructure.Alerting.AlertingTest::test Alerting the configured recipient about crucial facts with email notifications Notify heartbeat failed filtering out deregistered clusters",
-        "score": 0.05001
-      },
-      {
-        "name": "Elixir.Trento.Hosts.HostTest::test saptune should update saptune version when status data is empty",
-        "score": 0.02501
-      }
-    ]
-  },
-  {
     "timestamp": "2026-10-26T22:51:46Z",
     "commit": "68c837d629744e19a1da0c34f76ab67def00d0a1",
     "run_id": "40415640761",
@@ -4098,6 +4078,26 @@
       {
         "name": "should allow to deregister a host after clean-up confirmation::Host Details Deregistration \"Clean up\" button should deregister a host should allow to deregister a host after clean-up confirmation",
         "score": 0.02501
+      }
+    ]
+  },
+  {
+    "timestamp": "2026-12-25T22:43:47Z",
+    "commit": "42c842f7905cbac8d31da5a7fea89dabe38fd2cb",
+    "run_id": "51859256921",
+    "suite": "Backend — Elixir 1.19.5-otp-27, OTP 27.3.4.11",
+    "metrics": {
+      "completed_runs": 38,
+      "failed_runs": 2
+    },
+    "top_flaky_tests": [
+      {
+        "name": "Elixir.Trento.ClustersTest::test get_cluster_hosts/1 should return cluster hosts",
+        "score": 0.05001
+      },
+      {
+        "name": "Elixir.Trento.UsersTest::test users validate_totp/2 validates totp correctly",
+        "score": 0.05001
       }
     ]
   }
