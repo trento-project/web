@@ -1,16 +1,5 @@
 [
   {
-    "timestamp": "2026-10-27T22:05:13Z",
-    "commit": "65432fa9d84665fba3610ec06b3afc4851d0f0cc",
-    "run_id": "40592027480",
-    "suite": "Backend — Elixir 1.19.5-otp-27, OTP 27.3.4.11",
-    "metrics": {
-      "completed_runs": 41,
-      "failed_runs": 0
-    },
-    "top_flaky_tests": []
-  },
-  {
     "timestamp": "2026-10-27T22:35:08Z",
     "commit": "65432fa9d84665fba3610ec06b3afc4851d0f0cc",
     "run_id": "40595937434",
@@ -4073,6 +4062,17 @@
     "suite": "Jest — Node 24.13.1",
     "metrics": {
       "completed_runs": 50,
+      "failed_runs": 0
+    },
+    "top_flaky_tests": []
+  },
+  {
+    "timestamp": "2026-12-26T22:23:56Z",
+    "commit": "cd73edbe84f72eebf9a869d7687d1fb2d29c15fc",
+    "run_id": "52017681297",
+    "suite": "Jest — Node 20.20.0",
+    "metrics": {
+      "completed_runs": 49,
       "failed_runs": 0
     },
     "top_flaky_tests": []
