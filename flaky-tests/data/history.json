@@ -3,17 +3,6 @@
     "timestamp": "2026-10-27T22:35:08Z",
     "commit": "65432fa9d84665fba3610ec06b3afc4851d0f0cc",
     "run_id": "40595937434",
-    "suite": "Jest — Node 24.13.1",
-    "metrics": {
-      "completed_runs": 50,
-      "failed_runs": 0
-    },
-    "top_flaky_tests": []
-  },
-  {
-    "timestamp": "2026-10-27T22:35:08Z",
-    "commit": "65432fa9d84665fba3610ec06b3afc4851d0f0cc",
-    "run_id": "40595937434",
     "suite": "Jest — Node 20.20.0",
     "metrics": {
       "completed_runs": 49,
@@ -4076,5 +4065,77 @@
       "failed_runs": 0
     },
     "top_flaky_tests": []
+  },
+  {
+    "timestamp": "2026-12-26T22:47:26Z",
+    "commit": "cd73edbe84f72eebf9a869d7687d1fb2d29c15fc",
+    "run_id": "52020331846",
+    "suite": "E2E",
+    "metrics": {
+      "completed_runs": 100,
+      "failed_runs": 9
+    },
+    "top_flaky_tests": [
+      {
+        "name": "should not load the page twice::Activity Log page Navigation should not load the page twice",
+        "score": 0.06146
+      },
+      {
+        "name": "should change health to compliant when saptune is compliant::Hosts Overview Health Detection Health is changed based on saptune status should change health to compliant when saptune is compliant",
+        "score": 0.05001
+      },
+      {
+        "name": "should change health to not compliant when saptune is not compliant::Hosts Overview Health Detection Health is changed based on saptune status should change health to not compliant when saptune is not compliant",
+        "score": 0.05001
+      },
+      {
+        "name": "should change health to not tuned when saptune is not tuned::Hosts Overview Health Detection Health is changed based on saptune status should change health to not tuned when saptune is not tuned",
+        "score": 0.05001
+      },
+      {
+        "name": "should change the health to warning if saptune is not installed::Hosts Overview Health Detection Health is changed based on saptune status should change the health to warning if saptune is not installed",
+        "score": 0.05001
+      },
+      {
+        "name": "should change the health to warning if saptune version is unsupported::Hosts Overview Health Detection Health is changed based on saptune status should change the health to warning if saptune version is unsupported",
+        "score": 0.05001
+      },
+      {
+        "name": "should include restored host again in the list::SAP system details Deregistration should include restored host again in the list",
+        "score": 0.05001
+      },
+      {
+        "name": "should link to the correct cluster details page clicking in the cluster name::Hosts Overview Registered Hosts are shown in the list should link to the correct cluster details page clicking in the cluster name",
+        "score": 0.05001
+      },
+      {
+        "name": "should link to the correct host details page clicking in the host name::Hosts Overview Registered Hosts are shown in the list should link to the correct host details page clicking in the host name",
+        "score": 0.05001
+      },
+      {
+        "name": "should link to the correct sap system details page clicking in the sap system name::Hosts Overview Registered Hosts are shown in the list should link to the correct sap system details page clicking in the sap system name",
+        "score": 0.05001
+      },
+      {
+        "name": "should mark database data as sync when the agent starts reporting data again::Databases Overview Stale data should mark database data as sync when the agent starts reporting data again",
+        "score": 0.05001
+      },
+      {
+        "name": "should show health status of the entire cluster of 27 hosts with partial pagination::Hosts Overview Health Detection Health Container shows the health overview of the deployed landscape should show health status of the entire cluster of 27 hosts with partial pagination",
+        "score": 0.05001
+      },
+      {
+        "name": "should show the correct health on the hosts when the agents are sending the heartbeat::Hosts Overview Health Detection Health Container shows the health overview of the deployed landscape should show the correct health on the hosts when the agents are sending the heartbeat",
+        "score": 0.05001
+      },
+      {
+        "name": "should mark the application instances and hosts health as stale when a non clustered application instance agent stops reporting::Homepage Stale data should mark the application instances and hosts health as stale when a non clustered application instance agent stops reporting",
+        "score": 0.02501
+      },
+      {
+        "name": "should not display eula if analytics is enabled in the profile view::Users Analytics eula should not display eula if analytics is enabled in the profile view",
+        "score": 0.02501
+      }
+    ]
   }
 ]
