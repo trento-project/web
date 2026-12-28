@@ -1,49 +1,5 @@
 [
   {
-    "timestamp": "2026-10-28T23:13:40Z",
-    "commit": "ea34f494389dda1905a2f29386c89bdc083e7b09",
-    "run_id": "40785835221",
-    "suite": "E2E",
-    "metrics": {
-      "completed_runs": 98,
-      "failed_runs": 14
-    },
-    "top_flaky_tests": [
-      {
-        "name": "should include restored host again in the list::SAP system details Deregistration should include restored host again in the list",
-        "score": 0.09426
-      },
-      {
-        "name": "should have a correct link to each host::HANA database details The hosts table shows the attached hosts to this HANA database should have a correct link to each host",
-        "score": 0.07456
-      },
-      {
-        "name": "should not load the page twice::Activity Log page Navigation should not load the page twice",
-        "score": 0.06780
-      },
-      {
-        "name": "should preserve the selected items per page when reloading clusters view::Clusters Overview Persistent filters should preserve the selected items per page when reloading clusters view",
-        "score": 0.06271
-      },
-      {
-        "name": "should include restored host again in the list of hosts after restoring it::HANA database details Deregistration should include restored host again in the list of hosts after restoring it",
-        "score": 0.05001
-      },
-      {
-        "name": "should mark SAP system data as sync when the agent starts reporting data again::SAP Systems Overview Stale data should mark SAP system data as sync when the agent starts reporting data again",
-        "score": 0.05001
-      },
-      {
-        "name": "should mark SAP system data as sync when the agent with a database instance starts reporting data again::SAP Systems Overview Stale data should mark SAP system data as sync when the agent with a database instance starts reporting data again",
-        "score": 0.05001
-      },
-      {
-        "name": "should start autorefresh ticker::Activity Log page Autorefresh should start autorefresh ticker",
-        "score": 0.05001
-      }
-    ]
-  },
-  {
     "timestamp": "2026-10-29T22:40:31Z",
     "commit": "3d6b2a84242ede78109caead83aa6f2aa7f9bd0a",
     "run_id": "40967651935",
@@ -4113,5 +4069,45 @@
       "failed_runs": 0
     },
     "top_flaky_tests": []
+  },
+  {
+    "timestamp": "2026-12-27T22:52:28Z",
+    "commit": "cd73edbe84f72eebf9a869d7687d1fb2d29c15fc",
+    "run_id": "52184029769",
+    "suite": "E2E",
+    "metrics": {
+      "completed_runs": 100,
+      "failed_runs": 9
+    },
+    "top_flaky_tests": [
+      {
+        "name": "should include restored host again in the list::SAP system details Deregistration should include restored host again in the list",
+        "score": 0.06146
+      },
+      {
+        "name": "should forbid check execution when the correct user abilities are not present in both settings and details::Host Details Forbidden actions Check Execution should forbid check execution when the correct user abilities are not present in both settings and details",
+        "score": 0.05001
+      },
+      {
+        "name": "should include restored host again in the list of hosts after restoring it::HANA database details Deregistration should include restored host again in the list of hosts after restoring it",
+        "score": 0.05001
+      },
+      {
+        "name": "should not load the page twice::Activity Log page Navigation should not load the page twice",
+        "score": 0.05001
+      },
+      {
+        "name": "should not display eula if analytics is enabled in the profile view::Users Analytics eula should not display eula if analytics is enabled in the profile view",
+        "score": 0.04549
+      },
+      {
+        "name": "should mark database data as sync when the agent starts reporting data again::HANA database details Stale data should mark database data as sync when the agent starts reporting data again",
+        "score": 0.02501
+      },
+      {
+        "name": "should mark the application instances and hosts health as stale when a non clustered application instance agent stops reporting::Homepage Stale data should mark the application instances and hosts health as stale when a non clustered application instance agent stops reporting",
+        "score": 0.02501
+      }
+    ]
   }
 ]
