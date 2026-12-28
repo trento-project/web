@@ -362,6 +362,38 @@ context('HANA cluster details', () => {
     });
   });
 
+  describe('Check executions settings', () => {
+    beforeEach(() => {
+      hanaClusterDetailsPage.apiDeleteChecksSchedule();
+      hanaClusterDetailsPage.visitAvailableHanaClusterSettings();
+    });
+
+    after(() => hanaClusterDetailsPage.apiDeleteChecksSchedule());
+
+    it('should set an own frequency and go back to the system setting', () => {
+      hanaClusterDetailsPage.checksFrequencyIsTheExpected(
+        'Every 5 mins',
+        '(Uses system setting)'
+      );
+      hanaClusterDetailsPage.clickChecksFrequencyEditButton();
+      hanaClusterDetailsPage.selectChecksFrequency(12, 'Hours');
+      hanaClusterDetailsPage.clickChecksFrequencySaveButton();
+      hanaClusterDetailsPage.checksFrequencySettingsModalIsNotDisplayed();
+      hanaClusterDetailsPage.checksFrequencyIsTheExpected(
+        'Every 12 hours',
+        '(Overrides system setting: Every 5 mins)'
+      );
+      hanaClusterDetailsPage.clickChecksFrequencyEditButton();
+      hanaClusterDetailsPage.clickChecksFrequencyResetButton();
+      hanaClusterDetailsPage.clickChecksFrequencySaveButton();
+      hanaClusterDetailsPage.checksFrequencySettingsModalIsNotDisplayed();
+      hanaClusterDetailsPage.checksFrequencyIsTheExpected(
+        'Every 5 mins',
+        '(Uses system setting)'
+      );
+    });
+  });
+
   describe('Cluster with unknown provider', () => {
     before(() =>
       hanaClusterDetailsPage.loadScenario('cluster-unknown-provider')
@@ -533,6 +565,24 @@ context('HANA cluster details', () => {
         hanaClusterDetailsPage.visitAvailableHanaCluster();
         hanaClusterDetailsPage.clickCheckSelectionButton();
         hanaClusterDetailsPage.saveChecksSelectionButtonIsDisplayed();
+      });
+    });
+
+    describe('Check executions settings', () => {
+      it('should forbid changing the checks frequency', () => {
+        hanaClusterDetailsPage.apiCreateUserWithoutAbilities();
+        hanaClusterDetailsPage.apiAcceptAnalyticsEula();
+        hanaClusterDetailsPage.loginWithoutAbilities();
+        hanaClusterDetailsPage.visitAvailableHanaClusterSettings();
+        hanaClusterDetailsPage.checksFrequencyEditButtonIsDisabled();
+      });
+
+      it('should allow changing the checks frequency', () => {
+        hanaClusterDetailsPage.apiCreateUserWithChecksFrequencyAbility();
+        hanaClusterDetailsPage.apiAcceptAnalyticsEula();
+        hanaClusterDetailsPage.loginWithAbilities();
+        hanaClusterDetailsPage.visitAvailableHanaClusterSettings();
+        hanaClusterDetailsPage.checksFrequencyEditButtonIsEnabled();
       });
     });
   });

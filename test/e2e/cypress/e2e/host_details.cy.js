@@ -201,6 +201,138 @@ context('Host Details', () => {
     });
   });
 
+  describe('Check executions settings', () => {
+    beforeEach(() => {
+      hostDetailsPage.apiDeleteChecksSchedule();
+      hostDetailsPage.apiSetChecksFrequencySettings();
+      hostDetailsPage.visitHostSettings();
+    });
+
+    after(() => {
+      hostDetailsPage.apiDeleteChecksSchedule();
+      hostDetailsPage.apiSetChecksFrequencySettings();
+    });
+
+    it('should follow the system setting by default', () => {
+      hostDetailsPage.checksFrequencyIsTheExpected(
+        'Every 5 mins',
+        '(Uses system setting)'
+      );
+    });
+
+    it('should save the settings only after a change', () => {
+      hostDetailsPage.clickChecksFrequencyEditButton();
+      hostDetailsPage.checksFrequencySaveButtonIsDisabled();
+      hostDetailsPage.selectChecksFrequency(6, 'Hours');
+      hostDetailsPage.checksFrequencySaveButtonIsEnabled();
+    });
+
+    it('should set an own frequency', () => {
+      hostDetailsPage.clickChecksFrequencyEditButton();
+      hostDetailsPage.selectChecksFrequency(6, 'Hours');
+      hostDetailsPage.clickChecksFrequencySaveButton();
+      hostDetailsPage.checksFrequencySettingsModalIsNotDisplayed();
+      hostDetailsPage.checksFrequencyIsTheExpected(
+        'Every 6 hours',
+        '(Overrides system setting: Every 5 mins)'
+      );
+      hostDetailsPage.refresh();
+      hostDetailsPage.checksFrequencyIsTheExpected(
+        'Every 6 hours',
+        '(Overrides system setting: Every 5 mins)'
+      );
+    });
+
+    it('should go back to the system setting', () => {
+      hostDetailsPage.apiSetChecksSchedule({
+        enabled: true,
+        frequency: { value: 1, unit: 'week' },
+      });
+      hostDetailsPage.refresh();
+      hostDetailsPage.checksFrequencyIsTheExpected(
+        'Every week',
+        '(Overrides system setting: Every 5 mins)'
+      );
+      hostDetailsPage.clickChecksFrequencyEditButton();
+      hostDetailsPage.clickChecksFrequencyResetButton();
+      hostDetailsPage.checksFrequencyFormShows({
+        enabled: true,
+        value: 5,
+        unit: 'Minutes',
+      });
+      hostDetailsPage.clickChecksFrequencySaveButton();
+      hostDetailsPage.checksFrequencySettingsModalIsNotDisplayed();
+      hostDetailsPage.checksFrequencyIsTheExpected(
+        'Every 5 mins',
+        '(Uses system setting)'
+      );
+      hostDetailsPage.refresh();
+      hostDetailsPage.checksFrequencyIsTheExpected(
+        'Every 5 mins',
+        '(Uses system setting)'
+      );
+    });
+
+    it('should follow a change of the system setting', () => {
+      hostDetailsPage.checksFrequencyIsTheExpected(
+        'Every 5 mins',
+        '(Uses system setting)'
+      );
+      hostDetailsPage.apiSetChecksFrequencySettings({
+        enabled: true,
+        frequency: { value: 6, unit: 'hour' },
+      });
+      hostDetailsPage.checksFrequencyIsTheExpected(
+        'Every 6 hours',
+        '(Uses system setting)'
+      );
+    });
+
+    it('should keep its own frequency when the system setting changes', () => {
+      hostDetailsPage.apiSetChecksSchedule({
+        enabled: true,
+        frequency: { value: 1, unit: 'week' },
+      });
+      hostDetailsPage.refresh();
+      hostDetailsPage.checksFrequencyIsTheExpected(
+        'Every week',
+        '(Overrides system setting: Every 5 mins)'
+      );
+      hostDetailsPage.apiSetChecksFrequencySettings({
+        enabled: true,
+        frequency: { value: 6, unit: 'hour' },
+      });
+      hostDetailsPage.checksFrequencyIsTheExpected(
+        'Every week',
+        '(Overrides system setting: Every 6 hours)'
+      );
+    });
+
+    it('should show an error when the settings cannot be saved', () => {
+      hostDetailsPage.interceptChecksScheduleUpdateWithServerError();
+      hostDetailsPage.clickChecksFrequencyEditButton();
+      hostDetailsPage.selectChecksFrequency(6, 'Hours');
+      hostDetailsPage.clickChecksFrequencySaveButton();
+      hostDetailsPage.checksFrequencyErrorIsDisplayed('Something went wrong.');
+      hostDetailsPage.clickChecksFrequencyCloseButton();
+      hostDetailsPage.checksFrequencyIsTheExpected(
+        'Every 5 mins',
+        '(Uses system setting)'
+      );
+    });
+
+    it('should reload the settings after a connection error', () => {
+      hostDetailsPage.interceptChecksScheduleFetchWithNetworkError();
+      hostDetailsPage.refresh();
+      hostDetailsPage.checksFrequencyLoadingErrorIsDisplayed();
+      hostDetailsPage.clickChecksFrequencyReloadButton();
+      hostDetailsPage.checksFrequencyIsTheExpected(
+        'Every 5 mins',
+        '(Uses system setting)'
+      );
+    });
+  });
+
   describe('Stale data', () => {
     before(() => {
       hostDetailsPage.startAgentHeartbeat();
@@ -307,6 +439,24 @@ context('Host Details', () => {
         hostDetailsPage.loginWithAbilities();
         hostDetailsPage.visitHostSettings();
         hostDetailsPage.saveChecksSelectionButtonIsEnabled();
+      });
+    });
+
+    describe('Check executions settings', () => {
+      it('should forbid changing the checks frequency', () => {
+        hostDetailsPage.apiCreateUserWithoutAbilities();
+        hostDetailsPage.apiAcceptAnalyticsEula();
+        hostDetailsPage.loginWithoutAbilities();
+        hostDetailsPage.visitHostSettings();
+        hostDetailsPage.checksFrequencyEditButtonIsDisabled();
+      });
+
+      it('should allow changing the checks frequency', () => {
+        hostDetailsPage.apiCreateUserWithChecksFrequencyAbilities();
+        hostDetailsPage.apiAcceptAnalyticsEula();
+        hostDetailsPage.loginWithAbilities();
+        hostDetailsPage.visitHostSettings();
+        hostDetailsPage.checksFrequencyEditButtonIsEnabled();
       });
     });
 

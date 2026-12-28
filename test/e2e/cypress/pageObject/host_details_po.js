@@ -18,6 +18,12 @@ import {
 } from '../fixtures/saptune-details/saptune_details_data.js';
 
 const url = '/hosts';
+const checksScheduleUrl = `/api/v1/hosts/${selectedHost.agentId}/checks/schedule`;
+const checksFrequencySettingsUrl = '/api/v1/settings/checks_frequency';
+const defaultChecksFrequencySettings = {
+  enabled: true,
+  frequency: { value: 5, unit: 'minute' },
+};
 
 // Selectors
 const hostsNavigationItem = '.tn-menu-item[href="/hosts"]';
@@ -102,6 +108,27 @@ const providerDetails = {
   image: `${providerDetailsBox} div[class*="flow-row"]:contains("Image") span`,
   network: `${providerDetailsBox} div[class*="flow-row"]:contains("Network") span`,
 };
+
+const checksExecutionsCard =
+  'div:has(> div > h2:contains("Host Check Executions"))';
+const checksFrequency = `${checksExecutionsCard} [aria-label="checks-frequency"]`;
+const checksFrequencySource = `${checksExecutionsCard} [aria-label="checks-frequency-source"]`;
+const checksFrequencyEditButton = `${checksExecutionsCard} button:contains("Edit Settings")`;
+const checksFrequencyModal = 'div[id*="headlessui-dialog-panel"]';
+const checksFrequencyEnabledSwitch = '#checks-frequency-enabled-input';
+const checksFrequencyValueDropdown = basePage.getSelectControlValue(
+  '[aria-label="checks-frequency-value"]'
+);
+const checksFrequencyUnitDropdown = basePage.getSelectControlValue(
+  '[aria-label="checks-frequency-unit"]'
+);
+const checksFrequencySaveButton = `${checksFrequencyModal} button:contains("Save Settings")`;
+const checksFrequencyResetButton = `${checksFrequencyModal} button:contains("Reset to System Settings")`;
+const checksFrequencyCloseButton = `${checksFrequencyModal} button:contains("Close")`;
+const checksFrequencyError = `${checksFrequencyModal} [role="alert"]`;
+const checksFrequencyLoadingError =
+  'p:contains("Unable to load Host Check Executions Settings")';
+const checksFrequencyReloadButton = `div:has(> ${checksFrequencyLoadingError}) button:contains("Reload")`;
 
 // UI Interactions
 export const visit = (selectedHost = '') =>
@@ -626,6 +653,65 @@ const _validateCell = (tableName, header, rowIndex, expectedValue) => {
     });
 };
 
+export const clickChecksFrequencyEditButton = () =>
+  cy.get(checksFrequencyEditButton).click();
+
+export const toggleChecksFrequencyEnabled = () =>
+  cy.get(checksFrequencyEnabledSwitch).click();
+
+export const selectChecksFrequency = (value, unit) => {
+  basePage.selectFromDropdown(checksFrequencyUnitDropdown, unit);
+  return basePage.selectFromDropdown(checksFrequencyValueDropdown, `${value}`);
+};
+
+export const clickChecksFrequencySaveButton = () =>
+  cy.get(checksFrequencySaveButton).click();
+
+export const clickChecksFrequencyResetButton = () =>
+  cy.get(checksFrequencyResetButton).click();
+
+export const clickChecksFrequencyCloseButton = () =>
+  cy.get(checksFrequencyCloseButton).click();
+
+export const clickChecksFrequencyReloadButton = () =>
+  cy.get(checksFrequencyReloadButton).click();
+
+export const checksFrequencyIsTheExpected = (frequency, source) => {
+  cy.get(checksFrequency).should('have.text', frequency);
+  return cy.get(checksFrequencySource).should('have.text', source);
+};
+
+export const checksFrequencyFormShows = ({ enabled, value, unit }) => {
+  cy.get(checksFrequencyEnabledSwitch).should(
+    'have.attr',
+    'aria-checked',
+    `${enabled}`
+  );
+  cy.get(checksFrequencyValueDropdown).should('have.text', `${value}`);
+  return cy.get(checksFrequencyUnitDropdown).should('have.text', unit);
+};
+
+export const checksFrequencySettingsModalIsNotDisplayed = () =>
+  cy.get(checksFrequencyModal).should('not.exist');
+
+export const checksFrequencySaveButtonIsEnabled = () =>
+  cy.get(checksFrequencySaveButton).should('be.enabled');
+
+export const checksFrequencySaveButtonIsDisabled = () =>
+  cy.get(checksFrequencySaveButton).should('be.disabled');
+
+export const checksFrequencyEditButtonIsEnabled = () =>
+  cy.get(checksFrequencyEditButton).should('be.enabled');
+
+export const checksFrequencyEditButtonIsDisabled = () =>
+  cy.get(checksFrequencyEditButton).should('be.disabled');
+
+export const checksFrequencyErrorIsDisplayed = (error) =>
+  cy.get(checksFrequencyError).should('have.text', error);
+
+export const checksFrequencyLoadingErrorIsDisplayed = () =>
+  cy.get(checksFrequencyLoadingError).should('be.visible');
+
 // API
 export const interceptSoftwareUpdatesRequestsMockedForProdInstance = () => {
   const isTrentoProdInstance = Cypress.expose('web_mode') === 'prod';
@@ -735,3 +821,48 @@ export const saveSMLMSettingsForAdmin = () =>
     username: 'suseMultiLinuxManagerAdmin',
     password: 'suseMultiLinuxManagerPw',
   });
+
+export const interceptChecksScheduleUpdateWithServerError = () =>
+  cy.intercept('PUT', checksScheduleUrl, { statusCode: 500, body: {} });
+
+export const interceptChecksScheduleFetchWithNetworkError = () =>
+  cy.intercept(
+    { method: 'GET', url: checksScheduleUrl, times: 1 },
+    { forceNetworkError: true }
+  );
+
+export const apiSetChecksSchedule = (schedule) =>
+  basePage.apiLogin().then(({ accessToken }) =>
+    cy.request({
+      url: checksScheduleUrl,
+      method: 'PUT',
+      auth: { bearer: accessToken },
+      body: schedule,
+    })
+  );
+
+export const apiDeleteChecksSchedule = () =>
+  basePage.apiLogin().then(({ accessToken }) =>
+    cy.request({
+      url: checksScheduleUrl,
+      method: 'DELETE',
+      auth: { bearer: accessToken },
+    })
+  );
+
+export const apiSetChecksFrequencySettings = (
+  settings = defaultChecksFrequencySettings
+) =>
+  basePage.apiLogin().then(({ accessToken }) =>
+    cy.request({
+      url: checksFrequencySettingsUrl,
+      method: 'PATCH',
+      auth: { bearer: accessToken },
+      body: settings,
+    })
+  );
+
+export const apiCreateUserWithChecksFrequencyAbilities = () =>
+  basePage.apiCreateUserWithAbilities([
+    { name: 'all', resource: 'host_checks_frequency' },
+  ]);
