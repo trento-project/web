@@ -57,6 +57,35 @@ defmodule TrentoWeb.MonitoringChannelTest do
     end
   end
 
+  for {target_type, topic, event, other_type} <- [
+        {:host, "monitoring:hosts", "host_checks_frequency_updated", :cluster},
+        {:cluster, "monitoring:clusters", "cluster_checks_frequency_updated", :host}
+      ] do
+    @target_type target_type
+    @topic topic
+    @event event
+    @other_type other_type
+
+    test "should push the checks frequency change of a #{target_type} to #{topic}" do
+      {:ok, _, _socket} =
+        TrentoWeb.UserSocket
+        |> socket("user_id", %{some: :assign})
+        |> subscribe_and_join(TrentoWeb.MonitoringChannel, @topic)
+
+      target_id = Faker.UUID.v4()
+
+      PubSubEvents.broadcast_checks_frequency_updated(@target_type, target_id)
+
+      assert_push @event, %{id: ^target_id}
+
+      other_id = Faker.UUID.v4()
+
+      PubSubEvents.broadcast_checks_frequency_updated(@other_type, other_id)
+
+      refute_push _, %{id: ^other_id}
+    end
+  end
+
   test "should keep the hosts channel alive on an unexpected message" do
     {:ok, _, socket} =
       TrentoWeb.UserSocket

@@ -28,25 +28,40 @@ defmodule TrentoWeb.MonitoringChannel do
 
   @impl true
   def handle_info(
-        {:checks_execution_requested, target_type, target_id, requested_at},
-        %{topic: topic} = socket
+        {:checks_execution_requested, :host, target_id, requested_at},
+        %{topic: "monitoring:hosts"} = socket
       ) do
-    case {target_type, topic} do
-      {:host, "monitoring:hosts"} ->
-        push(socket, "host_checks_execution_requested", %{
-          id: target_id,
-          requested_at: requested_at
-        })
+    push(socket, "host_checks_execution_requested", %{id: target_id, requested_at: requested_at})
 
-      {:cluster, "monitoring:clusters"} ->
-        push(socket, "cluster_checks_execution_requested", %{
-          id: target_id,
-          requested_at: requested_at
-        })
+    {:noreply, socket}
+  end
 
-      _ ->
-        :ok
-    end
+  def handle_info(
+        {:checks_execution_requested, :cluster, target_id, requested_at},
+        %{topic: "monitoring:clusters"} = socket
+      ) do
+    push(socket, "cluster_checks_execution_requested", %{
+      id: target_id,
+      requested_at: requested_at
+    })
+
+    {:noreply, socket}
+  end
+
+  def handle_info(
+        {:checks_frequency_updated, :host, target_id},
+        %{topic: "monitoring:hosts"} = socket
+      ) do
+    push(socket, "host_checks_frequency_updated", %{id: target_id})
+
+    {:noreply, socket}
+  end
+
+  def handle_info(
+        {:checks_frequency_updated, :cluster, target_id},
+        %{topic: "monitoring:clusters"} = socket
+      ) do
+    push(socket, "cluster_checks_frequency_updated", %{id: target_id})
 
     {:noreply, socket}
   end
