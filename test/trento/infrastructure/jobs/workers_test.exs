@@ -149,7 +149,7 @@ defmodule Trento.Infrastructure.Jobs.WorkersTest do
 
       assert :ok = perform_job(ChecksExecutionRequestsCleaningJob, %{})
 
-      assert nil == Repo.get(ChecksExecutionRequest, host_id)
+      assert nil == Repo.get_by(ChecksExecutionRequest, target_type: :host, target_id: host_id)
     end
   end
 

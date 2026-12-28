@@ -263,7 +263,10 @@ defmodule Trento.Checks do
       as: :settings,
       on: s.target_type == ^target_type and s.target_id == t.id
     )
-    |> join(:left, [t], r in ChecksExecutionRequest, as: :request, on: r.target_id == t.id)
+    |> join(:left, [t], r in ChecksExecutionRequest,
+      as: :request,
+      on: r.target_type == ^target_type and r.target_id == t.id
+    )
     |> where([settings: s], s.enabled or (is_nil(s.target_id) and ^global_enabled))
     |> select([t, settings: s, request: r], {t.id, s, r.last_requested_at})
     |> Repo.all()
@@ -301,7 +304,7 @@ defmodule Trento.Checks do
             last_requested_at: requested_at
           },
           on_conflict: {:replace, [:last_requested_at, :updated_at]},
-          conflict_target: :target_id
+          conflict_target: [:target_id, :target_type]
         )
 
         Events.broadcast_execution_requested(target_type, target_id, requested_at)
@@ -347,7 +350,7 @@ defmodule Trento.Checks do
 
     due_at =
       if eligible?(target_type, target_id) do
-        due_at(effective, last_requested_at(target_id))
+        due_at(effective, last_requested_at(target_type, target_id))
       end
 
     %{
@@ -359,8 +362,8 @@ defmodule Trento.Checks do
     }
   end
 
-  defp last_requested_at(target_id) do
-    case Repo.get(ChecksExecutionRequest, target_id) do
+  defp last_requested_at(target_type, target_id) do
+    case Repo.get_by(ChecksExecutionRequest, target_type: target_type, target_id: target_id) do
       %ChecksExecutionRequest{last_requested_at: last_requested_at} -> last_requested_at
       nil -> nil
     end
