@@ -180,11 +180,34 @@ defmodule Trento.Checks do
   @spec get_checks_schedule(TargetType.t(), String.t(), module()) ::
           {:ok, checks_schedule()} | {:error, :not_found}
   def get_checks_schedule(target_type, target_id, date_service \\ DateService) do
-    if registered?(target_type, target_id) do
-      {:ok, checks_schedule(target_type, target_id, date_service)}
-    else
-      {:error, :not_found}
+    with :ok <- ensure_registered(target_type, target_id) do
+      override = get_target_settings(target_type, target_id)
+
+      {:ok, checks_schedule(target_type, target_id, override, date_service)}
     end
+  end
+
+  @doc """
+  Stores the own checks schedule of a registered host or cluster, replacing the previous
+  one, and returns its checks schedule.
+  """
+  @spec put_checks_schedule(TargetType.t(), String.t(), map(), module()) ::
+          {:ok, checks_schedule()} | {:error, :not_found} | {:error, Ecto.Changeset.t()}
+  def put_checks_schedule(target_type, target_id, attrs, date_service \\ DateService) do
+    with :ok <- ensure_registered(target_type, target_id),
+         {:ok, settings} <- put_target_settings(target_type, target_id, attrs) do
+      {:ok, checks_schedule(target_type, target_id, settings, date_service)}
+    end
+  end
+
+  @doc """
+  Deletes the own checks schedule of a registered host or cluster, so that it follows the
+  global settings.
+  """
+  @spec delete_checks_schedule(TargetType.t(), String.t()) :: :ok | {:error, :not_found}
+  def delete_checks_schedule(target_type, target_id) do
+    with :ok <- ensure_registered(target_type, target_id),
+         do: delete_target_settings(target_type, target_id)
   end
 
   @doc """
@@ -305,13 +328,16 @@ defmodule Trento.Checks do
     )
   end
 
+  defp ensure_registered(target_type, target_id) do
+    if registered?(target_type, target_id), do: :ok, else: {:error, :not_found}
+  end
+
   defp registered?(:host, target_id), do: Hosts.registered?(target_id)
 
   defp registered?(:cluster, target_id), do: Clusters.registered?(target_id)
 
-  defp checks_schedule(target_type, target_id, date_service) do
+  defp checks_schedule(target_type, target_id, override, date_service) do
     {:ok, global} = Settings.get_checks_frequency_settings()
-    override = get_target_settings(target_type, target_id)
     effective = effective_settings(override, global)
     now = date_service.utc_now()
 
