@@ -140,9 +140,11 @@ function ActivityLogsSettingsModal({
           Cancel
         </Button>
       </div>
-      <div className="flex flex-row w-80 space-x-2">
-        <Error text={genericError} />
-      </div>
+      {genericError && (
+        <div className="flex flex-row w-80 space-x-2">
+          <Error text={genericError} />
+        </div>
+      )}
     </Modal>
   );
 }
