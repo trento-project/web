@@ -31,6 +31,24 @@ describe('SettingsLoader component', () => {
     expect(screen.getByText('Loading Settings...')).toBeVisible();
   });
 
+  it('should render a flat loading box by default', () => {
+    render(<SettingsLoader status={SettingsLoaderStatus.LOADING} />);
+
+    expect(
+      screen.getByText('Loading Settings...').closest('.rounded-2xl')
+    ).toHaveClass('shadow-none');
+  });
+
+  it('should render a raised loading box when not flat', () => {
+    render(
+      <SettingsLoader status={SettingsLoaderStatus.LOADING} flat={false} />
+    );
+
+    expect(
+      screen.getByText('Loading Settings...').closest('.rounded-2xl')
+    ).not.toHaveClass('shadow-none');
+  });
+
   it('should render the notification box with connection error', () => {
     render(<SettingsLoader status={SettingsLoaderStatus.ERROR} />);
 

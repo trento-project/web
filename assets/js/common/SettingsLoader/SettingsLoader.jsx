@@ -47,6 +47,7 @@ export const calculateStatus = (isLoading, isError) => {
  * @param props.status Whether the section is LOADING, ERROR or READY,
  * which means that the children of the component are shown instead of the SettingsLoader
  * @param props.onRetry When on ERROR, the handler of the button for manual retry
+ * @param props.flat (optional) Whether the loading box has no shadow, default: true
  *
  * @returns Either the placeholder or the children
  */
@@ -55,11 +56,12 @@ function SettingsLoader({
   status = Status.READY,
   children,
   onRetry,
+  flat = true,
 }) {
   const title = [sectionName, 'Settings'].join(' ');
   const LoadingView = (
     <LoadingBox
-      className="shadow-none rounded-lg"
+      className={flat ? 'shadow-none rounded-lg' : undefined}
       text={`Loading ${title}...`}
     />
   );
