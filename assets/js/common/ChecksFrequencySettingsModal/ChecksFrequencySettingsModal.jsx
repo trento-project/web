@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import React, { useState } from 'react';
-import { noop, upperFirst } from 'lodash';
+import classNames from 'classnames';
+import { isEqual, noop, upperFirst } from 'lodash';
 
 import Button from '@common/Button';
 import Modal from '@common/Modal';
@@ -87,22 +88,57 @@ function Error({ text }) {
   );
 }
 
+const defaultFrequency = { value: 5, unit: 'minute' };
+
 /**
- * Modal to edit the global checks frequency settings. Switching the periodic
- * checks off keeps the frequency, which is saved as well
+ * Modal to edit checks frequency settings. Switching the periodic checks off
+ * keeps the frequency, which is saved as well.
+ *
+ * With systemSettings, it edits the settings of a target. A target that
+ * follows the system settings starts from them and saves null until a field
+ * changes, else the own settings of the target are saved. "Reset to System
+ * Settings" puts the system settings back. Save stays disabled until the
+ * settings of the target differ from the stored ones
  */
 function ChecksFrequencySettingsModal({
   open = false,
   loading = false,
   initialEnabled = true,
   initialFrequency,
+  systemSettings,
+  initialUseSystemSetting = false,
   errors = defaultErrors,
   onSave = noop,
   onCancel = noop,
   onClearErrors = noop,
 }) {
   const [enabled, setEnabled] = useState(initialEnabled);
-  const [frequency, setFrequency] = useState(initialFrequency);
+  const [frequency, setFrequency] = useState(
+    initialFrequency ?? defaultFrequency
+  );
+  const [useSystemSetting, setUseSystemSetting] = useState(
+    initialUseSystemSetting
+  );
+
+  const followsSystem = Boolean(systemSettings) && useSystemSetting;
+  const shownEnabled = followsSystem ? systemSettings.enabled : enabled;
+  const shownFrequency = followsSystem ? systemSettings.frequency : frequency;
+  const unchanged = followsSystem
+    ? Boolean(initialUseSystemSetting)
+    : !initialUseSystemSetting &&
+      enabled === initialEnabled &&
+      isEqual(frequency, initialFrequency);
+  const nothingToSave = Boolean(systemSettings) && unchanged;
+
+  const editSettings = ({
+    enabled: newEnabled = shownEnabled,
+    frequency: newFrequency = shownFrequency ?? defaultFrequency,
+  }) => {
+    setEnabled(newEnabled);
+    setFrequency(newFrequency);
+    setUseSystemSetting(false);
+    onClearErrors();
+  };
 
   const frequencyError = toFrequencyErrorMessage(errors);
   const genericError = toGlobalErrorMessage(errors);
@@ -123,35 +159,51 @@ function ChecksFrequencySettingsModal({
           <Switch
             id="checks-frequency-enabled-input"
             name="checks-frequency-enabled-input"
-            selected={enabled}
+            selected={shownEnabled}
             disabled={loading}
-            onChange={(newEnabled) => {
-              setEnabled(newEnabled);
-              onClearErrors();
-            }}
+            onChange={(newEnabled) => editSettings({ enabled: newEnabled })}
           />
         </div>
         <Label className="col-span-2">Frequency</Label>
         <div className="col-span-4">
           <FrequencySpan
-            frequency={frequency}
-            disabled={!enabled || loading}
-            onChange={(newFrequency) => {
-              setFrequency(newFrequency);
-              onClearErrors();
-            }}
+            frequency={shownFrequency}
+            disabled={!shownEnabled || loading}
+            onChange={(newFrequency) =>
+              editSettings({ frequency: newFrequency })
+            }
           />
           <Error text={frequencyError} />
         </div>
       </div>
-      <div className="flex flex-row w-80 space-x-2">
+      <div
+        className={classNames('flex flex-row space-x-2 whitespace-nowrap', {
+          'w-80': !systemSettings,
+        })}
+      >
         <Button
-          disabled={loading}
-          onClick={() => onSave({ enabled, frequency })}
+          type={systemSettings ? 'default-fit' : undefined}
+          disabled={loading || nothingToSave}
+          onClick={() => onSave(followsSystem ? null : { enabled, frequency })}
         >
           Save Settings
         </Button>
-        <Button type="primary-white" onClick={onCancel}>
+        {systemSettings && (
+          <Button
+            type="primary-white-fit"
+            disabled={loading || followsSystem}
+            onClick={() => {
+              setUseSystemSetting(true);
+              onClearErrors();
+            }}
+          >
+            Reset to System Settings
+          </Button>
+        )}
+        <Button
+          type={systemSettings ? 'primary-white-fit' : 'primary-white'}
+          onClick={onCancel}
+        >
           Close
         </Button>
       </div>
