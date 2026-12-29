@@ -1,21 +1,5 @@
 [
   {
-    "timestamp": "2026-10-29T22:40:31Z",
-    "commit": "3d6b2a84242ede78109caead83aa6f2aa7f9bd0a",
-    "run_id": "40967651935",
-    "suite": "Backend — Elixir 1.19.5-otp-27, OTP 27.3.4.11",
-    "metrics": {
-      "completed_runs": 38,
-      "failed_runs": 1
-    },
-    "top_flaky_tests": [
-      {
-        "name": "Elixir.Trento.Infrastructure.Messaging.Adapter.AMQP.ConsumerTest::test handle_error/1 should reject unknown events and move them to the dead letter queue",
-        "score": 0.02501
-      }
-    ]
-  },
-  {
     "timestamp": "2026-10-29T22:57:12Z",
     "commit": "3d6b2a84242ede78109caead83aa6f2aa7f9bd0a",
     "run_id": "40969675603",
@@ -4109,5 +4093,16 @@
         "score": 0.02501
       }
     ]
+  },
+  {
+    "timestamp": "2026-12-29T01:44:29Z",
+    "commit": "f7e14129db1345cfb66f40eab5a4876651aaf755",
+    "run_id": "52427490665",
+    "suite": "Backend — Elixir 1.19.5-otp-27, OTP 27.3.4.11",
+    "metrics": {
+      "completed_runs": 38,
+      "failed_runs": 0
+    },
+    "top_flaky_tests": []
   }
 ]
