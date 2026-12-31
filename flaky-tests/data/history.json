@@ -1,16 +1,5 @@
 [
   {
-    "timestamp": "2026-10-31T21:50:49Z",
-    "commit": "eec39fffc2721a8239233948dca611ff852e60b8",
-    "run_id": "41245473628",
-    "suite": "Jest — Node 20.20.0",
-    "metrics": {
-      "completed_runs": 50,
-      "failed_runs": 0
-    },
-    "top_flaky_tests": []
-  },
-  {
     "timestamp": "2026-10-31T22:29:17Z",
     "commit": "eec39fffc2721a8239233948dca611ff852e60b8",
     "run_id": "41248390117",
@@ -4105,5 +4094,16 @@
         "score": 0.02501
       }
     ]
+  },
+  {
+    "timestamp": "2026-12-30T23:59:35Z",
+    "commit": "5d3b98f4f0748b054f0187e5df34fd684083b05e",
+    "run_id": "52866550766",
+    "suite": "Jest — Node 24.13.1",
+    "metrics": {
+      "completed_runs": 50,
+      "failed_runs": 0
+    },
+    "top_flaky_tests": []
   }
 ]
