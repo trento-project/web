@@ -3,17 +3,6 @@
     "timestamp": "2026-11-01T22:23:32Z",
     "commit": "39484aec20d2b4742107b27954425d68a7b2de5d",
     "run_id": "41356896200",
-    "suite": "Jest — Node 24.13.1",
-    "metrics": {
-      "completed_runs": 50,
-      "failed_runs": 0
-    },
-    "top_flaky_tests": []
-  },
-  {
-    "timestamp": "2026-11-01T22:23:32Z",
-    "commit": "39484aec20d2b4742107b27954425d68a7b2de5d",
-    "run_id": "41356896200",
     "suite": "Jest — Node 20.20.0",
     "metrics": {
       "completed_runs": 50,
@@ -4146,6 +4135,22 @@
       {
         "name": "should start autorefresh ticker::Activity Log page Autorefresh should start autorefresh ticker",
         "score": 0.02501
+      }
+    ]
+  },
+  {
+    "timestamp": "2026-12-31T23:24:59Z",
+    "commit": "843eac6ce8632f31d12456b4ae98d3c78845a124",
+    "run_id": "53055117697",
+    "suite": "Backend — Elixir 1.19.5-otp-27, OTP 27.3.4.11",
+    "metrics": {
+      "completed_runs": 38,
+      "failed_runs": 1
+    },
+    "top_flaky_tests": [
+      {
+        "name": "Elixir.TrentoWeb.AIAssistantChannelTest::test handle_in send_message/3 — access_token validation replies {-error, -unauthorized} when token sub does not match the socket user",
+        "score": 1
       }
     ]
   }
