@@ -3,17 +3,6 @@
     "timestamp": "2026-11-03T01:12:52Z",
     "commit": "eee21e829ace0bb563318dbd8cd20c37014e7f35",
     "run_id": "41558232790",
-    "suite": "Jest — Node 24.13.1",
-    "metrics": {
-      "completed_runs": 50,
-      "failed_runs": 0
-    },
-    "top_flaky_tests": []
-  },
-  {
-    "timestamp": "2026-11-03T01:12:52Z",
-    "commit": "eee21e829ace0bb563318dbd8cd20c37014e7f35",
-    "run_id": "41558232790",
     "suite": "Jest — Node 20.20.0",
     "metrics": {
       "completed_runs": 50,
@@ -4121,6 +4110,38 @@
     "top_flaky_tests": [
       {
         "name": "should not display eula if analytics is enabled in the profile view::Users Analytics eula should not display eula if analytics is enabled in the profile view",
+        "score": 0.02501
+      }
+    ]
+  },
+  {
+    "timestamp": "2027-01-01T23:27:52Z",
+    "commit": "b146b5e514c774da07c0a67e275ec2420fcc6d10",
+    "run_id": "53216283981",
+    "suite": "Backend — Elixir 1.19.5-otp-27, OTP 27.3.4.11",
+    "metrics": {
+      "completed_runs": 43,
+      "failed_runs": 5
+    },
+    "top_flaky_tests": [
+      {
+        "name": "Elixir.Trento.Infrastructure.Alerting.AlertingTest::test Alerting the configured recipient about crucial facts with email notifications Notify heartbeat failed filtering out deregistered clusters",
+        "score": 0.5815
+      },
+      {
+        "name": "Elixir.Trento.UsersTest::test users validate_totp/2 validates totp correctly",
+        "score": 0.05001
+      },
+      {
+        "name": "Elixir.Trento.SettingsTest::test Alerting settings from DB successfully updated when called with correct input",
+        "score": 0.02501
+      },
+      {
+        "name": "Elixir.TrentoWeb.V1.HostControllerTest::test host bulk operations should perform bulk reboot operation when the user has expected ability",
+        "score": 0.02501
+      },
+      {
+        "name": "Elixir.TrentoWeb.V1.HostControllerTest::test host bulk operations should perform bulk saptune_solution operation when the user has expected ability",
         "score": 0.02501
       }
     ]
