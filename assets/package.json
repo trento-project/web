@@ -57,7 +57,7 @@
     "@reduxjs/toolkit": "^2.9.1",
     "axios": "^1.23.0",
     "axios-auth-refresh": "^5.0.2",
-    "chart.js": "^4.6.2",
+    "chart.js": "^4.6.3",
     "chartjs-adapter-date-fns": "^3.0.0",
     "chartjs-plugin-zoom": "^3.0.2",
     "classnames": "^2.5.1",
