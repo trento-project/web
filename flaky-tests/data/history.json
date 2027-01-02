@@ -1,16 +1,5 @@
 [
   {
-    "timestamp": "2026-11-03T23:11:39Z",
-    "commit": "b9fc1e7961fe1941de0b78ae0f58f46cd43a9432",
-    "run_id": "41737172495",
-    "suite": "Backend — Elixir 1.19.5-otp-27, OTP 27.3.4.11",
-    "metrics": {
-      "completed_runs": 41,
-      "failed_runs": 0
-    },
-    "top_flaky_tests": []
-  },
-  {
     "timestamp": "2026-11-03T23:39:02Z",
     "commit": "b9fc1e7961fe1941de0b78ae0f58f46cd43a9432",
     "run_id": "41740824863",
@@ -4088,5 +4077,37 @@
       "failed_runs": 0
     },
     "top_flaky_tests": []
+  },
+  {
+    "timestamp": "2027-01-02T00:43:15Z",
+    "commit": "b146b5e514c774da07c0a67e275ec2420fcc6d10",
+    "run_id": "53224637892",
+    "suite": "E2E",
+    "metrics": {
+      "completed_runs": 100,
+      "failed_runs": 7
+    },
+    "top_flaky_tests": [
+      {
+        "name": "should include restored host again in the list of hosts after restoring it::HANA database details Deregistration should include restored host again in the list of hosts after restoring it",
+        "score": 0.05001
+      },
+      {
+        "name": "should not display eula if analytics is enabled in the profile view::Users Analytics eula should not display eula if analytics is enabled in the profile view",
+        "score": 0.05001
+      },
+      {
+        "name": "should not load the page twice::Activity Log page Navigation should not load the page twice",
+        "score": 0.05001
+      },
+      {
+        "name": "should run a checks execution with customized check values::Checks customization Execution with customized check values should run a checks execution with customized check values",
+        "score": 0.05001
+      },
+      {
+        "name": "should include restored host again in the list::SAP system details Deregistration should include restored host again in the list",
+        "score": 0.02501
+      }
+    ]
   }
 ]
